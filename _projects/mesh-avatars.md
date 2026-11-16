@@ -7,7 +7,10 @@ date: '2022-06-01'
 end_date: '2024-09-01'
 category: professional
 image:
-  path: /assets/img/projects/mesh-avatars.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/mesh-avatars-card.jpg
+  src: /assets/img/projects/mesh-avatars.webp
   srcset:
     - [480, /assets/img/projects/mesh-avatars-480.webp]
     - [720, /assets/img/projects/mesh-avatars-720.webp]

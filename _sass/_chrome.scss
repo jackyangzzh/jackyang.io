@@ -71,6 +71,23 @@
   @include press(.94);
 }
 
+// The command menu's button: a magnifier, plus its shortcut where there's a keyboard.
+.hd__cmdk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  html:not(.js) & { display: none; }
+  @include up($md) { padding: 0 .75rem 0 .65rem; margin-right: .15rem; }
+}
+.hd__keys {
+  display: none;
+  font-family: inherit;
+  @include caps;
+  font-weight: 500;
+  color: var(--muted);
+  @include up($md) { display: block; }
+}
 
 .hd__theme {
   position: relative;
@@ -193,10 +210,11 @@
     transition: opacity .18s var(--ease), transform .18s var(--ease);
   }
   a {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: .9rem 0;
+    padding: .9rem 0 .9rem 2.5rem;
+    .i { margin-left: 1rem; }
     font-family: var(--f-serif);
     font-weight: 600;
     font-size: clamp(2.5rem, 12vw, 3.5rem);
@@ -207,7 +225,12 @@
       font-size: .8125rem;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
-      width: 1.5rem;
+      // Out of the flow, so the current page's underline stays under the
+      // name and doesn't run under its number too.
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
     }
     &[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   }
@@ -445,6 +468,8 @@
   border-radius: 0;
   padding: .1rem .35rem;
   color: var(--muted);
+  // Phones have no Esc key, and the placeholder needs the room.
+  @include down($sm) { display: none; }
 }
 .cmdk__list {
   flex: 1;

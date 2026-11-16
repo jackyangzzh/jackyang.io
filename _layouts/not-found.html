@@ -5,6 +5,9 @@ layout: base
 The 404 plays one turn of a conversation: the visitor asks for a path, the
 line goes quiet, and after the pause Jack answers with the closest page.
 Without JavaScript the reply simply stands there.
+
+The script is inline, right after the markup it fills in, so the exchange is
+complete before the first paint: nothing is added to the page afterwards.
 {%- endcomment -%}
 <section class="lost wrap">
   <h1 class="lost__title">Signal lost.</h1>
@@ -41,4 +44,39 @@ Without JavaScript the reply simply stands there.
    {%- for post in site.data.medium_posts %}, { "t": {{ post.title | jsonify }}, "u": {{ post.url | jsonify }}, "k": {{ post.title | jsonify }} }{% endfor %}]
   {%- endcapture %}
   <script type="application/json" data-lost-pages>{{ pages | strip_newlines }}</script>
+  <script>
+  (function () {
+    var d = document, el = d.querySelector("[data-lost]");
+    if (!el || /\/404(\.html)?$/.test(location.pathname)) return;
+    var $ = function (s) { return el.querySelector(s); };
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+    // Words a path or title shares with others are noise: section names, ids, years.
+    var STOP = ["blog", "blogs", "projects", "project", "posts", "post", "html", "index", "the", "and", "for", "my"];
+    var words = function (s) {
+      return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/)
+        .filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0 && !/^\d+$/.test(w) && !/^[0-9a-f]{8,}$/.test(w); });
+    };
+    var path = location.pathname, pages = [];
+    try { path = decodeURIComponent(path); } catch (e) { /* keep it encoded */ }
+    try { pages = JSON.parse(d.querySelector("[data-lost-pages]").textContent); } catch (e) { /* no suggestions */ }
+    $("[data-lost-path]").textContent = path;
+    // The page whose words cover most of the requested path's words (prefixes
+    // count, so "fake-haul" finds "FakeHaul"); at least half must match.
+    var want = words(path), best = null, top = 0;
+    if (want.length) pages.forEach(function (pg) {
+      var have = words(pg.k + " " + pg.t);
+      var hit = want.filter(function (w) { return have.some(function (h) { return h.indexOf(w) === 0 || (h.length > 2 && w.indexOf(h) === 0); }); }).length / want.length;
+      if (hit > top) { top = hit; best = pg; }
+    });
+    if (best && top >= 0.5) $("[data-lost-said] p").insertAdjacentHTML("afterend", '<p>You were probably after <a href="' + esc(best.u) + '">' + esc(best.t) + "</a>.</p>");
+    $("[data-lost-ask]").hidden = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Jack waits for a real pause before taking the turn, as in Fig. 1.
+    var pause = $("[data-lost-pause]"), reply = $("[data-lost-reply]");
+    pause.hidden = false;
+    reply.classList.add("is-waiting");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { pause.classList.add("is-on"); }); });
+    setTimeout(function () { reply.classList.remove("is-waiting"); }, 1100);
+  })();
+  </script>
 </section>

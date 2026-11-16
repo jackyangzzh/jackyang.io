@@ -7,10 +7,10 @@ lang: en
 
 title: Jack Yang
 
-# Meta description (~150 chars) used when a page doesn't set its own.
+# Meta description (under ~155 chars, or search results cut it off) used when a page doesn't set its own.
 description: >
   Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
-  agents for Microsoft 365 Copilot. Previously, he built avatar and XR systems for Microsoft Mesh.
+  agents for Microsoft 365 Copilot. Previously at Microsoft Mesh.
 
 # Short positioning line (not shown on the site; kept for reference and for
 # jekyll-seo-tag on any page without a title).

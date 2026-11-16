@@ -17,6 +17,10 @@
     </nav>
 
     <div class="hd__tools">
+      {%- comment -%}Opens the command menu (site.js). The key hint shows from tablet up; site.js swaps it to "Ctrl K" off the Mac.{%- endcomment %}
+      <button type="button" class="hd__btn hd__cmdk" data-cmdk-open aria-label="Search the site" aria-haspopup="dialog">
+        {% include icon.html name="search" px="18" %}<kbd class="hd__keys" data-cmdk-keys aria-hidden="true">⌘K</kbd>
+      </button>
       <button type="button" class="hd__btn hd__theme" data-theme-toggle aria-label="Toggle color theme">
         <span class="hd__sun">{% include icon.html name="sun" px="18" %}</span>
         <span class="hd__moon">{% include icon.html name="moon" px="18" %}</span>

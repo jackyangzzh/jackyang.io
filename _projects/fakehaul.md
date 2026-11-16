@@ -7,7 +7,10 @@ description: >
 date: '2026-07-01'
 category: personal
 image:
-  path: /assets/img/projects/fakehaul.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/fakehaul-card.jpg
+  src: /assets/img/projects/fakehaul.webp
   srcset:
     - [480, /assets/img/projects/fakehaul-480.webp]
     - [720, /assets/img/projects/fakehaul-720.webp]

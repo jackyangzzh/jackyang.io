@@ -120,9 +120,33 @@ layout: base
   </div>
 </section>
 
+<section class="sec" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
+    {% include sec-head.html no="03" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
+    {% include cover.html %}
+    <ol class="work">
+      {%- for proj in projects limit: featured_count %}
+      <li class="work__item">
+        <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
+          <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
+            {% include media.html image=proj.image class="card__img" sizes="(min-width: 88rem) 27rem, (min-width: 56em) 31vw, calc(100vw - 2.5rem)" %}
+          </div>
+          <div class="card__body">
+            <h3 class="card__title"><span>{{ proj.title }}</span></h3>
+            <div class="card__meta"><span class="card__no">{{ forloop.index | prepend: "0" }}</span>{% include eyebrow.html project=proj %}</div>
+            <p class="card__desc">{% include smart.html text=proj.description %}</p>
+          </div>
+        </a>
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
 <section class="sec" id="education" aria-labelledby="edu-title">
   <div class="wrap">
-    {% include sec-head.html no="03" title="Education" id="edu-title" %}
+    {% include sec-head.html no="04" title="Education" id="edu-title" %}
     <div class="spread">
       <div class="block">
         <h3 class="block__label label">Degrees</h3>
@@ -141,30 +165,6 @@ layout: base
         </ul>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="sec" id="work" aria-labelledby="work-title">
-  <div class="wrap">
-    {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
-    {% include sec-head.html no="04" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
-    {% include cover.html %}
-    <ol class="work">
-      {%- for proj in projects limit: featured_count %}
-      <li class="work__item">
-        <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
-          <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
-            {% include media.html image=proj.image class="card__img" sizes="(min-width: 88rem) 27rem, (min-width: 56em) 31vw, calc(100vw - 2.5rem)" %}
-          </div>
-          <div class="card__body">
-            <h3 class="card__title"><span>{{ proj.title }}</span></h3>
-            <div class="card__meta"><span class="card__no">{{ forloop.index | prepend: "0" }}</span>{% include eyebrow.html project=proj %}</div>
-            <p class="card__desc">{% include smart.html text=proj.description %}</p>
-          </div>
-        </a>
-      </li>
-      {%- endfor %}
-    </ol>
   </div>
 </section>
 

@@ -41,6 +41,9 @@
 }
 
 .filters {
+  // They need the script; hidden here rather than with [hidden], so they're in
+  // place from the first paint instead of pushing the list down when it runs.
+  html:not(.js) & { display: none; }
   @include up($md) { grid-column: 7 / -1; justify-self: end; }
   .track { gap: 0 1.5rem; flex-wrap: wrap; }
   .track > li > button span { font-size: .8125rem; color: var(--muted); }

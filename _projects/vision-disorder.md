@@ -6,7 +6,10 @@ description: >
 date: '2020-01-01'
 category: research
 image: 
-  path: /assets/img/projects/kats.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/kats-card.jpg
+  src: /assets/img/projects/kats.webp
   srcset:
     - [480, /assets/img/projects/kats-480.webp]
     - [720, /assets/img/projects/kats-720.webp]

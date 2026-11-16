@@ -55,6 +55,13 @@
   // only the sentence break.
   @include up($lg) { grid-column: 1 / span 7; max-width: none; }
   br:first-of-type { @include down($lg) { display: none; } }
+  // Phones: one paragraph across the full width. The cap and the sentence
+  // break left short lines beside a quarter of empty screen.
+  @include down($sm) {
+    max-width: none;
+    text-wrap: pretty;
+    br { display: none; }
+  }
 }
 .hero__face {
   display: inline-block;
@@ -313,7 +320,9 @@
 }
 .signal__btn {
   display: inline-flex;
-  align-items: center;
+  // Baseline, with the icon centred on its own: the label then sets the
+  // button's baseline and sits on the same line as "Fig. 1" and the caption.
+  align-items: baseline;
   gap: .4rem;
   padding: 0;
   border: 0;
@@ -322,7 +331,7 @@
   letter-spacing: inherit;
   text-transform: inherit;
   cursor: pointer;
-  .i { transform: translateY(-.5px); }
+  .i { align-self: center; transform: translateY(-.5px); }
   color: var(--ink-2);
   transition: color .2s;
   @include hover { &:hover { color: var(--ink); } }
@@ -649,6 +658,8 @@
     background: var(--signal);
   }
 }
+// The tooltip for a bar near "now" lands on this label; step aside for it.
+.tl:has(.tl__tip:not([hidden])) .tl__now-label { opacity: 0; }
 .tl__now-label {
   position: absolute;
   top: .55rem;

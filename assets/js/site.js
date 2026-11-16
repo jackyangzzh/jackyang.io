@@ -510,7 +510,12 @@
     fitCaption();
     d.fonts.ready.then(fitCaption);
     let rt = 0;
-    new ResizeObserver(() => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { build(); if (state !== "playing") reset(); fitCaption(); }); }).observe(stage);
+    // The observer reports once on observe(); the stage was just built at that size.
+    new ResizeObserver(([en]) => {
+      if (Math.round(en.contentRect.width) === W && Math.round(en.contentRect.height) === H) return;
+      cancelAnimationFrame(rt);
+      rt = requestAnimationFrame(() => { build(); if (state !== "playing") reset(); fitCaption(); });
+    }).observe(stage);
 
     if (btn) {
       btn.hidden = false;
@@ -663,7 +668,6 @@
 
     const nav = $("[data-filters]");
     if (!nav) return;
-    nav.hidden = false;
     const btns = $$("[data-filter]", nav);
     const rows = $$(".prow", list);
     const apply = (cat, push) => {
@@ -868,44 +872,6 @@
     sync();
   }
 
-  /* ------------------------------------------------------------ 404: one turn */
-
-  // Words a path or title shares with others are noise: section names, ids, years.
-  const STOP = new Set(["blog", "blogs", "projects", "project", "posts", "post", "html", "index", "the", "and", "for", "my"]);
-  const words = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w) && !/^[0-9a-f]{8,}$/.test(w));
-  // The page whose words cover most of the requested path's words (prefixes
-  // count, so "fake-haul" finds "FakeHaul"); at least half must match.
-  const closest = (path, pages) => {
-    const want = words(path);
-    let best = null, top = 0;
-    for (const pg of want.length ? pages : []) {
-      const have = words(`${pg.k} ${pg.t}`);
-      const hit = want.filter((w) => have.some((h) => h.startsWith(w) || (h.length > 2 && w.startsWith(h)))).length / want.length;
-      if (hit > top) { top = hit; best = pg; }
-    }
-    return top >= 0.5 ? best : null;
-  };
-
-  function lost() {
-    const el = $("[data-lost]");
-    if (!el || /\/404(\.html)?$/.test(location.pathname)) return;
-    let path = location.pathname, pages = [];
-    try { path = decodeURIComponent(path); } catch { /* keep it encoded */ }
-    try { pages = JSON.parse($("[data-lost-pages]").textContent); } catch { /* no suggestions */ }
-    $("[data-lost-path]", el).textContent = path;
-    const hit = closest(path, pages);
-    if (hit) $("[data-lost-said] p", el).insertAdjacentHTML("afterend", `<p>You were probably after <a href="${esc(hit.u)}">${esc(hit.t)}</a>.</p>`);
-    $("[data-lost-ask]", el).hidden = false;
-    if (reduced.matches) return;
-    // Jack waits for a real pause before taking the turn, as in Fig. 1.
-    const pause = $("[data-lost-pause]", el), reply = $("[data-lost-reply]", el);
-    pause.hidden = false;
-    reply.classList.add("is-waiting");
-    requestAnimationFrame(() => requestAnimationFrame(() => pause.classList.add("is-on")));
-    setTimeout(() => reply.classList.remove("is-waiting"), 1100);
-  }
-
   /* ------------------------------------------------------------ footer: your turn */
 
   // Plays once, when the footer comes into view.
@@ -934,7 +900,8 @@
       b.hidden = false;
       let timer = 0;
       b.addEventListener("click", async () => {
-        if (!(await copyText(b.dataset.copy, "Email address copied"))) return;
+        // A refused clipboard still gets the visitor to the address.
+        if (!(await copyText(b.dataset.copy, "Email address copied"))) { location.href = `mailto:${b.dataset.copy}`; return; }
         b.classList.add("is-done");
         clearTimeout(timer);
         timer = setTimeout(() => b.classList.remove("is-done"), 1600);
@@ -949,7 +916,7 @@
     if (!dataEl) return;
     let data;
     try { data = JSON.parse(dataEl.textContent); } catch { return; }
-    // The menu has no button, so tell the people who look here.
+    // A hello for the people who look here.
     console.log(`Hi. ⌘K (or Ctrl+K) opens the command menu. Say hello: ${data.email}`);
 
     const arrow = '<svg class="i cmdk__go" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -988,7 +955,7 @@
       input.addEventListener("input", render);
       input.addEventListener("keydown", onKey);
       list.addEventListener("click", (e) => { const li = e.target.closest('[role="option"]'); if (li) run(shown[Number(li.dataset.i)], e); });
-      list.addEventListener("pointermove", (e) => { const li = e.target.closest('[role="option"]'); if (li) setActive(Number(li.dataset.i), false); });
+      list.addEventListener("pointermove", (e) => { const li = e.target.closest('[role="option"]'); if (li && Number(li.dataset.i) !== active) setActive(Number(li.dataset.i), false); });
       dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
     };
 
@@ -1060,6 +1027,11 @@
       input.focus();
     }
 
+    // The header button; its hint names the shortcut this platform uses.
+    const mac = /mac|iphone|ipad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "");
+    $$("[data-cmdk-open]").forEach((b) => b.addEventListener("click", open));
+    if (!mac) $$("[data-cmdk-keys]").forEach((k) => { k.textContent = "Ctrl K"; });
+
     d.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -1089,7 +1061,6 @@
     tracks();
     signal();
     turn();
-    lost();
     timeline();
     toc();
   }, 0));

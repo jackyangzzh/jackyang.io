@@ -7,7 +7,10 @@ date: '2020-09-01'
 end_date: '2022-05-01'
 category: research
 image: 
-  path: /assets/img/projects/mimicry.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/mimicry-card.jpg
+  src: /assets/img/projects/mimicry.webp
   srcset:
     - [480, /assets/img/projects/mimicry-480.webp]
     - [720, /assets/img/projects/mimicry-720.webp]

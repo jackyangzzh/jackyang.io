@@ -8,7 +8,7 @@ layout: base
   <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count">{{ projects.size }}</sup></h1>
   <div class="phead__row intro" style="--d: 1">
     <div class="phead__desc">{{ page.description | markdownify }}</div>
-    <nav class="filters" aria-label="Filter projects" data-filters hidden>
+    <nav class="filters" aria-label="Filter projects" data-filters>
       <ul class="track" data-track>
         <li><button type="button" data-filter="all" aria-pressed="true">All <span>{{ projects.size }}</span></button></li>
         {%- for cat in cats %}

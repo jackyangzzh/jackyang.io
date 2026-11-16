@@ -159,7 +159,9 @@ kbd { font-family: var(--f-code); }
 
 .tag {
   display: inline-flex;
-  align-items: center;
+  // The label sets the baseline (a leading dot would otherwise), so a tag
+  // lines up with plain text beside it in a baseline-aligned row.
+  align-items: baseline;
   gap: .4em;
   padding: .12rem .5rem;
   border: 1px solid var(--line-2);
@@ -169,6 +171,7 @@ kbd { font-family: var(--f-code); }
   white-space: nowrap;
   line-height: 1.5;
   i {
+    align-self: center;
     width: .4rem; height: .4rem;
     border-radius: 50%;
     background: currentColor;
@@ -268,8 +271,11 @@ kbd { font-family: var(--f-code); }
 }
 .skip-intro .intro { animation: none !important; }
 
+// Starts a hair above zero: browsers leave fully transparent content out of
+// Largest Contentful Paint, which then lands on whatever paints later (on the
+// home page, Fig. 1's caption a second in) instead of the hero.
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: .001; transform: translateY(10px); }
 }
 @keyframes rise-line {
   from { transform: translateY(104%); }

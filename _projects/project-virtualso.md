@@ -6,7 +6,10 @@ description: >
 date: '2020-01-01'
 category: personal
 image:
-  path: /assets/img/projects/virtualso.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/virtualso-card.jpg
+  src: /assets/img/projects/virtualso.webp
   srcset:
     - [480, /assets/img/projects/virtualso-480.webp]
     - [720, /assets/img/projects/virtualso-720.webp]

@@ -12,7 +12,9 @@ transition, or loads in a background tab (it would play when the tab is focused)
 <link rel="preload" href="{{ '/assets/fonts/archivo-var.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 {% include_cached styles.html %}
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ v }}" defer></script>
-{% seo %}
+{%- comment -%}The home page leads its <title> with the name, the query a personal site most needs to answer.{%- endcomment %}
+{% if page.layout == "home" %}<title>{{ site.title | escape }} | {{ page.title | escape }}</title>
+{% seo title=false %}{% else %}{% seo %}{% endif %}
 <meta name="theme-color" content="{{ site.theme_color.dark }}" data-light="{{ site.theme_color.light }}" data-dark="{{ site.theme_color.dark }}">
 <link rel="icon" href="{{ '/assets/icons/favicon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32">

@@ -7,7 +7,10 @@ date: '2019-02-01'
 end_date: '2022-05-01'
 category: professional
 image:
-  path: /assets/img/projects/holos.webp
+  # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
+  # `src` is the image the page shows.
+  path: /assets/img/projects/holos-card.jpg
+  src: /assets/img/projects/holos.webp
   srcset:
     - [480, /assets/img/projects/holos-480.webp]
     - [720, /assets/img/projects/holos-720.webp]
