@@ -40,7 +40,7 @@
   function toggleTheme(origin) {
     const next = currentTheme() === "dark" ? "light" : "dark";
     if (!d.startViewTransition || reduced.matches) return applyTheme(next);
-    const r = origin && origin.getBoundingClientRect ? origin.getBoundingClientRect() : null;
+    const r = origin?.getBoundingClientRect();
     const x = r ? r.left + r.width / 2 : innerWidth - 48;
     const y = r ? r.top + r.height / 2 : 32;
     const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -346,8 +346,7 @@
       if (seg === cur) return;
       cur = seg;
       paint(text, seg);
-      const said = !seg ? text.dataset.default : seg.gap ? seg.text || "Pause" : `${seg.who === "agent" ? "Agent" : seg.who}: ${seg.text}`;
-      stage.setAttribute("aria-valuetext", said);
+      stage.setAttribute("aria-valuetext", !seg ? text.dataset.default : seg.gap ? seg.text || "Pause" : `${seg.who === "agent" ? "Agent" : seg.who}: ${seg.text}`);
     };
     // Live caption: words stream in as the line is spoken, then the line stays
     // through the gap after it, where a meter fills toward the turn threshold.
@@ -432,7 +431,6 @@
     let rafP = 0;
     let doneTimer = 0;
     const setBtn = () => {
-      if (!btn) return;
       const [k, label] = state === "playing" ? ["pause", "Pause"] : state === "ended" ? ["replay", "Replay"] : ["play", pt > 0 ? "Resume" : "Play"];
       btn.innerHTML = `${ICON[k]}<span>${label}</span>`;
       btn.setAttribute("aria-label", `${label} the illustrated conversation`);
@@ -517,14 +515,9 @@
       rt = requestAnimationFrame(() => { build(); if (state !== "playing") reset(); fitCaption(); });
     }).observe(stage);
 
-    if (btn) {
-      btn.hidden = false;
-      setBtn();
-      btn.addEventListener("click", () => {
-        if (state === "playing") stop("paused");
-        else play();
-      });
-    }
+    btn.hidden = false;
+    setBtn();
+    btn.addEventListener("click", () => { if (state === "playing") stop("paused"); else play(); });
     // Plays by itself once, when on screen; never under reduced motion.
     // Leaving the screen or hiding the tab holds it; coming back resumes.
     if (!reduced.matches) {
@@ -834,14 +827,12 @@
     if (!fig) return;
     const v = $("[data-cover-video]", fig);
     const btn = $("[data-cover-toggle]", fig);
-    if (!v) return;
 
     const sync = () => {
       const playing = !v.paused && !v.ended;
-      if (!btn) return;
       btn.textContent = playing ? "Pause" : "Play";
       btn.setAttribute("aria-label", playing ? "Pause the cover film" : "Play the cover film");
-      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      btn.setAttribute("aria-pressed", String(playing));
     };
     const play = () => {
       const source = $("source[data-src]", v);
@@ -858,12 +849,10 @@
     v.addEventListener("play", sync);
     v.addEventListener("pause", sync);
 
-    if (btn) {
-      btn.addEventListener("click", () => {
-        if (v.paused) { delete v.dataset.held; play(); }
-        else { v.dataset.held = ""; v.pause(); }
-      });
-    }
+    btn.addEventListener("click", () => {
+      if (v.paused) { delete v.dataset.held; play(); }
+      else { v.dataset.held = ""; v.pause(); }
+    });
 
     new IntersectionObserver((entries) => entries.forEach((en) => {
       if (en.isIntersecting) { if (!("held" in v.dataset) && !reduced.matches) play(); }
@@ -889,7 +878,7 @@
   /* ------------------------------------------------------------ copy email */
 
   async function copyText(value, msg) {
-    try { await navigator.clipboard.writeText(value); announce(msg || "Copied"); return true; }
+    try { await navigator.clipboard.writeText(value); announce(msg); return true; }
     catch { return false; }
   }
 
@@ -946,7 +935,7 @@
       dlg.className = "cmdk";
       dlg.setAttribute("aria-label", "Command menu");
       dlg.innerHTML =
-        `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search pages, projects, writing…" autocomplete="off" spellcheck="false" aria-label="Search the site"><kbd class="cmdk__esc">Esc</kbd></div>` +
+        `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search pages, projects, writing…" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
         '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
         '<div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
       d.body.append(dlg);

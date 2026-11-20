@@ -11,9 +11,4 @@ image:
   alt: "Jack Yang — Real-time AI for real conversations. Software Engineer, Microsoft Teams AI, Seattle."
 twitter:
   card: summary_large_image
-sitemap: true
-redirect_from:
-  - /blogs/
-  - /blog/
-  - /posts/
 ---

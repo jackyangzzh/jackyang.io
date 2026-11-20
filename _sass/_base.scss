@@ -36,7 +36,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--hd) + 1.5rem);
+  scroll-padding-top: calc(var(--hd) + #{phi(.5)});
   background: var(--bg);
   scrollbar-color: var(--line-2) var(--bg);
   // Controls give their own press feedback, so drop the grey tap flash.
@@ -45,15 +45,15 @@ html {
 
 // Grain: sparse black specks, tiled, so the sandstone reads as a surface
 // rather than a flat fill. On the dark theme's black they vanish, by design.
-$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .29 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+$grain: url("data: image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .29 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
 body {
   margin: 0;
   background: var(--bg) $grain;
   color: var(--ink);
   font-family: var(--f-sans);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: phi(0);
+  line-height: $lh;
   font-weight: 400;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
@@ -91,7 +91,6 @@ kbd { font-family: var(--f-code); }
 :focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .sr-only {
@@ -106,13 +105,12 @@ kbd { font-family: var(--f-code); }
 
 .skip {
   position: fixed;
-  left: 1rem; top: .75rem;
+  left: phi(0); top: phi(-.5);
   z-index: 100;
-  padding: .6rem 1rem;
+  padding: phi(-1) phi(0);
   background: var(--ink);
   color: var(--bg);
-  border-radius: 0;
-  font-size: .9rem;
+  @include small;
   transform: translateY(-200%);
   transition: transform .2s var(--ease);
   &:focus { transform: none; }
@@ -136,10 +134,10 @@ kbd { font-family: var(--f-code); }
 
 .dot {
   display: inline-block;
-  width: .5rem; height: .5rem;
+  width: phi(-1.5); height: phi(-1.5);
   border-radius: 50%;
   background: var(--muted);
-  margin-right: .5em;
+  margin-right: phi(-1.5, 1em);
   vertical-align: .08em;
   flex: none;
   &--professional { background: var(--cat-professional); }
@@ -162,17 +160,15 @@ kbd { font-family: var(--f-code); }
   // The label sets the baseline (a leading dot would otherwise), so a tag
   // lines up with plain text beside it in a baseline-aligned row.
   align-items: baseline;
-  gap: .4em;
-  padding: .12rem .5rem;
+  gap: phi(-2, 1em);
+  padding: 2px phi(-1.5);
   border: 1px solid var(--line-2);
-  border-radius: 0;
   @include caps;
   color: var(--ink-2);
   white-space: nowrap;
-  line-height: 1.5;
   i {
     align-self: center;
-    width: .4rem; height: .4rem;
+    width: phi(-2); height: phi(-2);
     border-radius: 50%;
     background: currentColor;
   }
@@ -186,7 +182,7 @@ kbd { font-family: var(--f-code); }
 
 // The live dot: a small vermilion light, like a studio's ON AIR lamp.
 .live__dot {
-  width: .5rem; height: .5rem;
+  width: phi(-1.5); height: phi(-1.5);
   border-radius: 50%;
   background: var(--signal);
   flex: none;
@@ -198,11 +194,10 @@ kbd { font-family: var(--f-code); }
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  height: 2.75rem;
-  padding: 0 1.05rem 0 1.15rem;
+  gap: phi(-1.5);
+  height: phi(2);
+  padding: 0 phi(0) 0 phi(0);
   border: 1px solid var(--ink);
-  border-radius: 0;
   background: var(--ink);
   color: var(--bg);
   @include caps;
@@ -229,7 +224,7 @@ kbd { font-family: var(--f-code); }
 .qlink {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
+  gap: phi(-2);
   @include caps;
   font-weight: 500;
   color: var(--ink);
@@ -247,11 +242,17 @@ kbd { font-family: var(--f-code); }
     &:hover {
       background-size: 100% 1px;
       // The line stops short of a trailing icon.
-      &:has(.i) { background-size: calc(100% - 1.4rem) 1px; }
+      &:has(.i) { background-size: calc(100% - #{phi(.5)}) 1px; }
       [viewBox="0 0 16 16"] { transform: translate(2px, -2px); }
     }
   }
 }
+// A trailing arrow's glyph stops short of its box; pull the box out so the
+// stroke, not the padding, meets the margin the row is aligned to.
+.qlink .i, .cert__go, .post__go { margin-right: -4px; }
+.pub__kind .i { margin-right: -3px; }
+.entry__case .i { margin-right: -2px; }
+
 // Directional arrows nudge along their own axis.
 @include hover {
   .qlink:hover .i:has(path[d^="M2.5 8h11"]) { transform: translateX(3px); }

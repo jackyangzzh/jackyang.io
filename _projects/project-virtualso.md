@@ -27,7 +27,7 @@ I started Virtualso in 2020 while studying Communication and building in Unity. 
 
 Getting a character to speak was only part of the work. I also needed to coordinate the microphone, cloud requests, audio playback, and animation so the person could tell **when to speak and when to wait**.
 
-{% include pro/project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" %}
+{% include project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" %}
 
 ## Keeping Unity and speech in sync
 
@@ -35,7 +35,7 @@ I connected **IBM Watson Speech to Text → Assistant → Text to Speech** in Un
 
 The recognizer streams audio, but only a **final transcript** goes to the dialogue service. `SimpleBot` sends it to a Watson Assistant session and passes the reply into the synthesis queue. I connected these stages through Unity `InputField` listeners, so part of the wiring lives in the scene rather than the C# code. The conversation itself is configured in Watson Assistant, and Unity handles the audio and the character.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/virtualso/01-runtime.svg"
   height="925"
   mobile="/assets/img/projects/virtualso/01-runtime-mobile.svg"
@@ -53,7 +53,7 @@ However, this version has a bug. Synthesis removes the last text item **before**
 
 I would fix that by tracking **dialogue pending, synthesis pending, queued speech, and playback** under one turn controller. A turn is complete only when all four are idle. Giving each turn an ID would also let me discard a late callback after the user cancels or restarts.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/virtualso/02-turn-lifecycle.svg"
   height="933"
   mobile="/assets/img/projects/virtualso/02-turn-lifecycle-mobile.svg"
@@ -75,7 +75,7 @@ I tied the interviewer's animation to the conversation state. The custom `Charac
 
 For presentation practice, I used a different approach. Twelve audience randomizers choose among authored animation states on repeating timers, each sampling its interval once at startup between five and ten seconds. In other words, the audience looks alive, but it isn't reacting to anything the speaker says. I used a desktop texture to show presentation content on a monitor inside the scene.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/virtualso/03-animation.svg"
   height="1008"
   mobile="/assets/img/projects/virtualso/03-animation-mobile.svg"
@@ -85,7 +85,7 @@ For presentation practice, I used a different approach. Twelve audience randomiz
   caption="Conversation state drives the interviewer; timers drive the audience. The object icons represent components, not a reconstructed scene layout."
 %}
 
-{% include pro/project-video.html id="3KgdJZlMepo" title="Virtualso — presentation practice demonstration" %}
+{% include project-video.html id="3KgdJZlMepo" title="Virtualso — presentation practice demonstration" %}
 
 ## What I learned about embodied conversation
 

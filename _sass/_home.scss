@@ -4,19 +4,19 @@
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--hd));
-  padding-bottom: clamp(1.25rem, 3vh, 2.25rem);
+  padding-bottom: clamp(phi(.5), 3vh, phi(1.5));
   @include down($md) { min-height: auto; }
 }
 .hero__in {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(1rem, 3vh, 2rem);
+  padding-top: clamp(phi(0), 3vh, phi(1.5));
 }
 
 .hero__body {
   margin-top: auto;
-  padding-top: clamp(2.5rem, 7vh, 5rem);
+  padding-top: clamp(phi(2), 7vh, phi(3));
 }
 
 .hero__title {
@@ -24,8 +24,8 @@
   // Sized for the display caps: "CONVERSATIONS." is 6.24em, so each
   // size keeps it inside the page with air to spare, and the height cap
   // keeps Fig. 1 in the first screen.
-  font-size: clamp(2.85rem, #{"min(13vw, 17svh)"}, 11.75rem);
-  @include down($md) { font-size: clamp(2.4rem, 13.8vw, 6.75rem); }
+  font-size: clamp(phi(2), #{"min(13vw, 17svh)"}, phi(5));
+  @include down($md) { font-size: clamp(phi(1.5), 13.8vw, phi(4)); }
   line-height: .86;
   // The one coloured word: roman, in the signal colour.
   em { font-style: normal; color: var(--signal); }
@@ -38,22 +38,24 @@
 }
 
 .hero__foot {
-  margin-top: clamp(1.75rem, 4.5vh, 3rem);
+  margin-top: clamp(phi(1), 4.5vh, phi(2));
   display: grid;
-  gap: 1.5rem;
+  gap: phi(.5);
+  // The intro's last line and the email line share a baseline.
   align-items: end;
-  @include up($md) { @include grid12; }
+  align-items: last baseline;
+  @include up($md) { @include golden; }
 }
 .hero__intro {
-  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
-  line-height: 1.45;
+  font-size: clamp(phi(0), 1.45vw, phi(.5));
+  line-height: $lh-lead;
   color: var(--ink-2);
   max-width: 34ch;
   text-wrap: balance;
-  @include up($md) { grid-column: 1 / span 6; }
+  @include up($md) { grid-column: 1 / span 3; }
   // Wide screens: one line per phrase, broken by hand. Narrow ones keep
   // only the sentence break.
-  @include up($lg) { grid-column: 1 / span 7; max-width: none; }
+  @include up($lg) { max-width: none; }
   br:first-of-type { @include down($lg) { display: none; } }
   // Phones: one paragraph across the full width. The cap and the sentence
   // break left short lines beside a quarter of empty screen.
@@ -65,10 +67,10 @@
 }
 .hero__face {
   display: inline-block;
-  width: 1.75em;
-  height: 1.75em;
+  width: phi(1, 1em);
+  height: phi(1, 1em);
   vertical-align: -.5em;
-  margin-right: .3em;
+  margin-right: phi(-2.5, 1em);
   border-radius: 50%;
   overflow: hidden;
   background: var(--bg-2);
@@ -81,15 +83,14 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: .85rem;
-  @include up($md) { grid-column: 7 / -1; justify-self: end; align-items: flex-end; }
-  @include up($lg) { grid-column: 8 / -1; }
+  gap: phi(-.5);
+  @include up($md) { grid-column: 4 / -1; justify-self: end; align-items: flex-end; }
 }
 // Stacked, both buttons take the wider one's width; side by side once the
-// column fits the pair (5 columns from $lg).
+// column fits the pair (from $lg).
 .hero__btns {
   display: grid;
-  gap: .55rem;
+  gap: phi(-1.5);
   @include up($md) { justify-content: end; }
   @include up($lg) { display: flex; flex-wrap: wrap; }
 }
@@ -99,21 +100,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: .55rem;
-  font-size: .875rem;
+  column-gap: phi(-1.5);
 }
-.hero__or { color: var(--muted); }
+.hero__or { @include caps; color: var(--muted); }
 .addr {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  padding: .3rem 0;
-  font-size: .8125rem;
+  gap: phi(-1.5);
+  padding: phi(-2.5) 0;
+  @include small;
   color: var(--ink-2);
   cursor: pointer;
   transition: transform .16s var(--ease);
   @include press(.98);
-  &[hidden] { display: none; }
   .addr__text {
     background-image: linear-gradient(var(--line-2), var(--line-2));
     background-size: 100% 1px;
@@ -131,7 +130,7 @@
     position: absolute;
     top: 100%;
     right: 0;
-    font-size: .8125rem;
+    @include small;
     color: var(--signal-text);
     opacity: 0;
     transform: translateY(-4px);
@@ -151,7 +150,7 @@
   }
 }
 .hero__btns .btn {
-  padding: 0 .85rem 0 .95rem;
+  padding: 0 phi(-.5) 0 phi(0);
   // Stacked, the arrows line up on the right edge.
   justify-content: space-between;
 }
@@ -160,87 +159,86 @@
 @include down($sm) {
   .hero__actions { align-items: stretch; }
   .hero__more { justify-content: center; }
-  .hero__btns {
-    display: grid;
-    .btn { justify-content: center; }
-  }
+  .hero__btns .btn { justify-content: center; }
 }
 
 // The showreel opens Selected work. From $md it sits on the content axis
-// (col 4, under the section title) with its caption in the label columns,
+// (track 2, under the section title) with its caption in the label column,
 // like About's aside, so the heading, film and top of the cards share a
 // screen. On short screens the height cap (viewport minus the header and
-// section title, about 20rem) takes over from the column width.
+// section title) takes over from the column width.
 
 .cover {
-  margin: 0 0 clamp(2rem, 4vw, 3.5rem);
-  @include up($md) { @include grid12; align-items: end; }
+  margin: 0 0 clamp(phi(1.5), 4vw, phi(2.5));
+  @include up($md) { @include golden; align-items: end; }
 }
 .cover__stage {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius);
   background: var(--ink);
   width: 100%;
-  @include up($md) { grid-column: 4 / -1; grid-row: 1; max-width: calc((100vh - 20rem) * 16 / 9); }
+  @include up($md) { grid-column: 2 / -1; grid-row: 1; max-width: calc((100vh - #{phi(6)}) * 16 / 9); }
 }
 .cover__media {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
+// Figure captions (Fig. 1 and the showreel): a tracked label, the line, a control.
+.signal__cap,
 .cover__cap {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding-top: .8rem;
+  gap: phi(0);
+  margin-top: phi(0);
+  padding-top: phi(-.5);
   border-top: 1px solid var(--line);
-  font-size: .8125rem;
+  @include small;
   color: var(--muted);
-  min-height: 2.6rem;
-  @include up($md) {
-    grid-column: 1 / span 3;
-    grid-row: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .45rem;
-    margin-top: 0;
-    .cover__text { flex: none; }
-  }
+  min-height: phi(2);
 }
+.signal__fig,
 .cover__fig {
+  @include caps;
   color: var(--ink);
   white-space: nowrap;
 }
+.signal__text,
 .cover__text {
   flex: 1;
   color: var(--ink-2);
   text-wrap: pretty;
 }
+.signal__btn,
 .cover__toggle {
   flex: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  cursor: pointer;
-  transition: color .25s var(--ease);
-  &:hover, &:focus-visible { color: var(--signal-text); }
-  html:not(.js) & { display: none; }
+  @include caps;
+  color: var(--ink-2);
+  transition: color .2s;
+  @include hover { &:hover { color: var(--ink); } }
 }
+.cover__cap {
+  @include up($md) {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: phi(-2);
+    margin-top: 0;
+    .cover__text { flex: none; }
+  }
+}
+.cover__toggle { html:not(.js) & { display: none; } }
 
 // Fig. 1 — the conversation waveform
 
 .signal {
   // The playhead's time label hangs 2.6rem above the stage; any less and it covers the intro's last line.
-  margin-top: 2.75rem;
+  margin-top: phi(2);
   // Wide hero: the headline sits right above, so the playhead's time label
   // needs clear air below "conversations." (taken from the band above the title).
-  @include up($xl) { margin-top: clamp(3rem, 7vh, 4.25rem); }
+  @include up($xl) { margin-top: clamp(phi(2), 7vh, phi(3)); }
   html:not(.js) & { display: none; }
 }
 .signal__stage {
@@ -250,7 +248,6 @@
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
-  border-radius: 2px;
   &:focus-visible { outline-offset: 10px; }
   svg { width: 100%; height: 100%; overflow: visible; }
   .w-rest { opacity: .15; }
@@ -272,78 +269,42 @@
   bottom: 100%;
   left: 0;
   transform: translate(-50%, -6px);
-  padding: .2rem .45rem;
-  border-radius: 0;
+  padding: phi(-3.5) phi(-2);
   background: var(--ink);
   color: var(--bg);
-  font-size: .8125rem;
+  @include small;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .signal.is-scrub .signal__head { opacity: 1; }
 
-.signal__cap {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding-top: .8rem;
-  border-top: 1px solid var(--line);
-  font-size: .8125rem;
-  color: var(--muted);
-  min-height: 2.6rem;
-}
-.signal__fig {
-  color: var(--ink);
-  white-space: nowrap;
-}
 .signal__text {
-  flex: 1;
-  color: var(--ink-2);
-  text-wrap: pretty;
   b {
     font-weight: 500;
-    margin-right: .6em;
+    margin-right: phi(-1, 1em);
     color: var(--ink);
   }
   &.is-agent b { color: var(--signal-text); }
   &.is-gap { color: var(--muted); }
-}
-// Controls: a fixed-width slot, so the caption beside it never reflows.
-.signal__ctl {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 1.1rem;
-  white-space: nowrap;
-  @include up($sm) { flex: none; width: 17rem; }
 }
 .signal__btn {
   display: inline-flex;
   // Baseline, with the icon centred on its own: the label then sets the
   // button's baseline and sits on the same line as "Fig. 1" and the caption.
   align-items: baseline;
-  gap: .4rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
+  justify-content: flex-end;
+  gap: phi(-2);
+  // Wide enough for its longest label (Resume), so the caption never reflows.
+  min-width: phi(3.5);
   .i { align-self: center; transform: translateY(-.5px); }
-  color: var(--ink-2);
-  transition: color .2s;
-  @include hover { &:hover { color: var(--ink); } }
-  &[hidden] { display: none; }
 }
 // A gap's pause meter: full width is the turn threshold; crossing it lights it.
 .signal__meter {
   display: inline-block;
   vertical-align: middle;
-  width: 2.75rem;
+  width: phi(2);
   height: 3px;
-  margin: -2px .7em 0 0;
+  margin: -2px phi(-.5, 1em) 0 0;
   border-radius: 2px;
   background: var(--line-2);
   overflow: hidden;
@@ -359,7 +320,7 @@
 .signal__text.is-over { color: var(--ink-2); }
 // Playing: the meter trails the line, shown only while the room is quiet.
 .signal__text.is-live .signal__meter {
-  margin: -2px 0 0 .7em;
+  margin: -2px 0 0 phi(-.5, 1em);
   opacity: 0;
   transition: opacity .2s;
 }
@@ -368,101 +329,100 @@
 .signal__text .w.is-said { opacity: 1; }
 // Phones: Fig. 1 and the controls share the first row, the line gets its own.
 @include down($sm) {
-  .signal__cap { flex-wrap: wrap; row-gap: .4rem; }
-  .signal__ctl { margin-left: auto; }
+  .signal__cap { flex-wrap: wrap; row-gap: phi(-2); }
+  .signal__btn { margin-left: auto; }
   .signal__text { order: 3; flex-basis: 100%; }
 }
 
 // Section scaffolding
 
 .sec {
-  --sec-pad: clamp(4rem, 7.5vw, 6.75rem);
+  --sec-pad: clamp(#{phi(3)}, 7.5vw, #{phi(4)});
   padding-top: var(--sec-pad);
-  scroll-margin-top: calc(var(--sec-pad) * -1 + .5rem);
+  scroll-margin-top: calc(var(--sec-pad) * -1 + #{phi(-1.5)});
 }
 
-
 .sh {
-  padding-top: 1rem;
+  padding-top: phi(0);
   border-top: 1px solid var(--line-2);
-  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: clamp(phi(1.5), 4vw, phi(2.5));
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 1rem;
-  @include up($md) { @include grid12; }
+  align-items: baseline;
+  gap: phi(0);
+  @include up($md) { @include golden; }
   @include down($sm) { grid-template-columns: 1fr; }
 }
 // The &nbsp; alone is too tight in the condensed caps.
 .sh__no { color: var(--muted); margin-right: .1em; }
 .sh__title {
   @include display;
-  font-size: clamp(2.6rem, 5.6vw, 5.25rem);
+  font-size: clamp(phi(2), 5.6vw, phi(3.5));
   line-height: .92;
-  @include up($md) { grid-column: 1 / span 9; }
+  @include up($md) { grid-column: 1 / span 4; }
 }
 .sh__aux {
   justify-self: end;
-  margin-bottom: .45rem;
-  @include up($md) { grid-column: 10 / -1; }
+  @include up($md) { grid-column: 5; }
   // Phones: under the title, so the title keeps the full width.
-  @include down($sm) { grid-column: 1 / -1; justify-self: start; font-size: .875rem; margin: -.25rem 0 0; }
+  @include down($sm) { grid-column: 1 / -1; justify-self: start; margin: -#{phi(-3)} 0 0; }
 }
-
 
 // About
 
 .about {
   display: grid;
-  gap: 2.5rem var(--gap);
-  @include up($md) { @include grid12; }
+  gap: phi(2) var(--gap);
+  @include up($md) { @include golden; }
 }
 .about__aside {
-  @include up($md) { grid-column: 1 / span 3; }
+  @include up($md) { grid-column: 1; }
   @include down($md) {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-template-areas: "photo socials" "facts facts";
     align-items: center;
-    gap: 1.25rem 1rem;
+    gap: phi(.5) phi(0);
   }
 }
 .about__photo {
   width: 100%;
-  max-width: 7rem;
+  max-width: phi(4);
   aspect-ratio: 1;
   // The portrait art is already cut to a circle on white; square shows the white.
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg-2);
-  @include down($md) { grid-area: photo; width: 4.5rem; }
+  @include down($md) { grid-area: photo; width: phi(3); }
 }
 .facts {
-  margin-top: 1.25rem;
+  margin-top: phi(.5);
   @include down($md) { grid-area: facts; margin-top: 0; }
 }
 .facts__row {
   display: grid;
-  grid-template-columns: 5.25rem 1fr;
-  gap: .75rem;
-  padding: .6rem 0;
+  grid-template-columns: phi(3.5) 1fr;
+  gap: phi(-.5);
+  padding: phi(-1) 0;
   border-top: 1px solid var(--line);
-  font-size: .9375rem;
-  line-height: 1.4;
+  @include small;
   &:last-child { border-bottom: 1px solid var(--line); }
-  dt { @include caps; color: var(--muted); padding-top: .15rem; }
+  dt { @include caps; color: var(--muted); }
+  // Tablets: the label column is too narrow for two columns, so the label sits on top.
+  @media (min-width: $md) and (max-width: $lg - .001em) { grid-template-columns: 1fr; gap: 0; }
 }
 .socials {
   list-style: none;
   display: flex;
-  gap: .25rem;
-  margin: 1rem 0 0 -.55rem;
+  gap: phi(-3);
+  // Pulled left by the icon's inset in its tap area, so the glyph sits on the margin.
+  margin: phi(-1) 0 0 calc((18px - #{phi(2)}) / 2);
   @include down($md) { grid-area: socials; margin: 0; }
   a {
     display: grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: phi(2);
+    height: phi(2);
     border-radius: 50%;
     color: var(--ink-2);
     transition: color .2s, background-color .2s;
@@ -471,38 +431,30 @@
 }
 
 .about__body {
-  @include up($md) { grid-column: 4 / -1; }
+  @include up($md) { grid-column: 2 / -1; }
   p {
-    font-size: 1.0625rem;
-    line-height: 1.65;
     color: var(--ink-2);
     text-wrap: pretty;
-    // Serif italic is already preloaded for the hero, so publication names
-    // don't pull in the 32 KB sans italic. Sized up to match the sans x-height.
-    em { font-family: var(--f-serif); font-size: 1.12em; line-height: 1; }
   }
-  // The first paragraph is a serif lead-in; the next two sit side by side.
+  // The first paragraph is a lead-in; the next two sit side by side, 1 : φ,
+  // the shorter one in the narrow column so both end near the same line.
   p:first-child {
-    font-family: var(--f-serif);
     font-weight: 500;
-    font-size: clamp(1.45rem, 2.05vw, 1.9rem);
-    line-height: 1.2;
+    font-size: clamp(phi(.5), 2.05vw, phi(1));
+    line-height: $lh-lead;
     letter-spacing: -.008em;
     color: var(--ink);
-    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+    margin-bottom: clamp(phi(.5), 2.5vw, phi(1.5));
     max-width: 52ch;
     strong { font-weight: inherit; }
-    em { font-style: italic; }
   }
   @include up($lg) {
     display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, #{$phi}fr);
     column-gap: var(--gap);
     p:first-child { grid-column: 1 / -1; }
-    p:nth-child(2) { grid-column: 1 / span 4; }
-    p:nth-child(3) { grid-column: 5 / span 5; }
   }
-  @include down($lg) { p + p { margin-top: 1.1em; } }
+  @include down($lg) { p + p { margin-top: phi(0, 1em); } }
   a {
     color: var(--ink);
     text-decoration: underline;
@@ -520,7 +472,7 @@
 .work {
   list-style: none;
   display: grid;
-  gap: clamp(3rem, 6vw, 5rem) var(--gap);
+  gap: clamp(phi(2), 6vw, phi(3)) var(--gap);
   // Three featured projects, one row from tablet up.
   @include up($md) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -530,13 +482,11 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius);
   background: var(--bg-2);
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
     box-shadow: inset 0 0 0 1px var(--line);
     pointer-events: none;
   }
@@ -550,25 +500,11 @@
 .card__media--left img { object-position: 22% center; }
 @include hover { .card:hover .card__img { transform: scale(1.035); } }
 
-.card__body { padding-top: 1.1rem; }
-.card__meta {
-  display: flex;
-  align-items: center;
-  gap: .9rem;
-  margin-bottom: .7rem;
-}
-.card__no {
-  font-size: .8125rem;
-  color: var(--ink);
-}
+.card__body { padding-top: phi(0); }
+.card__meta { margin-bottom: phi(-1); }
 .card__title {
-  margin-bottom: .55rem;
-  font-family: var(--f-serif);
-  font-weight: 600;
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  text-wrap: balance;
-  line-height: 1.08;
-  letter-spacing: -.02em;
+  margin-bottom: phi(-1.5);
+  @include title;
   span {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0 1px;
@@ -581,19 +517,17 @@
 .card__desc {
   color: var(--ink-2);
   max-width: 46ch;
-  font-size: 1rem;
-  line-height: 1.55;
   text-wrap: pretty;
 }
 
 // Career timeline (multitrack)
 
 .tl {
-  --lab: 5.5rem;
+  --lab: #{phi(3.5)};
   --bar: 24px;
   --pitch: 30px;
   position: relative;
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  margin-bottom: clamp(phi(0), 2vw, phi(.5));
 }
 .tl__scroll {
   overflow-x: auto;
@@ -608,7 +542,7 @@
 .tl__chart {
   position: relative;
   min-width: 46rem;
-  padding: 2.4rem 0 2.1rem;
+  padding: phi(1.5) 0;
 }
 .tl__grid,
 .tl__now {
@@ -621,17 +555,17 @@
 }
 .tl__tick {
   position: absolute;
-  top: 1.6rem;
-  bottom: 1.6rem;
+  top: phi(1);
+  bottom: phi(1);
   left: var(--l);
   width: 1px;
   background: var(--line);
   span {
     position: absolute;
-    bottom: -1.5rem;
+    bottom: -#{phi(.5)};
     left: 0;
     transform: translateX(-50%);
-    font-size: .8125rem;
+    @include small;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -640,8 +574,8 @@
   &::before {
     content: "";
     position: absolute;
-    top: 1.35rem;
-    bottom: 1.6rem;
+    top: phi(.5);
+    bottom: phi(1);
     left: var(--l);
     width: 1px;
     background: var(--signal);
@@ -649,7 +583,7 @@
   &::after {
     content: "";
     position: absolute;
-    top: 1.1rem;
+    top: phi(0);
     left: var(--l);
     width: 7px;
     height: 7px;
@@ -662,10 +596,10 @@
 .tl:has(.tl__tip:not([hidden])) .tl__now-label { opacity: 0; }
 .tl__now-label {
   position: absolute;
-  top: .55rem;
+  top: phi(-1.5);
   left: var(--l);
-  transform: translateX(calc(-100% - .6rem));
-  font-size: .8125rem;
+  transform: translateX(calc(-100% - #{phi(-1)}));
+  @include caps;
   color: var(--signal-text);
   white-space: nowrap;
 }
@@ -686,7 +620,7 @@
   align-self: stretch;
   display: flex;
   align-items: center;
-  font-size: .8125rem;
+  @include caps;
   color: var(--muted);
   // On phones the chart scrolls under the labels: they become a frozen
   // column with a hard edge, so bars are cut cleanly instead of showing
@@ -717,12 +651,11 @@
   height: var(--bar);
   display: flex;
   align-items: center;
-  padding: 0 .55rem;
+  padding: 0 phi(-1.5);
   overflow: hidden;
-  border-radius: 0;
   background: var(--bg-3);
   color: var(--ink);
-  font-size: .8125rem;
+  @include small;
   white-space: nowrap;
   transition: background-color .2s, color .2s, box-shadow .2s;
   &:focus-visible,
@@ -758,20 +691,19 @@
 .tl__cap {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  margin-top: .25rem;
-  font-size: .8125rem;
+  gap: phi(-1.5) phi(.5);
+  margin-top: phi(-3);
+  @include caps;
   color: var(--muted);
-  > span { display: inline-flex; align-items: center; gap: .5rem; }
+  > span { display: inline-flex; align-items: center; gap: phi(-1.5); }
 }
 .tl__key {
-  width: 1.1rem;
-  height: .55rem;
+  width: phi(0);
+  height: phi(-1.5);
   border-radius: 2px;
   &--now { background: var(--signal); }
   &--future { background: repeating-linear-gradient(-45deg, var(--bg) 0 2px, var(--bg-3) 2px 5px); box-shadow: inset 0 0 0 1px var(--line-2); }
 }
-.tl__hint { margin-left: auto; @include down($md) { display: none !important; } }
 // Shown only while the chart (46rem wide, inside the page gutters) scrolls sideways.
 .tl__more { @media (min-width: 50em) { display: none !important; } }
 
@@ -780,38 +712,30 @@
   z-index: 5;
   left: 0;
   top: 0;
-  min-width: 12rem;
-  max-width: 18rem;
-  padding: .6rem .75rem;
-  border-radius: 0;
+  min-width: phi(5);
+  max-width: phi(6);
+  padding: phi(-1) phi(-.5);
   background: var(--ink);
   color: var(--bg);
   box-shadow: var(--shadow);
-  font-size: .8125rem;
+  @include small;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 10px));
-  b {
-    display: block;
-    font-family: var(--f-sans);
-    font-size: .875rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    margin-bottom: .1rem;
-  }
+  b { display: block; font-weight: 600; }
   span { display: block; opacity: .75; }
-  span + span { margin-top: .25rem; }
+  span + span { margin-top: phi(-3); }
 }
 
 // Résumé rows: two parallel columns of the same kind of thing
 // (Industry | Research, Degrees | Certifications). Publications, a section of
 // their own, lay out two-up on the same column gap.
 
-$col-gap: clamp(2.5rem, 6vw, 6rem);
+$col-gap: clamp(phi(2), 6vw, phi(3.5));
 
 .spread {
   display: grid;
-  gap: clamp(3.5rem, 7vw, 5rem) $col-gap;
-  margin-top: clamp(2.75rem, 5.5vw, 4.25rem);
+  gap: clamp(phi(2.5), 7vw, phi(3)) $col-gap;
+  margin-top: clamp(phi(2), 5.5vw, phi(3));
   @include up($lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -820,8 +744,7 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 .sh + .spread { margin-top: 0; }
 .block { min-width: 0; }
 .block__label {
-  display: block;
-  margin-bottom: 1rem;
+  margin-bottom: phi(0);
   color: var(--ink-2);
 }
 
@@ -833,14 +756,13 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 }
 .entry {
   position: relative;
-  padding: 1.75rem 0 1.95rem;
+  padding: phi(1) 0;
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: calc(var(--hd) + 2rem);
+  scroll-margin-top: calc(var(--hd) + #{phi(1.5)});
   &::before {
     content: "";
     position: absolute;
-    inset: 0 -.75rem;
-    border-radius: 0;
+    inset: 0 -#{phi(-.5)};
     background: var(--wash);
     opacity: 0;
     transition: opacity .5s var(--ease);
@@ -848,31 +770,21 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
   }
   &.is-lit::before { opacity: 1; }
 }
-.entry__top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .5rem 1.25rem;
-}
 .entry__when {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .35rem .45rem;
+  gap: phi(-2.5) phi(-2);
   @include caps;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  .tag { margin-left: .35rem; }
+  time + .tag { margin-left: phi(-2.5); }
+  // The tag's box overhangs the line, so rows with and without one are the same height.
+  .tag { margin-block: -3px; }
 }
-.entry__who { margin-top: .8rem; }
+.entry__who { margin-top: phi(-.5); }
 .entry__org {
-  font-family: var(--f-serif);
-  font-weight: 600;
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  line-height: 1.08;
-  letter-spacing: -.02em;
-  text-wrap: balance;
+  @include title;
   a {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0 1px;
@@ -883,20 +795,16 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
   }
 }
 .entry__role {
-  margin-top: .4rem;
   color: var(--ink);
-  font-size: 1.0625rem;
   font-weight: 500;
-  line-height: 1.4;
 }
 // The role line, and on the right "Case study →".
 .entry__line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: .25rem 1.25rem;
-  margin-top: .4rem;
-  .entry__role { margin-top: 0; }
+  gap: phi(-3) phi(.5);
+  margin-top: phi(-2);
 }
 .entry__case { flex: none; }
 .entry__what {
@@ -906,30 +814,29 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
   // a wall of bold; tone (ink on ink-2) plus 500 still pulls the eye.
   // Even 500 read as a highlighter over every line, so it's tone alone now.
   strong { color: var(--ink); font-weight: inherit; }
-  margin-top: 1.15rem;
-  font-size: 1rem;
-  line-height: 1.62;
+  margin-top: phi(0);
   color: var(--ink-2);
   text-wrap: pretty;
   li {
     position: relative;
-    padding-left: 1.35rem;
+    padding-left: phi(.5);
     &::before {
       content: "";
       position: absolute;
       left: 0;
-      top: .8em;
-      width: .6rem;
+      // Half the line height: the dash sits on the first line's centre.
+      top: $lh * .5em;
+      width: phi(-1);
       height: 1px;
       background: var(--muted);
     }
   }
-  li + li { margin-top: .7rem; }
+  li + li { margin-top: phi(-1); }
 }
 .entries--edu .entry__what {
-  margin-top: .8rem;
+  margin-top: phi(-.5);
   li { padding-left: 0; &::before { display: none; } }
-  li + li { margin-top: .3rem; }
+  li + li { margin-top: phi(-2.5); }
 }
 
 // Publications
@@ -945,45 +852,38 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 }
 .pub {
   position: relative;
-  padding: 1.75rem 0 1.9rem;
+  padding: phi(1) 0;
   border-bottom: 1px solid var(--line);
 }
 .pub__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: .35rem .9rem;
+  gap: phi(-2.5) phi(-.5);
   @include caps;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   // Every item takes the "Under review" tag's box, so titles line up across the two columns.
-  > :not(.tag) { line-height: 1.5; padding-block: calc(.12rem + 1px); }
+  > :not(.tag) { line-height: $lh-small; padding-block: 3px; }
 }
 // The venue takes the free space and wraps inside it, so a long journal
 // name never pushes the PDF/DOI link onto a line of its own.
-.pub__venue { flex: 1 1 0; min-width: 8rem; }
+.pub__venue { flex: 1 1 0; min-width: phi(4); }
 .pub__title {
-  margin-top: .8rem;
-  font-family: var(--f-serif);
-  font-weight: 600;
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  line-height: 1.08;
-  letter-spacing: -.02em;
-  text-wrap: balance;
+  margin-top: phi(-.5);
+  @include title;
   a::after { content: ""; position: absolute; inset: 0; }
 }
 .pub__sum {
-  margin-top: .75rem;
+  margin-top: phi(-.5);
   color: var(--ink-2);
-  font-size: 1rem;
-  line-height: 1.62;
   text-wrap: pretty;
 }
 .pub__kind {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: .3rem;
+  gap: phi(-2.5);
   transition: color .2s;
   .i { transition: transform .35s var(--ease); }
 }
@@ -1003,11 +903,11 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 .cert {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: .25rem 1rem;
-  padding: 1.1rem 0;
+  gap: phi(-3) phi(0);
+  padding: phi(0) 0;
   border-bottom: 1px solid var(--line);
-  &__name { font-size: 1rem; font-weight: 500; line-height: 1.35; color: var(--ink); }
-  &__pub { grid-row: 2; font-size: .8125rem; color: var(--muted); }
+  &__name { font-weight: 500; color: var(--ink); }
+  &__pub { grid-row: 2; @include small; color: var(--muted); }
   &__go { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); transition: color .2s, transform .35s var(--ease); }
   @include hover {
     &:hover &__go { color: var(--ink); transform: translate(2px, -2px); }
@@ -1024,27 +924,22 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 .post__link {
   position: relative;
   display: grid;
-  gap: .4rem var(--gap);
-  padding: 1.35rem 0;
+  gap: phi(-2) var(--gap);
+  padding: phi(.5) 0;
   border-bottom: 1px solid var(--line);
   align-items: baseline;
-  @include up($md) { @include grid12; }
+  @include up($md) { @include golden; }
 }
 .post__date {
   @include caps;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  @include up($md) { grid-column: 1 / span 3; }
+  @include up($md) { grid-column: 1; }
 }
-.post__main { @include up($md) { grid-column: 4 / span 6; } }
+.post__main { @include up($md) { grid-column: 2 / span 3; } }
 .post__title {
   display: block;
-  font-family: var(--f-serif);
-  font-weight: 600;
-  font-size: clamp(1.5rem, 2vw, 1.9rem);
-  line-height: 1.08;
-  letter-spacing: -.02em;
-  text-wrap: balance;
+  @include title;
   transition: color .2s;
 }
 .post__excerpt {
@@ -1052,23 +947,21 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: .55rem;
+  margin-top: phi(-1.5);
   color: var(--ink-2);
-  font-size: 1rem;
-  line-height: 1.55;
 }
 .post__src {
   @include caps;
   color: var(--muted);
   white-space: nowrap;
-  @include up($md) { grid-column: 10 / span 2; }
+  @include up($md) { grid-column: 5; grid-row: 1; }
   @include down($md) { display: none; }
 }
 .post__go {
   display: none;
   color: var(--muted);
   transition: color .2s, transform .35s var(--ease);
-  @include up($md) { display: block; grid-column: 12; justify-self: end; }
+  @include up($md) { display: block; grid-column: 5; grid-row: 1; justify-self: end; }
 }
 .post__thumb { display: none; }
 @include hover {
@@ -1080,13 +973,8 @@ $col-gap: clamp(2.5rem, 6vw, 6rem);
 
 // Phones: tighten the hero so Fig. 1's caption is read in the first screen.
 @include down($sm) {
-  .hero__body { padding-top: 1rem; }
-  .hero__foot { margin-top: 1.25rem; }
+  .hero__body { padding-top: phi(0); }
+  .hero__foot { margin-top: phi(.5); }
   .signal__stage { height: 40px; }
-  .signal__cap { margin-top: .75rem; }
+  .signal__cap { margin-top: phi(-.5); }
 }
-
-// Small labels and controls speak in the same tracked caps as the nav.
-// Last in the file so it wins over each control's own font-size.
-.signal__fig, .signal__btn, .cover__fig, .cover__toggle, .hero__or,
-.tl__lane-label, .tl__now-label, .tl__cap { @include caps; }

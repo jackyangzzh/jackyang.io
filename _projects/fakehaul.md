@@ -1,6 +1,5 @@
 ---
 weight: 1
-featured: true
 title: 'FakeHaul'
 description: >
   A fake store where every checkout ends at $0.00, built with coding agents, an offline software factory, and my own product taste.
@@ -38,7 +37,7 @@ links:
 
 I built FakeHaul on weekends, mostly with coding agents. The formula I'd bet on again: **agents write the code, a software factory makes the content, and my taste decides what ships.**
 
-{% include pro/project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" start=62 caption="FakeHaul appears at 1:02. Playback starts there." %}
+{% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" start=62 caption="FakeHaul appears at 1:02. Playback starts there." %}
 
 ## Why a $0.00 store
 
@@ -69,7 +68,7 @@ The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was qui
 
 I split the work by model. Claude Opus and OpenAI's Astra planned and reviewed; cheaper models like DeepSeek and GLM implemented, which kept the build to about $200. Context lived in repo files, and with autodeploy on, my approval came before the push. Today Hermes Agent hands each tool a bounded task and checks the evidence (diffs, tests, renders) before I keep, change, or revert.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/08-hermes-coordination.svg"
   title="Hermes coordinates across applications"
   height="670"
@@ -79,7 +78,7 @@ I split the work by model. Claude Opus and OpenAI's Astra planned and reviewed; 
 
 One example: I asked Claude Code to make the shareable receipt image match the redesigned receipt screen. While comparing them, it found the same earbuds cost $24.99 on screen and $79.99 in the image. The agent caught the bug; I noticed something felt off.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/09-automation-human-gates.svg"
   title="Automate the execution, keep the decisions"
   height="570"
@@ -91,7 +90,7 @@ One example: I asked Claude Code to make the shareable receipt image match the r
 
 My rule since July: all AI generation happens offline. Scripts write the catalog, reviews, and images before deploy, so browsing never calls an LLM. Carts and orders live in the browser's localStorage, with no account and no database of what anyone "bought."
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/01-runtime-architecture.svg"
   title="Offline generation, server rendering, and local state"
   height="905"
@@ -105,7 +104,7 @@ Nobody hand-writes 1,800 listings, so I built a factory: models generate in bulk
 
 Images ran on FLUX.2-pro: each product's hero shot first, then every other angle as an edit of it, so the product stays consistent and calls stay cheap.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/13-product-factory.svg"
   title="The product factory"
   height="1170"
@@ -115,7 +114,7 @@ Images ran on FLUX.2-pro: each product's hero shot first, then every other angle
 
 Reviews are model-written once, offline: six workers, up to five attempts each, and a sanitizer that clamps ratings and drops any review naming a real brand. The result is 15,104 reviews in 64 server-only shards. Q&A mostly isn't a model at all. Question pools are seeded from the product ID, so a listing shows the same thread on every visit.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/07-reviews-qa.svg"
   title="Reviews and Q&A take different paths"
   height="745"
@@ -129,7 +128,7 @@ FakeHaul makes no money, and the Vercel bill climbed with the traffic. Codex ran
 
 Hosting dropped from $40 a month to about $5–10, which at 15,000 to 40,000 visits a month is well under a tenth of a cent per visit. Because the AI runs before deploy, more traffic never means more AI spend.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/fakehaul/05-production-routing.svg"
   title="Production routing on Railway and Cloudflare"
   height="815"
@@ -165,17 +164,17 @@ In September, a caregiver shared FakeHaul on r/dementia, where a store that can'
 Coverage started in July 2026, during a wider conversation about "dopamine sites" that simulate consumption without selling anything, and it continued into October.
 
 <div class="press-quotes-grid">
-  <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card no-mark-external" target="_blank" rel="noopener noreferrer">
+  <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">The New York Times</span>
     <span class="press-quote">Placed FakeHaul within the trend and traced the idea back to the friend I built it for.</span>
     <span class="press-link-label">Read article ↗</span>
   </a>
-  <a href="https://www.bbc.com/news/articles/cwn741v5rdpxo" class="press-quote-card no-mark-external" target="_blank" rel="noopener noreferrer">
+  <a href="https://www.bbc.com/news/articles/cwn741v5rdpxo" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">BBC</span>
     <span class="press-quote">Cited FakeHaul among the sites carrying the trend internationally and examined the psychology of anticipation versus ownership.</span>
     <span class="press-link-label">Read article ↗</span>
   </a>
-  <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card no-mark-external" target="_blank" rel="noopener noreferrer">
+  <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">Fast Company</span>
     <span class="press-quote">Questioned whether keeping habit-forming mechanics could undermine the idea.</span>
     <span class="press-link-label">Read article ↗</span>

@@ -2,6 +2,30 @@
 // Amangiri sandstone by day, Donda black by night, one Akira red that only
 // ever means "live / now / the agent".
 
+// Proportion: one ratio, φ. Type and space share a single scale where each
+// step multiplies by φ and each half step by √φ. phi(0) is the body size, so
+// phi(-.5) is small text, phi(.5) a lead, phi(1) a title, up to phi(5) for the
+// hero; the same steps set every gap and padding. Rem steps land on whole
+// pixels: … 4 5 6 8 11 13 17 22 28 35 45 57 72 92 117 148 189 240.
+$phi: 1.618034;
+@function phi($n, $base: 1.0625rem) {
+  $v: $base;
+  $half: abs($n) * 2;
+  @if $half > 0 {
+    @for $i from 1 through $half { $v: if($n > 0, $v * 1.272020, $v / 1.272020); }
+  }
+  @return if(unit($base) == "rem", round($v * 16) / 16, round($v * 1000) / 1000);
+}
+
+@if phi(1) != 1.75rem or phi(-.5) != .8125rem or phi(0) != 1.0625rem { @error "phi() no longer lands on 28 / 13 / 17px"; }
+
+// Line heights are ratios of neighbouring steps, so they stay near φ (text)
+// or √φ (leads, labels) and text on the scale gets whole-pixel lines.
+$lh: phi(1) / phi(0);          // 28 / 17, reading text
+$lh-small: phi(.5) / phi(-.5); // 22 / 13, small text
+$lh-lead: phi(1) / phi(.5);    // 28 / 22, leads
+$lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
+
 @mixin light-tokens {
   --bg: #DBD3C7;
   --bg-2: #CDC4B6;
@@ -47,7 +71,6 @@
 :root {
   @include light-tokens;
 
-  --f-serif: "Archivo", "Archivo Fallback", Arial, sans-serif;
   --f-sans: "Archivo", "Archivo Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --f-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -56,11 +79,10 @@
 
   // The page is drawn under the notch (viewport-fit=cover), so in landscape
   // the gutter grows to clear the safe area.
-  --gutter: max(clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --gap: clamp(1rem, 1.8vw, 1.75rem);
+  --gutter: max(clamp(#{phi(.5)}, 4vw, #{phi(2.5)}), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gap: clamp(#{phi(0)}, 1.8vw, #{phi(1)});
   --max: 84rem;
-  --hd: 4.25rem;
-  --radius: 0;
+  --hd: #{phi(3)};
 }
 
 @media (prefers-color-scheme: dark) {
@@ -86,26 +108,42 @@ $xl: 80em;   // 1280
   &:active { transform: scale($scale); }
 }
 
-// 12-column grid used by every section; col 4 is the content axis.
-@mixin grid12 {
+// The page grid: five tracks, φ 1 φ 1 φ. They sum to φ⁴, so the four lines
+// between them fall on the golden sections of the page (23.6, 38.2, 61.8 and
+// 76.4%). Track 2 is the content axis; 1-3 | 4-5 is the major/minor split.
+@mixin golden {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: minmax(0, #{$phi}fr) minmax(0, 1fr) minmax(0, #{$phi}fr) minmax(0, 1fr) minmax(0, #{$phi}fr);
   column-gap: var(--gap);
 }
 
 // Display type: heavy, condensed capitals, set like a monument. Archivo's
 // width axis does the condensing, so no extra font file loads.
 @mixin display {
-  font-family: var(--f-serif);
   font-weight: 800;
   font-stretch: 64%;
   text-transform: uppercase;
   letter-spacing: -.012em;
 }
 
+// Titles of things in a list: projects, employers, papers, posts.
+@mixin title {
+  font-weight: 600;
+  font-size: clamp(phi(.5), 2vw, phi(1));
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+// Small text: captions, meta, counters.
+@mixin small {
+  font-size: phi(-.5);
+  line-height: $lh-small;
+}
+
 // Small tracked capitals for labels, dates and controls.
 @mixin caps {
-  font-size: .75rem;
+  @include small;
   text-transform: uppercase;
   letter-spacing: .09em;
 }
@@ -115,5 +153,5 @@ $xl: 80em;   // 1280
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
-  line-height: 1.4;
+  line-height: $lh-label;
 }

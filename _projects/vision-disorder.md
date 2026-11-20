@@ -40,7 +40,7 @@ I used a shared camera prefab with **separate layers, culling masks, and stereo 
   <figcaption>Original static comparison. Keyboard controls select among eleven prepared images independently for each eye.</figcaption>
 </figure>
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/vision-disorder/01-eye-isolation.svg"
   mobile="/assets/img/projects/vision-disorder/01-eye-isolation-mobile.svg"
   mobile_height="1130"
@@ -62,7 +62,7 @@ For the dynamic demo, I gave each eye its own cube and let the operator select a
   <figcaption>Original dynamic comparison. The two eye views share a scene while their cubes move on separately selected axes.</figcaption>
 </figure>
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/vision-disorder/02-motion.svg"
   mobile="/assets/img/projects/vision-disorder/02-motion-mobile.svg"
   mobile_height="1260"

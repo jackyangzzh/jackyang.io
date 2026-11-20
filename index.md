@@ -16,7 +16,6 @@ redirect_from:
   - /about/
 
 # The hero headline, one entry per line (inline Markdown allowed).
-headline: Real-time AI for real conversations.
 headline_lines:
   - "Real-time AI"
   - "for _real_"

@@ -8,23 +8,11 @@ module Jekyll
     priority :low
 
     def generate(site)
-      username = site.config["medium_username"] || ENV["MEDIUM_USERNAME"]
       cached_posts = site.data["medium_posts_cache"]
       cached_posts = cached_posts.is_a?(Array) ? cached_posts : []
       site.data["medium_posts"] = cached_posts
 
-      unless username
-        if cached_posts.any?
-          Jekyll.logger.warn "MediumPosts:", "no medium_username configured; using #{cached_posts.size} cached posts."
-        else
-          Jekyll.logger.warn "MediumPosts:", "no medium_username configured and no cached posts are available."
-        end
-        return
-      end
-
-      feed_url = "https://medium.com/feed/@#{username}"
-
-      feed = Nokogiri::XML(fetch_feed(feed_url))
+      feed = Nokogiri::XML(fetch_feed("https://medium.com/feed/@#{site.config["medium_username"]}"))
       feed.remove_namespaces!
       items = feed.xpath("//item")
 
@@ -78,8 +66,7 @@ module Jekyll
         "url"         => canonical_url,
         "date"        => item.at_xpath("pubDate")&.text.to_s,
         "thumbnail"   => html.at_css("img")&.[]("src"),
-        "description" => description,
-        "categories"  => item.xpath("category").map(&:text)
+        "description" => description
       }
     end
 

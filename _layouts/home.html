@@ -3,7 +3,6 @@ layout: base
 ---
 {%- assign r = site.data.resume -%}
 {%- assign projects = site.projects | sort: "weight" -%}
-{%- assign featured_count = page.featured_count | default: 3 -%}
 {%- assign summary = r.basics.summary | markdownify | replace: "<br /><br />", "</p><p>" | replace: "<br><br>", "</p><p>" -%}
 
 <section class="hero" aria-labelledby="hero-title">
@@ -12,14 +11,14 @@ layout: base
     <h1 class="hero__title" id="hero-title">
       <span class="sr-only">{{ r.basics.name }}: </span>
       {%- for line in page.headline_lines %}
-      <span class="hero__line"><span class="intro" style="--d: {{ forloop.index }}">{{ line | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></span>
+      <span class="hero__line"><span class="intro" style="--d: {{ forloop.index }}">{% include smart.html text=line %}</span></span>
       {%- endfor %}
     </h1>
 
     <div class="hero__foot intro" style="--d: 4">
       <p class="hero__intro">
         <span class="hero__face"><img src="{{ '/assets/img/profile128.webp' | relative_url }}" srcset="{{ '/assets/img/profile128.webp' | relative_url }} 128w, {{ '/assets/img/profile256.webp' | relative_url }} 256w" sizes="2.5rem" alt="" width="128" height="128"></span>
-        {{ page.intro | markdownify | remove: "<p>" | remove: "</p>" | strip }}
+        {% include smart.html text=page.intro %}
       </p>
       {%- assign linkedin = r.basics.profiles | where: "network", "LinkedIn" | first %}
       <div class="hero__actions">
@@ -56,9 +55,7 @@ layout: base
     <figcaption class="signal__cap">
       <span class="signal__fig" aria-hidden="true">Fig. 1</span>
       <span class="signal__text" data-signal-text data-default="{{ page.signal.caption | escape }}" aria-hidden="true">{{ page.signal.caption }}</span>
-      <span class="signal__ctl">
-        <button type="button" class="signal__btn" data-signal-play hidden></button>
-      </span>
+      <button type="button" class="signal__btn" data-signal-play hidden></button>
     </figcaption>
     <script type="application/json" data-signal-data>{{ page.signal.turns | jsonify }}</script>
   </figure>
@@ -73,7 +70,7 @@ layout: base
         <img class="about__photo" src="{{ site.logo | relative_url }}" srcset="{{ '/assets/img/profile256.webp' | relative_url }} 256w, {{ site.logo | relative_url }} 694w" sizes="(max-width: 56em) 4.5rem, 7rem" alt="{{ page.photo_alt | default: r.basics.name | escape }}" width="694" height="694" loading="lazy" decoding="async">
         <dl class="facts">
           {%- for f in page.facts %}
-          <div class="facts__row"><dt>{{ f.label }}</dt><dd>{{ f.value | markdownify | remove: "<p>" | remove: "</p>" | strip }}</dd></div>
+          <div class="facts__row"><dt>{{ f.label }}</dt><dd>{% include smart.html text=f.value %}</dd></div>
           {%- endfor %}
         </dl>
         <ul class="socials">
@@ -92,7 +89,7 @@ layout: base
 <section class="sec" id="experience" aria-labelledby="xp-title">
   <div class="wrap">
     {% include sec-head.html no="02" title="Experience" id="xp-title" aux="Résumé (PDF)" aux_url=site.contact.resume aux_icon="arrow-ur" %}
-    <div class="">{% include timeline.html %}</div>
+    {% include timeline.html %}
 
     {%- comment -%}
     Two parallel columns of roles, mirroring the timeline's Work and Research
@@ -104,7 +101,7 @@ layout: base
         <h3 class="block__label label">Industry</h3>
         <ol class="entries">
           {%- for job in r.work %}
-          {% include entry.html item=job level=4 %}
+          {% include entry.html item=job %}
           {%- endfor %}
         </ol>
       </div>
@@ -112,7 +109,7 @@ layout: base
         <h3 class="block__label label">Research</h3>
         <ol class="entries">
           {%- for job in r.research %}
-          {% include entry.html item=job level=4 %}
+          {% include entry.html item=job %}
           {%- endfor %}
         </ol>
       </div>
@@ -126,7 +123,7 @@ layout: base
     {% include sec-head.html no="03" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
     {% include cover.html %}
     <ol class="work">
-      {%- for proj in projects limit: featured_count %}
+      {%- for proj in projects limit: page.featured_count %}
       <li class="work__item">
         <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
           <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
@@ -134,7 +131,7 @@ layout: base
           </div>
           <div class="card__body">
             <h3 class="card__title"><span>{{ proj.title }}</span></h3>
-            <div class="card__meta"><span class="card__no">{{ forloop.index | prepend: "0" }}</span>{% include eyebrow.html project=proj %}</div>
+            <div class="card__meta">{% include eyebrow.html project=proj %}</div>
             <p class="card__desc">{% include smart.html text=proj.description %}</p>
           </div>
         </a>
@@ -152,7 +149,7 @@ layout: base
         <h3 class="block__label label">Degrees</h3>
         <ol class="entries entries--edu">
           {%- for ed in r.education %}
-          {% include entry.html item=ed level=4 %}
+          {% include entry.html item=ed %}
           {%- endfor %}
         </ol>
       </div>
@@ -160,7 +157,7 @@ layout: base
         <h3 class="block__label label">Certifications</h3>
         <ul class="certs">
           {%- for c in r.certifications %}
-          <li class=""><a class="cert" href="{{ c.website }}" rel="noopener"><span class="cert__name">{{ c.name }}</span><span class="cert__pub">{{ c.publisher }}</span><span class="cert__go" aria-hidden="true">{% include icon.html name="arrow-ur" %}</span></a></li>
+          <li><a class="cert" href="{{ c.website }}" rel="noopener"><span class="cert__name">{{ c.name }}</span><span class="cert__pub">{{ c.publisher }}</span><span class="cert__go" aria-hidden="true">{% include icon.html name="arrow-ur" %}</span></a></li>
           {%- endfor %}
         </ul>
       </div>

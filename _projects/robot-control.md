@@ -25,7 +25,7 @@ links:
 ---
 I was a graphics researcher in the UW Graphics Group from September 2020 to May 2022. There, I built a **real-time VR control loop** that maps hand movements to a UR5 robotic arm. When the pandemic interrupted lab access, I also built a Unity tool for **replaying arm motion from 15+ lab-experiment datasets**. Starting from an existing desktop demo, I integrated **Vive input, ROS communication, RelaxedIK, and Unity motion playback**.
 
-{% include pro/project-video.html id="vwSFuWbTOUY" title="VR Robot Control Demonstration" %}
+{% include project-video.html id="vwSFuWbTOUY" title="VR Robot Control Demonstration" %}
 
 ## From hand movement to joint motion
 
@@ -33,7 +33,7 @@ When the operator moves the Vive controller, Unity on Windows sends a position g
 
 I didn't write the inverse kinematics. **RelaxedIK supplied the solver**, which relaxes pose accuracy when it competes with smooth, continuous, collision-free joint motion. My work was connecting it to the VR interaction and the visualization.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/robot-control/01-system-architecture.svg"
   title="Live control and recorded playback"
   height="580"
@@ -45,7 +45,7 @@ I didn't write the inverse kinematics. **RelaxedIK supplied the solver**, which 
 
 A clutch switches between following the controller and holding the target, so the operator can reposition their hand without moving the goal, a bit like lifting a mouse off the desk. ROS# converts Unity coordinates into ROS coordinates. My version publishes **position goals only, with a fixed orientation**, and it doesn't calibrate the VR space against the robot's physical origin. That would be a separate task.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/robot-control/02-coordinate-time-contract.svg"
   title="Coordinates, goal state, and callbacks"
   height="630"
@@ -59,4 +59,4 @@ After lab access stopped, I shifted to inspecting earlier experiments in VR. The
 
 It reconstructs the motion, but not the timing. The importer spreads the rows evenly across about ten seconds instead of using the recorded timestamps, so **the original timing is lost**, and the arm and gripper don't play back fully in sync. If I picked this up again, the first thing I would add is one clock, based on the recorded time, for both.
 
-{% include pro/project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" %}
+{% include project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" %}

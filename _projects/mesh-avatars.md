@@ -29,7 +29,7 @@ I worked on Microsoft Mesh from June 2022 to September 2024, across the **full A
 
 Mesh has since become **[Teams Immersive](https://www.microsoft.com/en-us/microsoft-teams/immersive)**. Everything here is about the earlier Mesh generation I worked on; the diagrams borrow Microsoft's current product imagery to illustrate it.
 
-{% include pro/project-video.html id="fSKBHOWOcSM" title="Microsoft Mesh" %}
+{% include project-video.html id="fSKBHOWOcSM" title="Microsoft Mesh" %}
 
 ## One avatar, several runtimes
 
@@ -37,7 +37,7 @@ We wanted to bring more body language and a sense of shared space into meetings,
 
 The difficulty is that those experiences have very **different performance budgets and input models**. A meeting tile is mostly about the face. A crowded 3D event has many moving characters, and a headset adds stereo rendering. Therefore, the avatar had to adapt to each surface without turning into a different person. My mobile work sat inside that same Avatars and shared UI scope, though the features available varied by client.
 
-{% include pro/project-video.html id="Pk5BVxlKL5w" title="Avatars in Microsoft Teams" %}
+{% include project-video.html id="Pk5BVxlKL5w" title="Avatars in Microsoft Teams" %}
 
 ## An editor with a responsive preview
 
@@ -60,7 +60,7 @@ I find it helpful to separate three kinds of state with different lifetimes. **A
 
 Expression also comes from more than one place. Microsoft's research team [described shipping voice-driven movement into Teams avatars and Mesh in June 2024](https://www.microsoft.com/en-us/research/people/coskerdarren/), and a reaction is something the person picks on purpose. An outfit lasts beyond the meeting, but a reaction only matters for a moment. So someone who joins halfway through should see everyone's outfits right away, with no reason to replay a reaction from earlier.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/mesh/01-avatar-scope.svg"
   mobile="/assets/img/projects/mesh/01-avatar-scope-mobile.svg"
   height="800"
@@ -78,7 +78,7 @@ Choosing an outfit should mean the same thing whether someone taps it, clicks it
 
 The differences show up in the details. A mouse can hover before clicking, but a finger can't, so touch targets have to work without hover. A keyboard user needs a predictable focus order, and a hand or controller in VR needs targets and feedback that stay readable in space. A shared control has to carry all of that through selection, disabled states, and focus changes. In my experience, that is most of the work; making a button look the same everywhere is the easy part.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/mesh/02-shared-interaction.svg"
   mobile="/assets/img/projects/mesh/02-shared-interaction-mobile.svg"
   height="800"
@@ -96,7 +96,7 @@ I was a **key contributor to the avatar rendering and performance pipeline**. I 
 
 Level of detail has its own catch. Dropping detail on distant avatars saves time, but if the switch is visible, the person you're looking at suddenly pops. The [July 2024 avatar release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md) list a fix for exactly that: aggressive visual-quality popping, especially on Quest.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/mesh/03-frame-budget.svg"
   mobile="/assets/img/projects/mesh/03-frame-budget-mobile.svg"
   height="800"

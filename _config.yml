@@ -12,17 +12,12 @@ description: >
   Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
   agents for Microsoft 365 Copilot. Previously at Microsoft Mesh.
 
-# Short positioning line (not shown on the site; kept for reference and for
-# jekyll-seo-tag on any page without a title).
-tagline: Building real-time AI agents for live conversation
-
 # Square image used by jekyll-seo-tag and the structured data.
 logo: /assets/img/profile.webp
 
 author:
   name: Jack Yang
   twitter: jackyang
-  email: jackyangzzh@gmail.com
 
 medium_username: jackyangzzh
 
@@ -49,8 +44,8 @@ theme_color:
   light: "#DBD3C7"
   dark: "#000000"
 
-# Format of any future local writing permalinks
-permalink: /writing/:categories/:year-:month-:day-:title/
+# Pages publish as /name/ rather than /name.html.
+permalink: pretty
 
 defaults:
   # Don't include static files under assets/ in the sitemap (PDFs, etc.).
@@ -95,8 +90,6 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - PRODUCT.md
-include:
-  - LICENSE.md
 
 # Plugins
 # ----------------------------------------------------------------------------------------
@@ -125,4 +118,3 @@ social:
 
 sass:
   style: compressed
-  sass_dir: _sass

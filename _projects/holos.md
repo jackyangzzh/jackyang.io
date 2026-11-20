@@ -29,7 +29,7 @@ links:
 ---
 I was an AR/VR Interaction Engineer at Holos in Madison, Wisconsin, from February 2019 to May 2022. Over those three years, we **turned one-off XR demos into a reusable training platform**. My work centered on interaction, multiplayer sessions, and getting customer models into usable training scenes.
 
-{% include pro/project-video.html id="s3_ax616TCo" title="Holos AR/VR training platform demonstration" %}
+{% include project-video.html id="s3_ax616TCo" title="Holos AR/VR training platform demonstration" %}
 
 ## Capturing what a manual leaves out
 
@@ -65,7 +65,7 @@ I also helped with Holos's [**primitive-fitting tool**](https://github.com/holos
 
 The Python/PyTorch pipeline fits enabled shapes to the largest remaining connected component, selects the best candidate using an exact score, and removes covered voxels before repeating. It then restores the source model's scale and position. The tradeoff is **coverage versus geometric detail**: a simple collider is easier to work with, but a coarse fit can hide an opening or change where a hand makes contact.
 
-{% include pro/diagram.html
+{% include diagram.html
   src="/assets/img/projects/holos/01-primitive-fitting.svg"
   height="790"
   mobile="/assets/img/projects/holos/01-primitive-fitting-mobile.svg"
