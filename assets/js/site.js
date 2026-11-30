@@ -23,12 +23,15 @@
 
   const osDark = matchMedia("(prefers-color-scheme: dark)");
   const currentTheme = () => root.getAttribute("data-theme") || (osDark.matches ? "dark" : "light");
-  const themeMeta = $('meta[name="theme-color"]');
+  const themeMetas = $$('meta[name="theme-color"]');
+  const themeColors = Object.fromEntries(themeMetas.map((m) => [m.dataset.scheme, m.content]));
 
   function syncThemeUI() {
     const t = currentTheme();
     $$("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme"));
-    if (themeMeta) themeMeta.content = themeMeta.dataset[t];
+    // Each tag answers for its own colour scheme; a chosen theme overrides both.
+    const chosen = root.getAttribute("data-theme");
+    themeMetas.forEach((m) => { m.content = themeColors[chosen || m.dataset.scheme]; });
   }
 
   function applyTheme(next) {
@@ -37,12 +40,14 @@
     syncThemeUI();
   }
 
+  // A press on the toggle opens the new theme from it. From the keyboard or
+  // the command menu there is no origin, and the theme switches at once.
   function toggleTheme(origin) {
     const next = currentTheme() === "dark" ? "light" : "dark";
-    if (!d.startViewTransition || reduced.matches) return applyTheme(next);
-    const r = origin?.getBoundingClientRect();
-    const x = r ? r.left + r.width / 2 : innerWidth - 48;
-    const y = r ? r.top + r.height / 2 : 32;
+    if (!origin || !d.startViewTransition || reduced.matches) return applyTheme(next);
+    const r = origin.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
     const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.style.setProperty("--vt-x", `${x}px`);
     root.style.setProperty("--vt-y", `${y}px`);
@@ -55,7 +60,7 @@
   function theme() {
     syncThemeUI();
     osDark.addEventListener("change", syncThemeUI);
-    $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => toggleTheme(b)));
+    $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", (e) => toggleTheme(e.detail ? b : null)));
   }
 
   /* ------------------------------------------------------------ header + menu */
@@ -161,7 +166,8 @@
         if (a && track.contains(a)) place(a);
       });
       track.addEventListener("pointerleave", () => { pointerIn = false; rest(); });
-      track.addEventListener("focusin", (e) => place(e.target.closest("a, button")));
+      // Keyboard focus places the line at once; only the pointer makes it glide.
+      track.addEventListener("focusin", (e) => place(e.target.closest("a, button"), e.target.matches(":focus-visible")));
       track.addEventListener("focusout", () => setTimeout(() => { if (!track.contains(d.activeElement)) rest(); }, 0));
       track.addEventListener("track:update", () => { if (!pointerIn && !track.contains(d.activeElement)) rest(); });
       new ResizeObserver(() => place(current(), true)).observe(track);
@@ -269,16 +275,23 @@
     const total = t;
     const segAt = (tt) => segs.find((s) => tt >= s.start && tt < s.end) || segs[segs.length - 1];
 
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = d.createElementNS(NS, "svg");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    stage.prepend(svg);
+    // Two copies of the wave, said and unsaid, each in a sliding mask.
+    const wave = d.createElement("div");
+    wave.className = "signal__wave";
+    wave.setAttribute("aria-hidden", "true");
+    wave.innerHTML = '<div class="signal__mask"><svg focusable="false"></svg></div><div class="signal__mask"><svg class="w-rest" focusable="false"></svg></div>';
+    stage.prepend(wave);
+    const [maskA, maskB] = wave.children;
+    const [svgA, svgB] = $$("svg", wave);
 
     let W = 0;
     let H = 0;
-    let clipA;
-    let clipB;
+    const tx = (v) => `translateX(${v}px)`;
+    // Each moving part with its offset at the start and at the end of the
+    // line: the said copy is uncovered from the left as the unsaid copy is
+    // covered, and the playhead rides the edge between them.
+    const parts = () => [[maskA, -W, 0], [svgA, W, 0], [maskB, 0, W], [svgB, 0, -W], [head, 0, W]];
+    const place = (x) => parts().forEach(([el, a, b]) => { el.style.transform = tx(a + ((b - a) * x) / W); });
 
     const build = () => {
       const r = stage.getBoundingClientRect();
@@ -306,18 +319,12 @@
         const x = i * pitch + (pitch - bw) / 2;
         bars[seg.gap ? "g" : seg.who === "agent" ? "a" : "h"] += `<rect x="${x.toFixed(2)}" y="${((H - h) / 2).toFixed(2)}" width="${bw}" height="${h.toFixed(2)}" rx="${bw / 2}"/>`;
       }
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      // The bars are drawn through <use>, whose clones live in a shadow tree
-      // that page selectors can't reach, so colours go on as inline styles
-      // (copied with the clone; the custom properties still inherit).
-      svg.innerHTML =
-        `<defs><g id="sig-bars"><g style="fill:var(--ink);opacity:.55">${bars.h}</g>` +
-        `<g style="fill:var(--ink);opacity:.3">${bars.g}</g><g style="fill:var(--signal)">${bars.a}</g></g>` +
-        `<clipPath id="sig-a"><rect x="0" y="-4" width="${W}" height="${H + 8}"/></clipPath>` +
-        `<clipPath id="sig-b"><rect x="${W}" y="-4" width="0" height="${H + 8}"/></clipPath></defs>` +
-        `<use href="#sig-bars" clip-path="url(#sig-a)"/><use href="#sig-bars" class="w-rest" clip-path="url(#sig-b)"/>`;
-      clipA = svg.querySelector("#sig-a rect");
-      clipB = svg.querySelector("#sig-b rect");
+      [svgA, svgB].forEach((svg) => {
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.innerHTML =
+          `<g style="fill:var(--ink);opacity:.55">${bars.h}</g>` +
+          `<g style="fill:var(--ink);opacity:.3">${bars.g}</g><g style="fill:var(--signal)">${bars.a}</g>`;
+      });
     };
 
     const stamp = (s) => {
@@ -394,13 +401,12 @@
       text.style.minHeight = `${Math.ceil(max)}px`;
     };
 
+    // During playback (`live`) the wave and playhead are already moving as
+    // animations; this then only keeps the timestamp and caption in step.
     const show = (x, live) => {
-      if (!clipA) return;
+      if (!W) return;
       x = Math.max(0, Math.min(W, x));
-      clipA.setAttribute("width", x);
-      clipB.setAttribute("x", x);
-      clipB.setAttribute("width", W - x);
-      head.style.setProperty("--x", `${x}px`);
+      if (!live) place(x);
       const tt = (x / W) * total;
       time.textContent = stamp(tt);
       time.style.transform = x < 32 ? "translate(0, -6px)" : x > W - 32 ? "translate(-100%, -6px)" : "";
@@ -410,7 +416,7 @@
     };
     const reset = () => {
       fig.classList.remove("is-scrub");
-      if (clipA) { clipA.setAttribute("width", W); clipB.setAttribute("x", W); clipB.setAttribute("width", 0); }
+      if (W) place(W);
       caption(null);
     };
 
@@ -427,7 +433,8 @@
     fig.dataset.state = state;
     const go = (next) => { state = next; fig.dataset.state = next; setBtn(); };
     let pt = 0;
-    let last = 0;
+    let from = 0;
+    let anims = [];
     let rafP = 0;
     let doneTimer = 0;
     const setBtn = () => {
@@ -435,25 +442,31 @@
       btn.innerHTML = `${ICON[k]}<span>${label}</span>`;
       btn.setAttribute("aria-label", `${label} the illustrated conversation`);
     };
-    const frame = (now) => {
+    // The animations are the clock: they run off the main thread, and each
+    // frame here reads how far they have got.
+    const sync = () => { if (anims.length) pt = Math.min(total, from + (anims[0].currentTime || 0) / 1000); };
+    const frame = () => {
       if (state !== "playing") return;
-      pt += Math.min(0.1, (now - last) / 1000);
-      last = now;
+      sync();
       if (pt >= total) return finish();
       show((pt / total) * W, pt);
       rafP = requestAnimationFrame(frame);
     };
+    const halt = () => { sync(); anims.forEach((a) => a.cancel()); anims = []; };
     const play = () => {
       clearTimeout(doneTimer);
+      halt();
       if (state === "ended") pt = 0;
       liveLine = null;
       fig.classList.add("is-scrub");
-      last = performance.now();
+      from = pt;
+      const timing = { duration: (total - pt) * 1000, easing: "linear", fill: "forwards" };
+      anims = parts().map(([el, a, b]) => el.animate({ transform: [tx(a + ((b - a) * pt) / total), tx(b)] }, timing));
       cancelAnimationFrame(rafP);
       rafP = requestAnimationFrame(frame);
       go("playing");
     };
-    const stop = (next) => { cancelAnimationFrame(rafP); go(next); };
+    const stop = (next) => { cancelAnimationFrame(rafP); halt(); place((pt / total) * W); go(next); };
     const finish = () => {
       stop("ended");
       // Rest on the last line a moment, then hand the figure back.
@@ -512,7 +525,14 @@
     new ResizeObserver(([en]) => {
       if (Math.round(en.contentRect.width) === W && Math.round(en.contentRect.height) === H) return;
       cancelAnimationFrame(rt);
-      rt = requestAnimationFrame(() => { build(); if (state !== "playing") reset(); fitCaption(); });
+      // The animations hold pixel offsets, so playback restarts at the new width.
+      rt = requestAnimationFrame(() => {
+        const on = state === "playing";
+        if (on) stop("held");
+        build();
+        if (on) play(); else reset();
+        fitCaption();
+      });
     }).observe(stage);
 
     btn.hidden = false;
@@ -737,8 +757,7 @@
       });
       const a = links[i];
       if (a) {
-        line.style.transform = `translateY(${a.offsetTop}px)`;
-        line.style.height = `${a.offsetHeight}px`;
+        line.style.transform = `translateY(${a.offsetTop}px) scaleY(${a.offsetHeight})`;
         line.classList.add("is-on");
       } else line.classList.remove("is-on");
     };
@@ -772,8 +791,12 @@
         `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.videoId)}?autoplay=1&rel=0&playsinline=1${start}" ` +
         `title="${esc(a.dataset.videoTitle)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ` +
         `allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      const poster = $("img", a);
+      if (poster) frame.style.backgroundImage = `url("${poster.currentSrc}")`;
       a.replaceWith(frame);
-      $("iframe", frame).focus();
+      const player = $("iframe", frame);
+      player.addEventListener("load", () => frame.classList.add("is-ready"), { once: true });
+      player.focus();
     });
 
     // Short demo clips play while on screen (muted loops), never with reduced motion.
@@ -939,6 +962,13 @@
         '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
         '<div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
       d.body.append(dlg);
+      // On a phone the keyboard covers part of the window; size the menu to what is left.
+      const vv = window.visualViewport;
+      if (vv) {
+        const fit = () => dlg.style.setProperty("--vvh", `${vv.height}px`);
+        fit();
+        vv.addEventListener("resize", fit);
+      }
       input = $(".cmdk__input", dlg);
       list = $(".cmdk__list", dlg);
       input.addEventListener("input", render);

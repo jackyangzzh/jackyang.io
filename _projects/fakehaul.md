@@ -44,7 +44,7 @@ I built FakeHaul on weekends, mostly with coding agents. The formula I'd bet on 
 You fill a cart, check out at $0.00, then get tracking, an unboxing, and a receipt for an order that never existed. I built it for someone close to me who struggled with impulse buying ([origin story](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce)). My hunch: let the ritual finish, minus the charge and the box. Accounts, ads, tracking, and monetization were off the table from day one. **A tool for people trying to stop buying can't be watching them shop.**
 
 <figure>
-  <img src="/assets/img/projects/fakehaul/app-experience.webp" alt="Browsing, a product page, and the zero-charge result." width="1370" height="1090" loading="lazy" decoding="async">
+  <img src="/assets/img/projects/fakehaul/app-experience.webp" srcset="/assets/img/projects/fakehaul/app-experience-720.webp 720w, /assets/img/projects/fakehaul/app-experience-1040.webp 1040w, /assets/img/projects/fakehaul/app-experience.webp 1370w" sizes="(min-width: 86em) 59rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, calc(100vw - 2.75rem)" alt="Browsing, a product page, and the zero-charge result." width="1370" height="1090" loading="lazy" decoding="async">
   <figcaption>Live-site captures from October 22.</figcaption>
 </figure>
 
@@ -55,12 +55,12 @@ Agents made every attempt cheap, so most of my work became deciding which attemp
 The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed me: FakeHaul was getting more traffic than my plan could handle. The usage dashboard showed visitors arriving from news sites: first [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction), then [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/), the [BBC](https://www.bbc.com/news/articles/cwn741v5rdpxo), and [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753).
 
 <figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.gif" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
+  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.webp" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
   <figcaption>Monthly Visitors on Vercel, July to September 2026.</figcaption>
 </figure>
 
 <figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/press-headlines.webp" alt="Publisher logos, original headlines, and a TODAY excerpt." width="1000" height="1143" loading="lazy" decoding="async">
+  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/press-headlines.webp" srcset="/assets/img/projects/fakehaul/press-headlines-720.webp 720w, /assets/img/projects/fakehaul/press-headlines.webp 1000w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="Publisher logos, original headlines, and a TODAY excerpt." width="1000" height="1143" loading="lazy" decoding="async">
   <figcaption>Coverage from Fast Company, Digital Trends, BBC, and TODAY.</figcaption>
 </figure>
 
@@ -150,7 +150,7 @@ Next time, I'd **set up usage alerts before launch**, **plan the hosting exit be
 In September, a caregiver shared FakeHaul on r/dementia, where a store that can't charge a card gave repeat ordering somewhere safe to go. I [joined the thread](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3), and shipped the bigger buttons and vintage section caregivers asked for, plus an accessibility mode.
 
 <figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
+  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
   <figcaption>Vintage &amp; Collectibles and accessibility mode.</figcaption>
 </figure>
 

@@ -86,9 +86,33 @@ layout: base
   </div>
 </section>
 
+<section class="sec" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
+    {% include sec-head.html no="02" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
+    {% include cover.html %}
+    <ol class="work">
+      {%- for proj in projects limit: page.featured_count %}
+      <li class="work__item">
+        <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
+          <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
+            {% include media.html image=proj.image class="card__img" sizes="(min-width: 88rem) 27rem, (min-width: 56em) 31vw, calc(100vw - 2.5rem)" %}
+          </div>
+          <div class="card__body">
+            <h3 class="card__title"><span>{{ proj.title }}</span></h3>
+            <div class="card__meta">{% include eyebrow.html project=proj %}</div>
+            <p class="card__desc">{% include smart.html text=proj.description %}</p>
+          </div>
+        </a>
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
 <section class="sec" id="experience" aria-labelledby="xp-title">
   <div class="wrap">
-    {% include sec-head.html no="02" title="Experience" id="xp-title" aux="Résumé (PDF)" aux_url=site.contact.resume aux_icon="arrow-ur" %}
+    {% include sec-head.html no="03" title="Experience" id="xp-title" aux="Résumé (PDF)" aux_url=site.contact.resume aux_icon="arrow-ur" %}
     {% include timeline.html %}
 
     {%- comment -%}
@@ -114,30 +138,6 @@ layout: base
         </ol>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="sec" id="work" aria-labelledby="work-title">
-  <div class="wrap">
-    {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
-    {% include sec-head.html no="03" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
-    {% include cover.html %}
-    <ol class="work">
-      {%- for proj in projects limit: page.featured_count %}
-      <li class="work__item">
-        <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
-          <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
-            {% include media.html image=proj.image class="card__img" sizes="(min-width: 88rem) 27rem, (min-width: 56em) 31vw, calc(100vw - 2.5rem)" %}
-          </div>
-          <div class="card__body">
-            <h3 class="card__title"><span>{{ proj.title }}</span></h3>
-            <div class="card__meta">{% include eyebrow.html project=proj %}</div>
-            <p class="card__desc">{% include smart.html text=proj.description %}</p>
-          </div>
-        </a>
-      </li>
-      {%- endfor %}
-    </ol>
   </div>
 </section>
 
@@ -189,9 +189,9 @@ layout: base
 <section class="sec" id="writing" aria-labelledby="writing-title">
   <div class="wrap">
     {% include sec-head.html no="06" title="Writing" id="writing-title" aux="All writing" aux_url="/writing/" %}
-    <ol class="posts">
+    <ol class="posts posts--full">
       {%- for post in site.data.medium_posts limit: 5 %}
-      {% include post-row.html post=post %}
+      {% include post-row.html post=post excerpt=true thumb=true %}
       {%- endfor %}
     </ol>
   </div>

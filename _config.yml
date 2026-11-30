@@ -26,10 +26,10 @@ medium_username: jackyangzzh
 menu:
   - title: About
     url: /
-  - title: Experience
-    url: /#experience
   - title: Projects
     url: /projects/
+  - title: Experience
+    url: /#experience
   - title: Writing
     url: /writing/
 

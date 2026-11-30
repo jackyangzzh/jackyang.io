@@ -9,13 +9,21 @@ transition, or loads in a background tab (it would play when the tab is focused)
 {%- endcomment -%}
 <script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}var r=document.documentElement;r.classList.add("js");if(document.visibilityState==="hidden")r.classList.add("skip-intro");addEventListener("pagereveal",function(e){if(e.viewTransition)r.classList.add("skip-intro")})})()</script>
 {%- assign v = site.time | date: "%s" -%}
-<link rel="preload" href="{{ '/assets/fonts/archivo-var.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/archivo-var-62-100.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- comment -%}
+Chromium renders an internal page in the background once its link is hovered
+for a moment or pressed, so the navigation itself is instant. Other browsers
+ignore the block. site.js is safe to run early: the entrance animation and
+Fig. 1 already hold while a page is hidden.
+{%- endcomment %}
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 {% include_cached styles.html %}
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ v }}" defer></script>
 {%- comment -%}The home page leads its <title> with the name, the query a personal site most needs to answer.{%- endcomment %}
 {% if page.layout == "home" %}<title>{{ site.title | escape }} | {{ page.title | escape }}</title>
 {% seo title=false %}{% else %}{% seo %}{% endif %}
-<meta name="theme-color" content="{{ site.theme_color.dark }}" data-light="{{ site.theme_color.light }}" data-dark="{{ site.theme_color.dark }}">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ site.theme_color.light }}" data-scheme="light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ site.theme_color.dark }}" data-scheme="dark">
 <link rel="icon" href="{{ '/assets/icons/favicon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32">
 <link rel="apple-touch-icon" href="{{ '/assets/icons/apple-touch-icon.png' | relative_url }}">

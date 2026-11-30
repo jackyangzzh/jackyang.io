@@ -1,13 +1,16 @@
 // Font (self-hosted, OFL) and a metric-matched local fallback, so text keeps
 // its size and line breaks while the web font loads.
 
+// The upright face is cut down to the widths the site sets (64% and 100%),
+// which takes 26 KB off the largest file a first visit loads. The full-width
+// original, archivo-var.woff2, stays for the showreel source (_motion).
 @font-face {
   font-family: "Archivo";
   font-style: normal;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-stretch: 62% 100%;
   font-display: swap;
-  src: url("/assets/fonts/archivo-var.woff2") format("woff2");
+  src: url("/assets/fonts/archivo-var-62-100.woff2") format("woff2");
 }
 @font-face {
   font-family: "Archivo";
@@ -234,10 +237,10 @@ kbd { font-family: var(--f-code); }
   background-repeat: no-repeat;
   background-position: 0 calc(100% - 1px);
   padding-bottom: 2px;
-  transition: background-size .45s var(--ease), color .2s, transform .16s var(--ease);
+  transition: background-size .25s var(--ease), color .2s, transform .16s var(--ease);
   // A standalone action, so it answers a press like a button does.
   @include press;
-  .i { transition: transform .35s var(--ease); }
+  .i { transition: transform .25s var(--ease); }
   @include hover {
     &:hover {
       background-size: 100% 1px;
@@ -282,13 +285,17 @@ kbd { font-family: var(--f-code); }
   from { transform: translateY(104%); }
 }
 
+// Reduced motion: movement stops, fades stay. Only the properties listed may
+// still transition, each with a duration from the element's own list.
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
+    transition-property: opacity, color, background-color, border-color, text-decoration-color !important;
   }
+  // Pages still cross-fade, but no image travels between them.
+  img { view-transition-name: none !important; }
 }
 
 // Cross-document view transitions: pages cross-fade, and a project's image
@@ -325,6 +332,3 @@ kbd { font-family: var(--f-code); }
   to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0)); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-}
