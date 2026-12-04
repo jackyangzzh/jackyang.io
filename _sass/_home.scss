@@ -184,6 +184,44 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: pointer;
+}
+.cover__scrub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  display: flex;
+  align-items: flex-end;
+  cursor: ew-resize;
+  touch-action: none;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, .18);
+    opacity: 0;
+    transition: opacity .2s, height .2s var(--ease);
+  }
+  @include hover {
+    &:hover::before { opacity: 1; height: 4px; }
+    &:hover .cover__progress { height: 4px; opacity: 1; }
+  }
+}
+.cover__progress {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  opacity: .9;
+  transition: height .2s var(--ease), opacity .2s;
 }
 // Figure captions (Fig. 1 and the showreel): a tracked label, the line, a control.
 .signal__cap,
@@ -229,7 +267,13 @@
     .cover__text { flex: none; }
   }
 }
-.cover__toggle { html:not(.js) & { display: none; } }
+.cover__toggle {
+  html:not(.js) & { display: none; }
+  display: inline-flex;
+  align-items: baseline;
+  gap: phi(-2);
+  .i { align-self: center; transform: translateY(-.5px); }
+}
 
 // Fig. 1 — the conversation waveform
 
@@ -250,7 +294,7 @@
   user-select: none;
   &:focus-visible { outline-offset: 10px; }
   svg { width: 100%; height: 100%; }
-  .w-rest { opacity: .15; }
+  .w-rest { opacity: .26; }
 }
 // The wave is drawn twice, said and unsaid. Each copy sits in a mask that
 // slides one way while the copy slides back, so the edge between them moves
@@ -270,7 +314,7 @@
   background: var(--ink);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .25s;
+  transition: opacity .25s, background-color .2s;
 }
 .signal__time {
   position: absolute;
@@ -283,8 +327,11 @@
   @include small;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition: background-color .2s, color .2s;
 }
 .signal.is-scrub .signal__head { opacity: 1; }
+.signal.is-agent .signal__head { background: var(--signal); }
+.signal.is-agent .signal__time { background: var(--signal); color: var(--on-signal); }
 
 .signal__text {
   b {
@@ -294,6 +341,19 @@
   }
   &.is-agent b { color: var(--signal-text); }
   &.is-gap { color: var(--muted); }
+}
+.signal__cta {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  text-decoration-color: var(--signal);
+  transition: color .2s, text-decoration-color .2s, text-decoration-thickness .2s;
+  @include hover { &:hover { color: var(--signal-text); text-decoration-thickness: 2px; } }
+}
+.signal__text.is-live .signal__cta:not(:has(.is-said)) {
+  text-decoration-color: transparent;
+  pointer-events: none;
 }
 .signal__btn {
   display: inline-flex;
@@ -388,10 +448,9 @@
   @include up($md) { grid-column: 1; }
   @include down($md) {
     display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "photo socials" "facts facts";
-    align-items: center;
-    gap: phi(.5) phi(0);
+    grid-template-columns: 1fr;
+    grid-template-areas: "facts" "socials";
+    gap: phi(.5);
   }
 }
 .about__photo {
@@ -402,7 +461,8 @@
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg-2);
-  @include down($md) { grid-area: photo; width: phi(3); }
+  // The hero just above already shows the portrait on small screens.
+  @include down($md) { display: none; }
 }
 .facts {
   margin-top: phi(.5);
@@ -419,6 +479,10 @@
   dt { @include caps; color: var(--muted); }
   // Tablets: the label column is too narrow for two columns, so the label sits on top.
   @media (min-width: $md) and (max-width: $lg - .001em) { grid-template-columns: 1fr; gap: 0; }
+}
+.facts__time {
+  color: var(--muted);
+  white-space: nowrap;
 }
 .socials {
   list-style: none;
@@ -506,7 +570,6 @@
   object-fit: cover;
   transition: transform .28s var(--ease);
 }
-.card__media--left img { object-position: 22% center; }
 @include hover { .card:hover .card__img { transform: scale(1.035); } }
 
 .card__body { padding-top: phi(0); }
@@ -635,7 +698,7 @@
   // column with a hard edge, so bars are cut cleanly instead of showing
   // through a fade, and the strip in the page gutter is covered too.
   @include down($md) {
-    background: var(--bg) $grain;
+    background: var(--bg) var(--grain);
     box-shadow: 1px 0 0 var(--line);
     &::before {
       content: "";
@@ -644,7 +707,7 @@
       bottom: 0;
       right: 100%;
       width: var(--gutter);
-      background: var(--bg) $grain;
+      background: var(--bg) var(--grain);
     }
   }
 }
@@ -729,7 +792,13 @@
   box-shadow: var(--shadow);
   @include small;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 10px));
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 6px));
+  transition: opacity .16s var(--ease), transform .16s var(--ease);
+  &.is-open {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 10px));
+  }
   b { display: block; font-weight: 600; }
   span { display: block; opacity: .75; }
   span + span { margin-top: phi(-3); }
@@ -773,8 +842,9 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
     position: absolute;
     inset: 0 -#{phi(-.5)};
     background: var(--wash);
+    box-shadow: inset 2px 0 0 var(--signal);
     opacity: 0;
-    transition: opacity .5s var(--ease);
+    transition: opacity .45s var(--ease);
     pointer-events: none;
   }
   &.is-lit::before { opacity: 1; }
@@ -921,64 +991,6 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   @include hover {
     &:hover &__go { color: var(--ink); transform: translate(2px, -2px); }
     &:hover &__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--line-2); }
-  }
-}
-
-// Writing rows (home + /writing/)
-
-.posts {
-  list-style: none;
-  border-top: 1px solid var(--line-2);
-}
-.post__link {
-  position: relative;
-  display: grid;
-  gap: phi(-2) var(--gap);
-  padding: phi(.5) 0;
-  border-bottom: 1px solid var(--line);
-  align-items: baseline;
-  @include up($md) { @include golden; }
-}
-.post__date {
-  @include caps;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  @include up($md) { grid-column: 1; }
-}
-// Titles come from Medium: a long unbroken word must wrap, not widen the page.
-.post__main { min-width: 0; @include up($md) { grid-column: 2 / span 3; } }
-.post__title {
-  display: block;
-  overflow-wrap: anywhere;
-  @include title;
-  transition: color .2s;
-}
-.post__excerpt {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-top: phi(-1.5);
-  color: var(--ink-2);
-}
-.post__src {
-  @include caps;
-  color: var(--muted);
-  white-space: nowrap;
-  @include up($md) { grid-column: 5; grid-row: 1; }
-  @include down($md) { display: none; }
-}
-.post__go {
-  display: none;
-  color: var(--muted);
-  transition: color .2s, transform .25s var(--ease);
-  @include up($md) { display: block; grid-column: 5; grid-row: 1; justify-self: end; }
-}
-.post__thumb { display: none; }
-@include hover {
-  .post__link:hover {
-    .post__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; text-decoration-color: var(--line-2); }
-    .post__go { color: var(--ink); transform: translate(2px, -2px); }
   }
 }
 

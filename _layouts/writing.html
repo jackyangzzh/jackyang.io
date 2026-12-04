@@ -5,7 +5,7 @@ layout: base
 {%- assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
 
 <header class="phead wrap">
-  <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count">{{ posts.size }}</sup></h1>
+  <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count" aria-hidden="true">{{ posts.size }}</sup></h1>
   <div class="phead__row intro" style="--d: 1">
     <div class="phead__desc">{{ page.description | markdownify }}</div>
   </div>

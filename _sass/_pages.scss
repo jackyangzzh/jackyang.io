@@ -138,12 +138,14 @@
   top: calc(var(--hd) + #{phi(.5)});
 }
 .viewer__screen {
+  display: block;
   position: relative;
   // Matches the project art (16:9), so nothing is cropped but FakeHaul's edge.
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
 }
 .viewer__slide {
   position: absolute;
@@ -151,8 +153,11 @@
   opacity: 0;
   transform: scale(1.04);
   transition: opacity .25s var(--ease), transform .28s var(--ease);
-  img { width: 100%; height: 100%; object-fit: cover; }
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); }
   &.is-on { opacity: 1; transform: none; }
+}
+@include hover {
+  .viewer__screen:hover .viewer__slide.is-on img { transform: scale(1.03); }
 }
 .viewer__hud {
   position: absolute;
@@ -187,8 +192,19 @@
 // Case study
 
 .cs__head { padding-top: clamp(phi(.5), 4vw, phi(2)); }
+.cs__back {
+  color: var(--muted);
+  background-position: right calc(100% - 1px);
+  .i { margin-right: 0; margin-left: -3px; }
+  @include hover {
+    &:hover {
+      color: var(--ink);
+      &:has(.i) { background-size: calc(100% - #{phi(.5)}) 1px; }
+    }
+  }
+}
 .cs__title {
-  margin-top: clamp(phi(.5), 3vw, phi(1.5));
+  margin-top: clamp(phi(0), 2.5vw, phi(1));
   @include display;
   font-size: clamp(phi(2.5), 9vw, phi(4.5));
   line-height: .9;
@@ -348,35 +364,6 @@
   @include small;
   color: var(--ink-2);
   margin-bottom: phi(0);
-}
-.posts--full {
-  .post__link {
-    align-items: start;
-    @include up($md) { padding: phi(1) 0; grid-template-rows: auto 1fr; }
-  }
-  .post__date { @include up($md) { grid-row: 1; padding-top: phi(-2); } }
-  .post__main { @include up($md) { grid-row: 1 / span 2; } }
-  .post__src {
-    @include up($md) {
-      display: block;
-      grid-column: 1;
-      grid-row: 2;
-      margin-top: phi(-2.5);
-    }
-  }
-  .post__thumb {
-    @include up($md) {
-      display: block;
-      grid-column: 5;
-      grid-row: 1 / span 2;
-      aspect-ratio: $phi;
-      overflow: hidden;
-      background: var(--bg-2);
-      img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease), filter .25s; filter: saturate(.9); }
-    }
-  }
-  .post__go { display: none; }
-  @include hover { .post__link:hover .post__thumb img { transform: scale(1.04); filter: none; } }
 }
 .writing__empty { color: var(--ink-2); }
 

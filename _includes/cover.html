@@ -8,17 +8,20 @@ caption beside it (below it on narrow screens) identifies the reel and its
 duration. `data-start` is where the first play opens, in seconds: Full Stop's
 first second is a lone dot on black, which reads as "not loaded" mid-scroll.
 {%- endcomment -%}
+{%- assign cover_webm = '/assets/video/jack-yang-full-stop-web.webm' -%}
 {%- assign cover_src = '/assets/video/jack-yang-full-stop-web.mp4' -%}
 {%- assign cover_poster = '/assets/video/jack-yang-full-stop-poster.webp' -%}
 {%- comment -%}
-Version both URLs by file mtime. A re-cut film keeps its filename, and
+Version URLs by file mtime. A re-cut film keeps its filename, and
 Chrome caches video by byte range: if a server ignores If-Range (WEBrick,
 under `jekyll serve`, does), Chrome stitches cached ranges of the old file
 onto the new one and the video fails with a format error. A new URL per cut
 avoids that everywhere.
 {%- endcomment -%}
+{%- assign webm_file = site.static_files | where: "path", cover_webm | first -%}
 {%- assign cover_file = site.static_files | where: "path", cover_src | first -%}
 {%- assign poster_file = site.static_files | where: "path", cover_poster | first -%}
+{%- capture webm_v %}{% if webm_file %}?v={{ webm_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
 {%- capture cover_v %}{% if cover_file %}?v={{ cover_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
 {%- capture poster_v %}{% if poster_file %}?v={{ poster_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
 <figure class="cover" data-cover>
@@ -26,8 +29,10 @@ avoids that everywhere.
     <video class="cover__media" data-cover-video data-start="1" muted loop playsinline preload="none"
       poster="{{ cover_poster | relative_url }}{{ poster_v }}"
       aria-label="Full Stop: a twenty-second reel of Jack Yang’s work. The Facilitator agent in a Teams meeting, one avatar across Microsoft Mesh, an outfit picker shown by Satya Nadella, a $750,000 U.S. Air Force contract at Holos, press from The New York Times, Fast Company and the BBC on a $0.00 FakeHaul receipt, then “Real-time AI for real conversations.”">
+      <source data-src="{{ cover_webm | relative_url }}{{ webm_v }}" type="video/webm; codecs=av01.0.04M.08">
       <source data-src="{{ cover_src | relative_url }}{{ cover_v }}" type="video/mp4">
     </video>
+    <div class="cover__scrub" data-cover-scrub aria-hidden="true"><span class="cover__progress" data-cover-progress></span></div>
   </div>
   <figcaption class="cover__cap">
     <span class="cover__fig">Showreel</span>

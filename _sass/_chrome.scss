@@ -187,7 +187,7 @@
   inset: 0;
   z-index: 40;
   padding-top: calc(var(--hd) + #{phi(1.5)});
-  background: var(--bg) $grain;
+  background: var(--bg) var(--grain);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -276,17 +276,34 @@
   align-items: center;
   gap: phi(-.5);
   color: var(--ink-2);
-  .live__dot { transition: background-color .4s var(--ease), transform .5s var(--ease); }
+  .live__dot {
+    position: relative;
+    transition: background-color .35s var(--ease), transform .45s var(--ease);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid var(--signal);
+      opacity: 0;
+      transform: scale(.6);
+    }
+  }
 }
 .ft__wave {
   flex: none;
   rect { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
   circle { fill: var(--muted); }
 }
+@keyframes dot-ping {
+  0% { opacity: .7; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
 @media (prefers-reduced-motion: no-preference) {
   html.js .ft__turn {
-    rect, circle { transition: transform .5s var(--ease), opacity .4s var(--ease); transition-delay: calc(var(--i) * 70ms); }
-    .live__dot { transition-delay: 1.35s; }
+    rect, circle { transition: transform .42s var(--ease), opacity .35s var(--ease); transition-delay: calc(var(--i) * 48ms); }
+    .live__dot { transition-delay: .86s; }
+    &.is-on .live__dot::after { animation: dot-ping .9s var(--ease) .9s 1 forwards; }
     &:not(.is-on) {
       rect { transform: scaleY(.15); opacity: .3; }
       circle { opacity: 0; }
@@ -432,6 +449,18 @@
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
   }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cmdk {
+    background: var(--bg-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), var(--shadow), 0 40px 120px -30px rgba(0, 0, 0, .85);
+    .cmdk__item[aria-selected="true"] { background: var(--bg-3); }
+  }
+}
+:root[data-theme="dark"] .cmdk {
+  background: var(--bg-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), var(--shadow), 0 40px 120px -30px rgba(0, 0, 0, .85);
+  .cmdk__item[aria-selected="true"] { background: var(--bg-3); }
 }
 
 .cmdk__field {

@@ -1,6 +1,6 @@
 ---
 layout: home
-title: "Software Engineer, AI Agents & Multimodal Systems"
+title: "Software Engineer, Real-Time AI & Agents"
 description: >
   Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
   agents for Microsoft 365 Copilot. Previously at Microsoft Mesh.

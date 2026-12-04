@@ -1,16 +1,26 @@
 {%- comment -%}
-The whole stylesheet, compiled from _sass/ and inlined into every page's
-<head>. At ~13 KB gzipped it costs less than the extra round trip a separate
-CSS file would block first render on, and the fonts it names start
-downloading straight from the HTML. Cached: compiled once per build.
+Layout-scoped stylesheet, compiled from _sass/ and inlined into each page's
+<head>. Splitting by layout avoids shipping ~20–34 KB of unused rules on every
+page while keeping first render free of an extra CSS round trip. Cached once per
+layout per build.
 {%- endcomment -%}
+{%- assign l = include.layout | default: "page" -%}
 {%- capture scss -%}
 @import "tokens";
 @import "base";
 @import "chrome";
+{%- if l == "home" %}
 @import "home";
+@import "posts";
+{%- elsif l == "writing" %}
+@import "posts";
+@import "pages";
+{%- elsif l == "projects" %}
+@import "pages";
+{%- else %}
 @import "pages";
 @import "prose";
+{%- endif %}
 @import "print";
 {%- endcapture -%}
 <style>{{ scss | scssify }}</style>

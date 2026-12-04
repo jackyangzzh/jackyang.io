@@ -48,7 +48,7 @@ layout: base
   </div>
 
   {%- if page.signal %}
-  <figure class="signal wrap intro" style="--d: 5" data-signal aria-label="{{ page.signal.label | escape }}">
+  <figure class="signal wrap intro" style="--d: 5" data-signal data-signal-schedule="{{ site.contact.schedule }}" aria-label="{{ page.signal.label | escape }}">
     <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="Fig. 1, conversation timeline">
       <div class="signal__head" data-signal-head><span class="signal__time mono" data-signal-time>00:00.0</span></div>
     </div>
@@ -70,7 +70,7 @@ layout: base
         <img class="about__photo" src="{{ site.logo | relative_url }}" srcset="{{ '/assets/img/profile256.webp' | relative_url }} 256w, {{ site.logo | relative_url }} 694w" sizes="(max-width: 56em) 4.5rem, 7rem" alt="{{ page.photo_alt | default: r.basics.name | escape }}" width="694" height="694" loading="lazy" decoding="async">
         <dl class="facts">
           {%- for f in page.facts %}
-          <div class="facts__row"><dt>{{ f.label }}</dt><dd>{% include smart.html text=f.value %}</dd></div>
+          <div class="facts__row"><dt>{{ f.label }}</dt><dd>{% include smart.html text=f.value %}{% if f.value == "Seattle" %}<span class="facts__time mono" data-local-time="America/Los_Angeles"></span>{% endif %}</dd></div>
           {%- endfor %}
         </dl>
         <ul class="socials">

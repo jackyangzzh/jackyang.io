@@ -5,7 +5,7 @@ layout: base
 {%- assign cats = "professional,personal,research" | split: "," -%}
 
 <header class="phead wrap">
-  <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count">{{ projects.size }}</sup></h1>
+  <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count" aria-hidden="true">{{ projects.size }}</sup></h1>
   <div class="phead__row intro" style="--d: 1">
     <div class="phead__desc">{{ page.description | markdownify }}</div>
     <nav class="filters" aria-label="Filter projects" data-filters>
@@ -41,14 +41,14 @@ layout: base
 
   <aside class="viewer" aria-hidden="true">
     <div class="viewer__sticky">
-      <div class="viewer__screen">
+      <a class="viewer__screen" href="{{ projects.first.url | relative_url }}" data-viewer-link data-vt-link data-preview="0" tabindex="-1">
         {%- for proj in projects %}
         <div class="viewer__slide{% if forloop.first %} is-on{% endif %}{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}" data-slide="{{ forloop.index0 }}">
           {% include media.html image=proj.image sizes="(min-width: 64em) 38vw, 1px" alt="" %}
         </div>
         {%- endfor %}
         <div class="viewer__hud"><span data-viewer-no>01</span> <span class="viewer__of">/ {{ projects.size | prepend: "0" }}</span></div>
-      </div>
+      </a>
       <div class="viewer__caption">
         {%- for proj in projects %}
         <p class="viewer__desc{% if forloop.first %} is-on{% endif %}" data-desc="{{ forloop.index0 }}">{% include smart.html text=proj.description %}</p>

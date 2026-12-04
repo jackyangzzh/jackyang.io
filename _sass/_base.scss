@@ -12,13 +12,15 @@
   font-display: swap;
   src: url("/assets/fonts/archivo-var-62-100.woff2") format("woff2");
 }
+// Italic is only used in prose at normal width (400–600); subsetting to Latin
+// and pinning the weight range trims ~30 KB off the initial font chain.
 @font-face {
   font-family: "Archivo";
   font-style: italic;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-weight: 400 600;
+  font-stretch: 100%;
   font-display: swap;
-  src: url("/assets/fonts/archivo-var-italic.woff2") format("woff2");
+  src: url("/assets/fonts/archivo-var-italic-100.woff2") format("woff2");
 }
 
 // Computed with fontTools against Archivo's average advance width (wght 400).
@@ -48,11 +50,13 @@ html {
 
 // Grain: sparse black specks, tiled, so the sandstone reads as a surface
 // rather than a flat fill. On the dark theme's black they vanish, by design.
-$grain: url("data: image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .29 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+// Stored once in a custom property so it isn't duplicated across rules.
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .29 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+:root { --grain: #{$grain}; }
 
 body {
   margin: 0;
-  background: var(--bg) $grain;
+  background: var(--bg) var(--grain);
   color: var(--ink);
   font-family: var(--f-sans);
   font-size: phi(0);
@@ -132,6 +136,7 @@ kbd { font-family: var(--f-code); }
 .label { @include label; }
 
 .i { flex: none; }
+.card__media--left img { object-position: 22% center; }
 
 // Category dot + eyebrow ("● Personal, 2026")
 
@@ -258,7 +263,8 @@ kbd { font-family: var(--f-code); }
 
 // Directional arrows nudge along their own axis.
 @include hover {
-  .qlink:hover .i:has(path[d^="M2.5 8h11"]) { transform: translateX(3px); }
+  .qlink:hover .i--arrow-r { transform: translateX(3px); }
+  .qlink:hover .i--arrow-l { transform: translateX(-3px); }
 }
 
 

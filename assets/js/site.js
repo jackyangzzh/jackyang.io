@@ -322,8 +322,8 @@
       [svgA, svgB].forEach((svg) => {
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         svg.innerHTML =
-          `<g style="fill:var(--ink);opacity:.55">${bars.h}</g>` +
-          `<g style="fill:var(--ink);opacity:.3">${bars.g}</g><g style="fill:var(--signal)">${bars.a}</g>`;
+          `<g style="fill:var(--ink);opacity:.72">${bars.h}</g>` +
+          `<g style="fill:var(--ink);opacity:.38">${bars.g}</g><g style="fill:var(--signal)">${bars.a}</g>`;
       });
     };
 
@@ -333,7 +333,16 @@
       return `${String(m).padStart(2, "0")}:${sec}`;
     };
 
-    const said = (seg) => `<b>${esc(seg.who === "agent" ? "Agent" : seg.who)}</b>“${esc(seg.text)}”`;
+    const scheduleUrl = fig.dataset.signalSchedule || "";
+    const ctaPhrase = "book 30 minutes";
+    const linkify = (rawText) => {
+      const safe = esc(rawText);
+      if (!scheduleUrl) return safe;
+      const i = safe.toLowerCase().indexOf(ctaPhrase);
+      if (i < 0) return safe;
+      return `${safe.slice(0, i)}<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${safe.slice(i, i + ctaPhrase.length)}</a>${safe.slice(i + ctaPhrase.length)}`;
+    };
+    const said = (seg) => `<b>${esc(seg.who === "agent" ? "Agent" : seg.who)}</b>“${seg.who === "agent" ? linkify(seg.text) : esc(seg.text)}”`;
     const METER = '<span class="signal__meter"><i></i></span>';
     const paint = (el, seg) => {
       if (!seg) {
@@ -352,6 +361,7 @@
     const caption = (seg) => {
       if (seg === cur) return;
       cur = seg;
+      fig.classList.toggle("is-agent", Boolean(seg && seg.who === "agent"));
       paint(text, seg);
       stage.setAttribute("aria-valuetext", !seg ? text.dataset.default : seg.gap ? seg.text || "Pause" : `${seg.who === "agent" ? "Agent" : seg.who}: ${seg.text}`);
     };
@@ -365,14 +375,30 @@
     const liveCaption = (seg, tt) => {
       cur = undefined;
       const line = seg.gap ? segs[segs.indexOf(seg) - 1] : seg;
+      fig.classList.toggle("is-agent", line.who === "agent");
       if (line !== liveLine) {
         liveLine = line;
         shown = 0;
         const ws = line.text.split(" ");
         const last = ws.length - 1;
         text.className = `signal__text is-live${line.who === "agent" ? " is-agent" : ""}`;
-        text.innerHTML = `<b>${esc(line.who === "agent" ? "Agent" : line.who)}</b>` +
-          ws.map((w, i) => `<span class="w">${i ? "" : "“"}${esc(w)}${i === last ? "”" : ""}</span>`).join(" ") + METER;
+        let ctaStart = -1;
+        let ctaEnd = -1;
+        if (line.who === "agent" && scheduleUrl) {
+          const phraseWords = ctaPhrase.split(" ");
+          for (let i = 0; i <= ws.length - phraseWords.length; i++) {
+            const match = phraseWords.every((pw, j) => ws[i + j].toLowerCase().replace(/[^a-z0-9]/g, "") === pw);
+            if (match) { ctaStart = i; ctaEnd = i + phraseWords.length - 1; break; }
+          }
+        }
+        const rendered = ws.map((w, i) => {
+          const span = `<span class="w">${i ? "" : "“"}${esc(w)}${i === last ? "”" : ""}</span>`;
+          if (i === ctaStart && i === ctaEnd) return `<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${span}</a>`;
+          if (i === ctaStart) return `<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${span}`;
+          if (i === ctaEnd) return `${span}</a>`;
+          return span;
+        }).join(" ");
+        text.innerHTML = `<b>${esc(line.who === "agent" ? "Agent" : line.who)}</b>${rendered}${METER}`;
         wordEls = $$(".w", text);
       }
       // Words land across the first 70% of the line: quick, like speech.
@@ -415,7 +441,7 @@
       caption(segAt(Math.min(tt, total - 0.001)));
     };
     const reset = () => {
-      fig.classList.remove("is-scrub");
+      fig.classList.remove("is-scrub", "is-agent");
       if (W) place(W);
       caption(null);
     };
@@ -469,9 +495,15 @@
     const stop = (next) => { cancelAnimationFrame(rafP); halt(); place((pt / total) * W); go(next); };
     const finish = () => {
       stop("ended");
-      // Rest on the last line a moment, then hand the figure back.
-      doneTimer = setTimeout(() => { if (state !== "playing" && !stage.matches(":focus-visible")) reset(); }, 2600);
+      // Rest on the last line a moment, then hand the figure back (unless the
+      // visitor is hovering the figure, e.g. to click "book 30 minutes").
+      doneTimer = setTimeout(() => {
+        if (state !== "playing" && !stage.matches(":focus-visible") && !fig.matches(":hover")) reset();
+      }, 3200);
     };
+    fig.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse" && state === "ended" && !stage.matches(":focus-visible")) reset();
+    });
     // Any direct handling of the figure takes over from playback.
     const takeOver = () => { clearTimeout(doneTimer); if (state === "playing" || state === "held") stop("paused"); };
 
@@ -626,8 +658,9 @@
       const x = Math.max(w / 2, Math.min(tr.width - w / 2, br.left + br.width / 2 - tr.left));
       tip.style.left = `${x}px`;
       tip.style.top = `${br.top - tr.top}px`;
+      requestAnimationFrame(() => tip.classList.add("is-open"));
     };
-    const hideTip = () => { tip.hidden = true; };
+    const hideTip = () => { tip.classList.remove("is-open"); tip.hidden = true; };
 
     bars.forEach((b) => {
       b.addEventListener("pointerenter", () => { showTip(b); light(b.dataset.target, true); });
@@ -659,6 +692,7 @@
     const slides = $$("[data-slide]");
     const descs = $$("[data-desc]");
     const no = $("[data-viewer-no]");
+    const viewerLink = $("[data-viewer-link]");
     let active = null;
 
     const activate = (a) => {
@@ -670,6 +704,10 @@
       slides.forEach((s) => s.classList.toggle("is-on", Number(s.dataset.slide) === i));
       descs.forEach((s) => s.classList.toggle("is-on", Number(s.dataset.desc) === i));
       if (no) no.textContent = String(i + 1).padStart(2, "0");
+      if (viewerLink) {
+        viewerLink.setAttribute("href", a.getAttribute("href"));
+        viewerLink.dataset.preview = a.dataset.preview;
+      }
     };
     list.addEventListener("pointerover", (e) => {
       const a = e.target.closest(".prow__link");
@@ -716,7 +754,7 @@
       const a = e.target.closest("[data-vt-link]");
       if (!a || !plain(e)) return;
       let img = $("img", a);
-      if (a.classList.contains("prow__link") && matchMedia("(min-width: 64em)").matches) {
+      if ((a.classList.contains("prow__link") || a.hasAttribute("data-viewer-link")) && matchMedia("(min-width: 64em)").matches) {
         img = $(`[data-slide="${a.dataset.preview}"] img`);
       }
       if (!img) return;
@@ -850,32 +888,72 @@
     if (!fig) return;
     const v = $("[data-cover-video]", fig);
     const btn = $("[data-cover-toggle]", fig);
+    const scrub = $("[data-cover-scrub]", fig);
+    const prog = $("[data-cover-progress]", fig);
+    const ICON = {
+      pause: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      play: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L9.8 6z" fill="currentColor"/></svg>',
+    };
+    let raf = 0;
+    const paint = (ratio) => { if (prog) prog.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`; };
+    const tick = () => {
+      if (v.duration) paint(v.currentTime / v.duration);
+      if (!v.paused && !v.ended) raf = requestAnimationFrame(tick);
+    };
 
     const sync = () => {
       const playing = !v.paused && !v.ended;
-      btn.textContent = playing ? "Pause" : "Play";
+      btn.innerHTML = `${ICON[playing ? "pause" : "play"]}<span>${playing ? "Pause" : "Play"}</span>`;
       btn.setAttribute("aria-label", playing ? "Pause the cover film" : "Play the cover film");
       btn.setAttribute("aria-pressed", String(playing));
+      cancelAnimationFrame(raf);
+      if (playing) raf = requestAnimationFrame(tick);
+    };
+    const ensureSource = () => {
+      const sources = $$("source[data-src]", v);
+      if (!sources.length) return false;
+      sources.forEach((s) => { s.src = s.dataset.src; delete s.dataset.src; });
+      v.load();
+      return true;
     };
     const play = () => {
-      const source = $("source[data-src]", v);
-      if (source) {
-        source.src = source.dataset.src;
-        delete source.dataset.src;
-        const start = +v.dataset.start || 0;
-        if (start) v.addEventListener("loadedmetadata", () => { if (v.currentTime < start) v.currentTime = start; }, { once: true });
-        v.load();
-      }
+      const loaded = ensureSource();
+      const start = +v.dataset.start || 0;
+      if (loaded && start) v.addEventListener("loadedmetadata", () => { if (v.currentTime < start) v.currentTime = start; }, { once: true });
       v.play().catch(sync);
     };
+    const toggle = () => {
+      if (v.paused) { delete v.dataset.held; play(); }
+      else { v.dataset.held = ""; v.pause(); }
+    };
+
+    if (scrub) {
+      let dragging = false;
+      const seekAt = (e) => {
+        const r = scrub.getBoundingClientRect();
+        if (!r.width) return;
+        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        paint(ratio);
+        const apply = () => { if (v.duration) v.currentTime = ratio * v.duration; };
+        if (ensureSource()) v.addEventListener("loadedmetadata", apply, { once: true });
+        else if (v.readyState >= 1) apply();
+      };
+      scrub.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        dragging = true;
+        try { scrub.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+        seekAt(e);
+      });
+      scrub.addEventListener("pointermove", (e) => { if (dragging) seekAt(e); });
+      const end = () => { dragging = false; };
+      scrub.addEventListener("pointerup", end);
+      scrub.addEventListener("pointercancel", end);
+    }
 
     v.addEventListener("play", sync);
     v.addEventListener("pause", sync);
-
-    btn.addEventListener("click", () => {
-      if (v.paused) { delete v.dataset.held; play(); }
-      else { v.dataset.held = ""; v.pause(); }
-    });
+    v.addEventListener("click", toggle);
+    btn.addEventListener("click", toggle);
 
     new IntersectionObserver((entries) => entries.forEach((en) => {
       if (en.isIntersecting) { if (!("held" in v.dataset) && !reduced.matches) play(); }
@@ -942,10 +1020,14 @@
       { group: "Contact", label: "Open résumé (PDF)", keys: "resume cv download", url: data.resume },
       ...data.pages.map((p) => ({ group: "Pages", label: p.label, url: p.url })),
       ...data.projects.map((p) => ({ group: "Projects", label: p.label, url: p.url, meta: p.meta })),
+      ...(data.publications || []).map((p) => ({ group: "Publications", label: p.label, url: p.url, meta: p.meta, keys: p.keys, ext: /^https?:/.test(p.url) })),
       ...data.posts.map((p) => ({ group: "Writing", label: p.label, url: p.url, meta: p.meta, ext: true })),
-      { group: "Actions", label: "Toggle dark mode", keys: "theme light", run: () => toggleTheme() },
+      { group: "Actions", label: () => (currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme"), keys: "theme dark light mode toggle", run: () => toggleTheme() },
       ...data.profiles.map((p) => ({ group: "Elsewhere", label: p.label, url: p.url, ext: true })),
-    ].map((c) => ({ ...c, hay: `${c.label} ${c.group} ${c.meta || ""} ${c.keys || ""}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") }));
+    ].map((c) => {
+      const labelText = typeof c.label === "function" ? "Switch theme" : c.label;
+      return { ...c, hay: `${labelText} ${c.group} ${c.meta || ""} ${c.keys || ""}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") };
+    });
 
     let dlg;
     let input;
@@ -987,8 +1069,9 @@
     function render() {
       const q = input.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
       const words = q.split(/\s+/).filter(Boolean);
+      const textOf = (c) => (typeof c.label === "function" ? c.label() : c.label);
       shown = commands.filter((c) => words.every((w) => c.hay.includes(w)));
-      if (q) shown.sort((a, b) => (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)));
+      if (q) shown.sort((a, b) => (textOf(b).toLowerCase().startsWith(q) - textOf(a).toLowerCase().startsWith(q)));
       if (!shown.length) {
         list.innerHTML = `<li class="cmdk__empty" role="presentation">Nothing matches “${esc(input.value)}”.</li>`;
         input.removeAttribute("aria-activedescendant");
@@ -998,7 +1081,7 @@
       let group = "";
       shown.forEach((c, i) => {
         if (!q && c.group !== group) { group = c.group; html += `<li class="cmdk__group" role="presentation">${esc(group)}</li>`; }
-        html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(c.label, words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta)}</span>` : ""}${arrow}</li>`;
+        html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(textOf(c), words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta)}</span>` : ""}${arrow}</li>`;
       });
       list.innerHTML = html;
       setActive(0, true);
@@ -1059,6 +1142,29 @@
     });
   }
 
+  /* ------------------------------------------------------------ local time */
+
+  function localTime() {
+    const els = $$("[data-local-time]");
+    if (!els.length || typeof Intl === "undefined") return;
+    const render = () => {
+      const now = new Date();
+      els.forEach((el) => {
+        try {
+          const t = new Intl.DateTimeFormat("en-US", {
+            timeZone: el.dataset.localTime,
+            hour: "numeric",
+            minute: "2-digit",
+            timeZoneName: "short",
+          }).format(now);
+          el.textContent = ` · ${t}`;
+        } catch { /* unsupported tz */ }
+      });
+    };
+    render();
+    setInterval(render, 30000);
+  }
+
   /* ------------------------------------------------------------ go */
 
   // These only wire up listeners, so they run right away.
@@ -1069,6 +1175,7 @@
   copy();
   cmdk();
   cover();
+  localTime();
 
   // These measure the page. Reading geometry before the first frame would
   // force the browser to do the whole initial layout inside this script, so
