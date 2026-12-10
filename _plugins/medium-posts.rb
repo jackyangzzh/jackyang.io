@@ -1,6 +1,7 @@
 require "nokogiri"
 require "open3"
-require "time"
+require "date"
+require "uri"
 
 module Jekyll
   class MediumPostsGenerator < Generator
@@ -8,9 +9,8 @@ module Jekyll
     priority :low
 
     def generate(site)
-      cached_posts = site.data["medium_posts_cache"]
-      cached_posts = cached_posts.is_a?(Array) ? cached_posts : []
-      site.data["medium_posts"] = cached_posts
+      cached_posts = Array(site.data["medium_posts_cache"]).filter_map { |post| normalize_post(post) }
+      site.data["medium_posts"] = merge_posts(cached_posts)
 
       feed = Nokogiri::XML(fetch_feed("https://medium.com/feed/@#{site.config["medium_username"]}"))
       feed.remove_namespaces!
@@ -18,16 +18,13 @@ module Jekyll
 
       Jekyll.logger.info  "MediumPosts:", "got #{items.size} items"
 
-      fetched_posts = items.map { |item| build_post(item) }
-      fetched_posts.reject! { |post| post["title"].empty? || post["url"].empty? }
+      fetched_posts = items.filter_map { |item| normalize_post(build_post(item)) }
 
       if fetched_posts.any?
         # Medium's feed stops at the 10 newest posts. The cache still holds
         # older ones, so fill in behind the live posts from it (the feed wins
         # on any post both have) to keep the archive deeper than the feed.
-        live_urls = fetched_posts.map { |post| post["url"] }
-        older_posts = cached_posts.reject { |post| live_urls.include?(post["url"]) }
-        site.data["medium_posts"] = (fetched_posts + older_posts).sort_by { |post| post_time(post) }.reverse
+        site.data["medium_posts"] = merge_posts(fetched_posts + cached_posts)
       elsif cached_posts.any?
         Jekyll.logger.warn "MediumPosts:", "parsed 0 items; using #{cached_posts.size} cached posts."
       else
@@ -35,7 +32,7 @@ module Jekyll
         Jekyll.logger.warn "MediumPosts:", "parsed 0 items and no cached posts are available."
       end
     rescue => e
-      if cached_posts.any?
+      if cached_posts&.any?
         Jekyll.logger.warn "MediumPosts:", "failed to fetch or parse (#{e.message}); using #{cached_posts.size} cached posts."
       else
         site.data["medium_posts"] = []
@@ -45,25 +42,47 @@ module Jekyll
 
     private
 
-    # Feed dates are RFC 822 ("Mon, 03 Aug 2026 14:33:32 GMT"), cached ones
-    # ISO ("2025-12-13"); Time.parse reads both. Unparseable dates sort last.
-    def post_time(post)
-      Time.parse(post["date"].to_s)
+    def merge_posts(posts)
+      posts.uniq { |post| post.fetch("url") }.sort_by { |post| post.fetch("date") }.reverse
+    end
+
+    def normalize_post(post)
+      return unless post.is_a?(Hash)
+
+      title = post["title"].to_s.strip
+      url = https_url(post["url"])
+      return if title.empty? || !url
+
+      url.query = url.fragment = nil
+      # Feed dates are RFC 822; cached dates are ISO. Normalize both to UTC for sorting.
+      post.merge(
+        "title" => title,
+        "url" => url.to_s,
+        "date" => DateTime.parse(post["date"].to_s).new_offset(0).iso8601,
+        "thumbnail" => https_url(post["thumbnail"])&.to_s
+      )
     rescue ArgumentError
-      Time.at(0)
+      nil
+    end
+
+    def https_url(value)
+      url = URI.parse(value.to_s.strip).normalize
+      url if url.is_a?(URI::HTTPS) && !url.host.to_s.empty? && !url.userinfo
+    rescue URI::Error
+      nil
     end
 
     def build_post(item)
       content_html = item.at_xpath("encoded")&.text.to_s
       content_html = item.at_xpath("description")&.text.to_s if content_html.empty?
       html = Nokogiri::HTML.fragment(content_html)
-      description = html.search("p").map(&:to_html).join
+      html.css("br").each { |br| br.replace(" ") }
+      description = html.css("p").map(&:text).join(" ")
       description = html.text if description.empty?
-      canonical_url = item.at_xpath("link")&.text.to_s.split("?").first.to_s
 
       {
         "title"       => item.at_xpath("title")&.text.to_s,
-        "url"         => canonical_url,
+        "url"         => item.at_xpath("link")&.text.to_s,
         "date"        => item.at_xpath("pubDate")&.text.to_s,
         "thumbnail"   => html.at_css("img")&.[]("src"),
         "description" => description

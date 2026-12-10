@@ -32,7 +32,7 @@ avoids that everywhere.
       <source data-src="{{ cover_webm | relative_url }}{{ webm_v }}" type="video/webm; codecs=av01.0.04M.08">
       <source data-src="{{ cover_src | relative_url }}{{ cover_v }}" type="video/mp4">
     </video>
-    <div class="cover__scrub" data-cover-scrub aria-hidden="true"><span class="cover__progress" data-cover-progress></span></div>
+    <input class="cover__scrub" data-cover-scrub type="range" min="0" max="100" value="0" aria-label="Showreel position" hidden>
   </div>
   <figcaption class="cover__cap">
     <span class="cover__fig">Showreel</span>

@@ -43,7 +43,7 @@ complete before the first paint: nothing is added to the page afterwards.
    {%- for p in site.projects %}, { "t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "k": {{ p.url | split: "/" | last | append: " " | append: p.title | jsonify }} }{% endfor %}
    {%- for post in site.data.medium_posts %}, { "t": {{ post.title | jsonify }}, "u": {{ post.url | jsonify }}, "k": {{ post.title | jsonify }} }{% endfor %}]
   {%- endcapture %}
-  <script type="application/json" data-lost-pages>{{ pages | strip_newlines }}</script>
+  <script type="application/json" data-lost-pages>{{ pages | replace: '<', '\u003c' | strip_newlines }}</script>
   <script>
   (function () {
     var d = document, el = d.querySelector("[data-lost]");

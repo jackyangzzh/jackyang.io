@@ -24,6 +24,7 @@
   "scripts": {
     "build": "bundle exec jekyll build && npm run minify:js",
     "build:prod": "JEKYLL_ENV=production npm run build",
+    "test": "JEKYLL_ENV=production bundle exec ruby _tests/writing.rb && npm run build:prod && node --test _tests/cover.test.cjs",
     "minify:js": "esbuild _site/assets/js/site.js --minify --allow-overwrite --outfile=_site/assets/js/site.js --log-level=warning",
     "lighthouse:mobile": "start-server-and-test 'http-server _site -p 4001 -c-1 --silent' http://localhost:4001 'mkdir -p ./.lighthouse && lighthouse http://localhost:4001/ --only-categories=performance --output=html --output=json --output-path=./.lighthouse/mobile --chrome-flags=\"--headless=new\" --quiet'",
     "lighthouse:desktop": "start-server-and-test 'http-server _site -p 4001 -c-1 --silent' http://localhost:4001 'mkdir -p ./.lighthouse && lighthouse http://localhost:4001/ --preset=desktop --only-categories=performance --output=html --output=json --output-path=./.lighthouse/desktop --chrome-flags=\"--headless=new\" --quiet'",
@@ -32,7 +33,8 @@
   "devDependencies": {
     "esbuild": "^0.25.10",
     "http-server": "^14.1.1",
-    "lighthouse": "^12.8.2",
+    "lighthouse": "^13.8.0",
+    "puppeteer-core": "^26.1.0",
     "start-server-and-test": "^2.0.13"
   }
 }

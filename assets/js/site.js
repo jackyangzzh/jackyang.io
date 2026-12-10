@@ -880,7 +880,7 @@
 
   // The cover film plays muted and loops, but it is longer than five
   // seconds, so it gets a pause control. Attach its source only near the
-  // viewport or on Play; reduced-motion visitors always start it manually.
+  // viewport or when the visitor plays or seeks; reduced-motion visitors start it manually.
   // The first play opens at data-start, past the film's near-black opening
   // second; later loops still run from 0, so the seam stays invisible.
   function cover() {
@@ -889,37 +889,26 @@
     const v = $("[data-cover-video]", fig);
     const btn = $("[data-cover-toggle]", fig);
     const scrub = $("[data-cover-scrub]", fig);
-    const prog = $("[data-cover-progress]", fig);
     const ICON = {
       pause: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
       play: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L9.8 6z" fill="currentColor"/></svg>',
     };
-    let raf = 0;
-    const paint = (ratio) => { if (prog) prog.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`; };
-    const tick = () => {
-      if (v.duration) paint(v.currentTime / v.duration);
-      if (!v.paused && !v.ended) raf = requestAnimationFrame(tick);
-    };
-
     const sync = () => {
       const playing = !v.paused && !v.ended;
       btn.innerHTML = `${ICON[playing ? "pause" : "play"]}<span>${playing ? "Pause" : "Play"}</span>`;
       btn.setAttribute("aria-label", playing ? "Pause the cover film" : "Play the cover film");
       btn.setAttribute("aria-pressed", String(playing));
-      cancelAnimationFrame(raf);
-      if (playing) raf = requestAnimationFrame(tick);
     };
     const ensureSource = () => {
       const sources = $$("source[data-src]", v);
       if (!sources.length) return false;
+      v.preload = "metadata";
       sources.forEach((s) => { s.src = s.dataset.src; delete s.dataset.src; });
       v.load();
       return true;
     };
     const play = () => {
-      const loaded = ensureSource();
-      const start = +v.dataset.start || 0;
-      if (loaded && start) v.addEventListener("loadedmetadata", () => { if (v.currentTime < start) v.currentTime = start; }, { once: true });
+      if (ensureSource()) v.currentTime = Number(v.dataset.start) || 0;
       v.play().catch(sync);
     };
     const toggle = () => {
@@ -927,28 +916,23 @@
       else { v.dataset.held = ""; v.pause(); }
     };
 
-    if (scrub) {
-      let dragging = false;
-      const seekAt = (e) => {
-        const r = scrub.getBoundingClientRect();
-        if (!r.width) return;
-        const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-        paint(ratio);
-        const apply = () => { if (v.duration) v.currentTime = ratio * v.duration; };
-        if (ensureSource()) v.addEventListener("loadedmetadata", apply, { once: true });
-        else if (v.readyState >= 1) apply();
-      };
-      scrub.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        dragging = true;
-        try { scrub.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-        seekAt(e);
-      });
-      scrub.addEventListener("pointermove", (e) => { if (dragging) seekAt(e); });
-      const end = () => { dragging = false; };
-      scrub.addEventListener("pointerup", end);
-      scrub.addEventListener("pointercancel", end);
-    }
+    let pendingSeek = null;
+    const hasDuration = () => Number.isFinite(v.duration) && v.duration > 0;
+    const applySeek = () => {
+      if (pendingSeek === null || !hasDuration()) return;
+      v.currentTime = pendingSeek * v.duration;
+      pendingSeek = null;
+    };
+    scrub.addEventListener("input", () => {
+      pendingSeek = scrub.valueAsNumber / 100;
+      ensureSource();
+      applySeek();
+    });
+    v.addEventListener("loadedmetadata", applySeek);
+    v.addEventListener("timeupdate", () => {
+      if (pendingSeek === null && hasDuration()) scrub.valueAsNumber = v.currentTime / v.duration * 100;
+    });
+    scrub.hidden = false;
 
     v.addEventListener("play", sync);
     v.addEventListener("pause", sync);

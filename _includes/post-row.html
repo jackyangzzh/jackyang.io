@@ -1,19 +1,19 @@
 {%- comment -%}One Medium post. Params: post, excerpt (bool), thumb (bool){%- endcomment -%}
 {%- assign post = include.post -%}
 {%- if post.url contains "medium.com/antaeus-ar" -%}{%- assign src = "Antaeus AR" -%}{%- else -%}{%- assign src = "Medium" -%}{%- endif -%}
-{%- assign excerpt = post.description | replace: "</p>", "</p> " | replace: "<br>", " " | strip_html | strip_newlines | normalize_whitespace | replace: "...", "…" | truncatewords: 28, "…" | strip -%}
+{%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | truncatewords: 28, "…" | strip -%}
 <li class="post">
-  <a class="post__link" href="{{ post.url }}" rel="noopener">
+  <a class="post__link" href="{{ post.url | escape }}" rel="noopener">
     <time class="post__date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
     <span class="post__main">
-      <span class="post__title">{{ post.title }}</span>
+      <span class="post__title">{{ post.title | escape }}</span>
       {%- if include.excerpt and excerpt != "" %}
-      <span class="post__excerpt">{{ excerpt }}</span>
+      <span class="post__excerpt">{{ excerpt | escape }}</span>
       {%- endif %}
     </span>
     {%- if src != "Medium" %}<span class="post__src">{{ src }}</span>{% endif %}<span class="sr-only"> (opens on Medium)</span>
     {%- if include.thumb and post.thumbnail %}
-    <span class="post__thumb"><img src="{{ post.thumbnail }}" alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
+    <span class="post__thumb"><img src="{{ post.thumbnail | escape }}" alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
     {%- endif %}
     <span class="post__go" aria-hidden="true">{% include icon.html name="arrow-ur" px="18" %}</span>
   </a>
