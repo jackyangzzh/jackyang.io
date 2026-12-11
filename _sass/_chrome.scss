@@ -104,7 +104,23 @@
 :root[data-theme="dark"] .hd__theme { @include theme-dark-icon; }
 
 .hd__burger {
+  position: relative;
+  cursor: pointer;
   @include up($md) { display: none; }
+}
+.mnav-toggle {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.hd__burger:has(.mnav-toggle:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }
 .hd__burger-lines {
   position: relative;
@@ -122,7 +138,8 @@
   }
 }
 // Open: each line travels half the gap to the middle, then turns.
-.menu-open .hd__burger-lines span {
+.menu-open .hd__burger-lines span,
+.hd__burger:has(.mnav-toggle:checked) .hd__burger-lines span {
   &:first-child { transform: translateY(calc((#{phi(-1)} - 1.5px) / 2)) rotate(45deg); }
   &:last-child { transform: translateY(calc((1.5px - #{phi(-1)}) / 2)) rotate(-45deg); }
 }
@@ -193,11 +210,19 @@
   justify-content: space-between;
   overflow-y: auto;
   overscroll-behavior: contain;
+  visibility: hidden;
+  pointer-events: none;
   // Closing is quicker than opening and has no stagger: the panel fades out
   // as one piece (site.js hides it once the fade is done).
   opacity: 0;
-  transition: opacity .18s var(--ease);
-  &.is-open { opacity: 1; transition-duration: .24s; }
+  transition: opacity .18s var(--ease), visibility 0s .18s;
+  &.is-open,
+  html:not(.js):has(.mnav-toggle:checked) & {
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity .24s var(--ease), visibility 0s;
+  }
   @include up($md) { display: none !important; }
 }
 .mnav__nav {
@@ -232,7 +257,8 @@
     &[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   }
 }
-.mnav.is-open .mnav__nav li {
+.mnav.is-open .mnav__nav li,
+html:not(.js):has(.mnav-toggle:checked) .mnav__nav li {
   opacity: 1;
   transform: none;
   transition-duration: .28s, .36s;
@@ -380,6 +406,18 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   @include hover { a:hover { color: var(--ink); } }
+}
+.ft__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: phi(-2) phi(0);
+}
+.ft__site ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: phi(-2);
+  list-style: none;
 }
 
 // The name, set huge and cut off by the bottom of the page.

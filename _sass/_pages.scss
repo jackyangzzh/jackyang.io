@@ -64,6 +64,9 @@
 .prow {
   &.is-hidden { display: none; }
 }
+:root[data-projects="professional"] .prow:not([data-cat="professional"]),
+:root[data-projects="personal"] .prow:not([data-cat="personal"]),
+:root[data-projects="research"] .prow:not([data-cat="research"]) { display: none; }
 .prow__link {
   position: relative;
   display: grid;

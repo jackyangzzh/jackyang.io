@@ -19,6 +19,16 @@ layout: base
         {%- endfor %}
       </ul>
     </nav>
+    <script>
+      (function () {
+        var h = location.hash.slice(1);
+        if (h !== "professional" && h !== "personal" && h !== "research") return;
+        var buttons = document.querySelectorAll("[data-filters] [data-filter]");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-filter") === h ? "true" : "false");
+        }
+      })();
+    </script>
   </div>
 </header>
 

@@ -12,12 +12,19 @@
   // A plain left click, with no modifier asking for a new tab or window.
   const plain = (e) => !(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
-  // A polite live region for small confirmations ("Copied").
+  // A polite live region for small confirmations ("Copied"). An open modal
+  // dialog makes the rest of the page inert, so it must speak through its own.
   const live = d.createElement("div");
   live.className = "sr-only";
   live.setAttribute("aria-live", "polite");
   d.body.append(live);
-  const announce = (msg) => { live.textContent = ""; setTimeout(() => { live.textContent = msg; }, 60); };
+  let saying;
+  const announce = (msg) => {
+    const region = $("dialog[open] [aria-live]") || live;
+    region.textContent = "";
+    clearTimeout(saying);
+    saying = setTimeout(() => { region.textContent = msg; }, 60);
+  };
 
   /* ------------------------------------------------------------ theme */
 
@@ -79,10 +86,12 @@
     if (!btn || !panel) return;
     const background = $$("main, footer, .skip");
     let previousInert = [];
+    btn.checked = false;
     panel.inert = true;
     const isOpen = () => btn.getAttribute("aria-expanded") === "true";
     const set = (open) => {
       if (open === isOpen()) return;
+      btn.checked = open;
       btn.setAttribute("aria-expanded", String(open));
       root.classList.toggle("menu-open", open);
       if (open) {
@@ -101,13 +110,13 @@
         setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 200);
       }
     };
-    btn.addEventListener("click", () => set(!isOpen()));
+    btn.addEventListener("change", () => set(btn.checked));
     panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
     d.addEventListener("keydown", (e) => {
       if (!isOpen() || $("dialog[open]")) return;
       if (e.key === "Escape") { set(false); btn.focus(); }
       else if (e.key === "Tab") {
-        const controls = $$("[data-hd] a[href], [data-hd] button, [data-menu] a[href]")
+        const controls = $$("[data-hd] a[href], [data-hd] button, [data-menu-toggle], [data-menu] a[href]")
           .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length && !element.closest("[inert]"));
         const first = controls[0];
         const last = controls[controls.length - 1];
@@ -435,14 +444,17 @@
       if (!live) place(x);
       const tt = (x / W) * total;
       time.textContent = stamp(tt);
-      time.style.transform = x < 32 ? "translate(0, -6px)" : x > W - 32 ? "translate(-100%, -6px)" : "";
+      time.style.transform = x < 32 ? "translate(0, -6px)" : x > W - 32 ? "translate(-100%, -6px)" : "translate(-50%, -6px)";
       if (live) return liveCaption(segAt(Math.min(live, total - 0.001)), live);
       stage.setAttribute("aria-valuenow", tt.toFixed(1));
       caption(segAt(Math.min(tt, total - 0.001)));
     };
     const reset = () => {
       fig.classList.remove("is-scrub", "is-agent");
-      if (W) place(W);
+      if (W) {
+        place(W);
+        time.style.transform = "translate(-100%, -6px)";
+      }
       caption(null);
     };
 
@@ -738,10 +750,17 @@
       const track = $("[data-track]", nav);
       if (track) track.dispatchEvent(new Event("track:update"));
       if (push) history.replaceState(null, "", cat === "all" ? location.pathname : `#${cat}`);
+      root.removeAttribute("data-projects");
     };
     btns.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter, true)));
+    const fromHash = () => {
+      const h = location.hash.slice(1);
+      apply(btns.some((b) => b.dataset.filter === h) ? h : "all", false);
+    };
+    addEventListener("hashchange", fromHash);
     const h = location.hash.slice(1);
     if (btns.some((b) => b.dataset.filter === h)) apply(h, false);
+    else root.removeAttribute("data-projects");
   }
 
   /* ------------------------------------------------------------ view transitions */
@@ -890,13 +909,14 @@
     const btn = $("[data-cover-toggle]", fig);
     const scrub = $("[data-cover-scrub]", fig);
     const ICON = {
-      pause: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-      play: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L9.8 6z" fill="currentColor"/></svg>',
+      Pause: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2v8M8.5 2v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      Play: '<svg class="i" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.2v7.6L9.8 6z" fill="currentColor"/></svg>',
     };
     const sync = () => {
       const playing = !v.paused && !v.ended;
-      btn.innerHTML = `${ICON[playing ? "pause" : "play"]}<span>${playing ? "Pause" : "Play"}</span>`;
-      btn.setAttribute("aria-label", playing ? "Pause the cover film" : "Play the cover film");
+      const action = playing ? "Pause" : "Play";
+      btn.innerHTML = `${ICON[action]}<span>${action}</span>`;
+      btn.setAttribute("aria-label", `${action} the cover film`);
       btn.setAttribute("aria-pressed", String(playing));
     };
     const ensureSource = () => {
@@ -1026,7 +1046,7 @@
       dlg.innerHTML =
         `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search pages, projects, writing…" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
         '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
-        '<div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
+        '<p class="sr-only" aria-live="polite"></p><div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
       d.body.append(dlg);
       // On a phone the keyboard covers part of the window; size the menu to what is left.
       const vv = window.visualViewport;
@@ -1059,6 +1079,7 @@
       if (!shown.length) {
         list.innerHTML = `<li class="cmdk__empty" role="presentation">Nothing matches “${esc(input.value)}”.</li>`;
         input.removeAttribute("aria-activedescendant");
+        announce(`No results for ${input.value}`);
         return;
       }
       let html = "";

@@ -17,27 +17,32 @@
     </nav>
 
     <div class="hd__tools">
-      {%- comment -%}Opens the command menu (site.js). The key hint shows from tablet up; site.js swaps it to "Ctrl K" off the Mac.{%- endcomment %}
-      <button type="button" class="hd__btn hd__cmdk" data-cmdk-open aria-label="Search the site" aria-haspopup="dialog">
-        {% include icon.html name="search" px="18" %}<kbd class="hd__keys" data-cmdk-keys aria-hidden="true">⌘K</kbd>
+      {%- comment -%}Opens the command menu (site.js). The key hint shows from tablet up and is part of the button's name; site.js swaps it to "Ctrl K" off the Mac.{%- endcomment %}
+      <button type="button" class="hd__btn hd__cmdk" data-cmdk-open aria-haspopup="dialog">
+        {% include icon.html name="search" px="18" %}<span class="sr-only">Search the site</span><kbd class="hd__keys" data-cmdk-keys>⌘K</kbd>
       </button>
       <button type="button" class="hd__btn hd__theme" data-theme-toggle aria-label="Toggle color theme">
         <span class="hd__sun">{% include icon.html name="sun" px="18" %}</span>
         <span class="hd__moon">{% include icon.html name="moon" px="18" %}</span>
       </button>
-      <button type="button" class="hd__btn hd__burger" data-menu-toggle aria-expanded="false" aria-controls="mnav">
+      {%- comment -%}A checkbox so the menu opens with no script. site.js listens for the change and adds the focus trap.{%- endcomment %}
+      <label class="hd__btn hd__burger">
+        <input type="checkbox" class="mnav-toggle" data-menu-toggle aria-expanded="false" aria-controls="mnav" autocomplete="off">
         <span class="sr-only">Menu</span>
         <span class="hd__burger-lines" aria-hidden="true"><span></span><span></span></span>
-      </button>
+      </label>
     </div>
   </div>
 </header>
 
-<div class="mnav" id="mnav" data-menu hidden>
+<div class="mnav" id="mnav" data-menu>
   <nav class="mnav__nav wrap" aria-label="Mobile">
     <ol>
       {%- for item in site.menu %}
-      <li style="--i: {{ forloop.index0 }}"><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}><span>0{{ forloop.index }}</span>{{ item.title }}</a></li>
+      {%- assign cur = false -%}
+      {%- if page.url == item.url -%}{%- assign cur = true -%}
+      {%- elsif item.url != "/" and page.url contains item.url -%}{%- assign cur = true -%}{%- endif %}
+      <li style="--i: {{ forloop.index0 }}"><a href="{{ item.url | relative_url }}"{% if cur %} aria-current="page"{% endif %}><span>0{{ forloop.index }}</span>{{ item.title }}</a></li>
       {%- endfor %}
       <li style="--i: {{ site.menu.size }}"><a href="{{ site.contact.resume | relative_url }}"><span>0{{ site.menu.size | plus: 1 }}</span>Résumé {% include icon.html name="arrow-ur" px="28" %}</a></li>
     </ol>

@@ -29,7 +29,19 @@
     </div>
 
     <div class="ft__base">
-      <span>© {{ site.time | date: "%Y" }} {{ site.title }}</span>
+      <div class="ft__meta">
+        <span>© {{ site.time | date: "%Y" }} {{ site.title }}</span>
+        <nav class="ft__site" aria-label="Site">
+          <ul>
+            {%- for item in site.menu %}
+            {%- assign cur = false -%}
+            {%- if page.url == item.url -%}{%- assign cur = true -%}
+            {%- elsif item.url != "/" and page.url contains item.url -%}{%- assign cur = true -%}{%- endif %}
+            <li><a href="{{ item.url | relative_url }}"{% if cur %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+            {%- endfor %}
+          </ul>
+        </nav>
+      </div>
       <a href="#top" class="ft__top">Back to top</a>
     </div>
   </div>
