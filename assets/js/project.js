@@ -126,7 +126,6 @@ function videos() {
       btn.setAttribute("aria-label", on ? "Pause clip" : "Play clip");
       box.classList.toggle("is-paused", !on);
     };
-    v.removeAttribute("controls");
     v.before(box);
     box.append(v, btn);
     bindLoop(v, btn, sync);

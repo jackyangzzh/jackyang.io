@@ -47,18 +47,20 @@ To review individual frames before exporting, run these commands. Marks are in s
 node ../full-stop/render.mjs --film showreel --stills --marks 0,0.03,0.45,0.82,1.53,1.70,1.95,2.82,3.41,3.96,4.22,4.77,4.88,5.02,5.75,6.25,6.55,7.85,8.05,8.33,8.51,8.86,9.12,9.54,9.87,10.06,10.13,10.22,10.36,10.64,11.12,11.42,11.58,11.72,11.90,12.46,12.84,13,13.10,13.71,14.13,14.67,15.35,15.58,16.78,17.62,18.18,18.26,18.36,18.60,18.74,19.96
 ```
 
-The scored master is `out/Jack-Yang-Showreel.mp4`. The homepage uses the animated AVIF or GIF under `assets/video/jack-yang-showreel.*`. The silent MP4 and WebM remain available at their existing URLs. To rebuild the soundtrack and exports from an existing picture, run `./export.sh`.
+The scored master is `out/Jack-Yang-Showreel.mp4`. The homepage uses silent videos under `assets/video/jack-yang-showreel.*`. To rebuild the soundtrack and exports from an existing picture, run `./export.sh`.
 
 Run `./fakehaul.sh` to rebuild the [FakeHaul case study](../../_projects/fakehaul.md) and its first-frame poster. The 15-second loop uses a separate set of 1200×2220 Chrome recordings under `hault/daily/` (`store`, `spin`, `product`, `cart`, `order` and `unbox`, each a 60 fps MP4). The wheel awards 50% off, bringing the order to $21.29 after tax. The app charges $0.00. Four press mastheads stay in view as the camera moves from the open parcel back to the storefront across the loop.
 
-Both pages use a native `picture` element. Browsers select the animated AVIF when supported, with the GIF as a fallback. Stop and reduced motion select the WebP still. The project names link directly to the work.
+Both pages play silent inline video while visible. Phones and other small or touch screens use a 768×432 H.264 MP4 at 60 fps. Desktop browsers use the full-size MP4 or, for the showreel, the smaller AV1 WebM when supported. The AVIF and GIF exports remain available as standalone downloads.
+
+Reduced motion keeps the WebP poster until Play. A manual pause holds the current frame across scrolling and tab switches. Without JavaScript the browser provides playback controls.
 
 ## Verify
 
 Run `npm test` from the repository root for the production build and motion and navigation tests. From this directory, decode each file through the last frame and inspect the stream counts.
 
 ```sh
-files=(out/Jack-Yang-Showreel.mp4 ../../assets/video/jack-yang-showreel.{mp4,webm,avif,gif} ../../assets/video/fakehaul/checkout.{avif,gif})
+files=(out/Jack-Yang-Showreel.mp4 ../../assets/video/jack-yang-showreel{.mp4,-mobile.mp4,.webm,.avif,.gif} ../../assets/video/fakehaul/checkout{.mp4,-mobile.mp4,.avif,.gif})
 for file in "${files[@]}"; do
   ffmpeg -v error -xerror -i "$file" -map 0 -f null - || exit 1
   ffprobe -v error -count_packets -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_packets,duration -of csv "$file"
@@ -66,12 +68,12 @@ done
 node check-loop.mjs "${files[@]}"
 ```
 
-The 1920×1080 master has 1,200 frames and stereo AAC. The 1600×900 videos have 600 frames each. The 1280×720 AVIF sequences have 600 frames for the showreel and 900 for FakeHaul. The 576×324 GIFs have 300 and 225 frames respectively. The loop check tracks the Copilot title or FakeHaul storefront immediately before, across and after the join at 960×540. Each step should move left and stay within one pixel of the neighbouring steps.
+The 1920×1080 master has 1,200 frames and stereo AAC. The mobile showreel has 1,200 frames and the 1600×900 videos have 600 each. Both FakeHaul videos have 900 frames. The 1280×720 AVIF sequences have 600 frames for the showreel and 900 for FakeHaul. The 576×324 GIFs have 300 and 225 frames respectively. The loop check tracks the Copilot title or FakeHaul storefront immediately before, across and after the join at 960×540. Each step should move left and stay within one pixel of the neighbouring steps.
 
 ### Local check on December 12, 2026
 
 The 60 fps master opens with 300 frames of Copilot, including 90 frames of unobstructed meeting notes. The wide Ignite shot spans 130 frames including transitions. In Holos, the hand resizes the lesson for 68 full-screen frames. The filter shot then plays for 70 frames before the award enters. The contract amount appears only on the later award graphic.
 
-All seven exports decoded in full. Both animated AVIFs moved left 4 pixels per frame across the join at 960×540. The GIFs moved left 9 pixels for the showreel and 16–17 for FakeHaul. The titles and press marks stayed steady for at least 1.25 seconds. The white broadcast footer was absent from the workshop shots.
+All five site videos decoded in full. At 960×540, the mobile showreel moved left 2 pixels per frame through the join and the other four videos moved left 4 pixels per frame. The titles and press marks stayed steady for at least 1.25 seconds. The white broadcast footer was absent from the workshop shots.
 
-Chrome played both pages past the join. With JavaScript disabled and AVIF unsupported, the GIFs animated automatically. With reduced motion, only the stills loaded. Layouts were checked at 320, 390, 768 and 1366 pixels wide.
+Chrome and Safari in the iPhone simulator played both loops past the join. With reduced motion enabled in Chrome, only the stills loaded until Play.

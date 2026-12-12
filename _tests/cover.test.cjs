@@ -29,55 +29,61 @@ test('loops respect motion changes and remember a manual pause', { timeout: 2000
   assert.equal(await page.$eval('video', v => v.paused), true);
 });
 
-for (const [path, name] of [['/', 'jack-yang-showreel'], ['/projects/fakehaul/', 'checkout']]) {
-  test(name + ' animates as an image, respects reduced motion and remembers Stop', { timeout: 18000 }, async t => {
+for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projects/fakehaul/', 'checkout', 15]]) {
+  test(name + ' loops silently in view and respects reduced motion and manual pause', { timeout: 20000 }, async t => {
     const { browser, origin } = await openSite(t);
     const page = await browser.newPage();
     const motion = value => page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
-    const requests = [];
+    const requests = new Set();
     await page.setRequestInterception(true);
     page.on('request', request => {
       if (!request.url().startsWith(origin + '/')) return request.abort();
-      if (request.resourceType() === 'media' || request.url().includes(name + '.')) requests.push(request.url());
+      const url = new URL(request.url());
+      if (url.pathname.includes(name) && !url.pathname.endsWith('.webp')) requests.add(url.pathname);
       return request.continue();
     });
     await motion('reduce');
     await page.goto(origin + path);
-    const image = await page.waitForSelector('.animation img', { timeout: 2000 });
+    const video = await page.waitForSelector('.animation video', { timeout: 3000 });
     const button = await page.waitForSelector('.animation button:not([hidden])');
-    const loaded = ext => page.waitForFunction(suffix => {
-      const img = document.querySelector('.animation img');
-      return img.naturalWidth && img.complete && new URL(img.currentSrc).pathname.endsWith(suffix);
-    }, { timeout: 4000 }, name + '.' + ext);
-    assert.match(await image.evaluate(el => el.src), /\.gif($|\?)/);
+    const playing = () => page.waitForFunction(v => !v.paused && v.currentTime > 0, { timeout: 4000 }, video);
+    const paused = () => page.waitForFunction(v => v.paused, { timeout: 3000 }, video);
     await page.waitForNetworkIdle();
-    assert.equal(requests.some(url => /\.(gif|avif)$/.test(url)), false);
-    // Play must also work in the same task as scrolling the image into view.
+    assert.equal(requests.size, 0);
+    assert.ok(await video.evaluate(v => v.paused && v.loop && v.playsInline && v.muted && !v.controls && v.poster.endsWith('.webp')));
+
+    // Play must also work in the same task as scrolling the video into view.
     await button.evaluate(el => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
       el.click();
     });
-    await loaded('avif');
+    await playing();
+    assert.equal(await video.evaluate(v => v.duration), duration);
     await button.focus();
     await page.keyboard.press('Space');
-    await loaded('webp');
+    await paused();
     await motion('no-preference');
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await image.scrollIntoView();
-    await loaded('webp');
+    await video.scrollIntoView();
+    await page.waitForNetworkIdle();
+    assert.ok(await video.evaluate(v => v.paused));
 
-    requests.length = 0;
     await page.reload();
-    const loop = await page.waitForSelector('.animation img');
+    const loop = await page.waitForSelector('.animation video');
     await loop.scrollIntoView();
-    await loaded('avif');
-    const before = await loop.screenshot();
-    await new Promise(resolve => setTimeout(resolve, 550));
-    assert.notDeepEqual(await loop.screenshot(), before);
-    assert.ok(requests.every(url => url.includes(name + '.avif')), requests.join(', '));
+    await page.waitForFunction(v => !v.paused && v.currentTime > 0.2, { timeout: 4000 }, loop);
+    const mobile = await loop.evaluate(v => new URL(v.currentSrc).pathname);
+    assert.ok(mobile.endsWith(name + '-mobile.mp4'), mobile);
+    assert.deepEqual([...requests], [mobile]);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.waitForFunction(v => v.paused, { timeout: 3000 }, loop);
+    await loop.scrollIntoView();
+    await page.waitForFunction(v => !v.paused, { timeout: 3000 }, loop);
+    await loop.evaluate(v => { v.currentTime = v.duration - 0.25; });
+    await page.waitForFunction(v => !v.paused && !v.seeking && v.currentTime < 1, { timeout: 3000 }, loop);
     await motion('reduce');
-    await loaded('webp');
+    await page.waitForFunction(v => v.paused, { timeout: 3000 }, loop);
     await motion('no-preference');
-    await loaded('avif');
+    await page.waitForFunction(v => !v.paused, { timeout: 3000 }, loop);
   });
 }

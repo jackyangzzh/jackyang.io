@@ -27,7 +27,7 @@ function travel(before, after) {
 const files = process.argv.slice(2);
 assert(files.length, 'Pass the exported loops to check-loop.mjs');
 for (const file of files) {
-  const demo = /checkout\.(mp4|avif|gif)$/.test(file);
+  const demo = /checkout(?:-mobile)?\.(mp4|avif|gif)$/.test(file);
   const duration = demo ? 15 : 20;
   const gif = file.endsWith('.gif');
   const span = gif ? 0.2 : 0.1;

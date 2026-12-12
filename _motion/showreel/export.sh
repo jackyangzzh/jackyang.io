@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package the scored master and the two silent encodes for the portfolio.
+# Package the scored master and silent loops for the portfolio.
 set -euo pipefail
 cd "$(dirname "$0")"
 node score.mjs
@@ -14,4 +14,5 @@ target=../../assets/video/jack-yang-showreel
 mv out/web.mp4 "$target.mp4"
 mv out/web.webm "$target.webm"
 mv out/poster.webp "$target.webp"
+./encode-loop.sh out/picture.mp4 "$target-mobile.mp4" 768 25
 ./images.sh "$target.mp4" "$target"

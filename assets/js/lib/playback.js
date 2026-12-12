@@ -1,26 +1,15 @@
 import { $, reduced } from "./dom.js";
 
-// Animated images have no playhead. Stop shows the still, including without
-// JavaScript when the browser requests reduced motion.
 export function bindAnimation() {
   const loop = $(".animation");
   if (!loop) return;
-  const poster = $("source", loop);
+  const video = $("video", loop);
   const button = $("button", loop);
-  let stopped = false;
-
-  function showStill(still) {
-    poster.media = still ? "all" : "not all";
-    button.classList.toggle("is-stopped", still);
-    button.innerHTML = still ? playbackIcons.play : playbackIcons.pause;
-    button.setAttribute("aria-label", still ? "Play animation" : "Stop animation");
-  }
-  button.addEventListener("click", () => {
-    stopped = poster.media !== "all";
-    showStill(stopped);
+  bindLoop(video, button, () => {
+    button.classList.toggle("is-paused", video.paused);
+    button.innerHTML = video.paused ? playbackIcons.play : playbackIcons.pause;
+    button.setAttribute("aria-label", video.paused ? "Play animation" : "Pause animation");
   });
-  reduced.addEventListener("change", () => showStill(stopped || reduced.matches));
-  showStill(reduced.matches);
   button.hidden = false;
 }
 
@@ -41,6 +30,7 @@ export function observePlayback(element, update, threshold = 0) {
 
 // A visitor's pause survives scrolling, tab switches and motion changes.
 export function bindLoop(video, button, sync) {
+  video.controls = false;
   let held = false;
   function play() {
     held = false;

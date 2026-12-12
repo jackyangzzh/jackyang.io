@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Animated AVIF for current browsers and a portable GIF fallback.
+# Standalone image downloads for sharing outside the site.
 set -euo pipefail
 input=$1
 target=$2
