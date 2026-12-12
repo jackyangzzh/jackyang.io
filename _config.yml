@@ -22,16 +22,20 @@ author:
 medium_username: jackyangzzh
 
 # Primary navigation, in the home page's section order. The current page is marked by the travelling line; on the
-# home page it follows the section in view (an item whose url has a #hash).
+# home page it follows the section in view.
 menu:
   - title: About
     url: /
+    section: about
   - title: Projects
     url: /projects/
+    section: work
   - title: Experience
     url: /#experience
+    section: experience
   - title: Writing
     url: /writing/
+    section: writing
 
 # Contact actions, shared by the hero, the footer and the command menu.
 contact:

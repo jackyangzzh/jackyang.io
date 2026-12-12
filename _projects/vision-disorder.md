@@ -1,6 +1,9 @@
 ---
 weight: 5
 title: 'Optics Research in VR'
+highlight:
+  text: Co-authored a Journal of Optics paper
+  target: journal-paper
 description: >
   Per-eye rendering in Unity and SteamVR, built to explore color perception and binocular rivalry.
 date: '2020-01-01'
@@ -27,6 +30,7 @@ links:
 At the Kats Research Group, I built VR prototypes to explore color perception and **what happens when each eye receives different information**. Unity and SteamVR let me create static-image and moving-object comparisons in a consumer headset.
 
 This work contributed to the research behind my co-authored [Journal of Optics paper](https://doi.org/10.1088/2040-8986/abf171) on converting ultraviolet images into visible light, published in 2021.
+{: #journal-paper}
 
 ## Two views, one scene
 

@@ -23,7 +23,14 @@ layout: base
     <a class="qlink cs__back intro" style="--d: 0" href="{{ '/projects/' | relative_url }}">{% include icon.html name="arrow-l" %} All projects</a>
     <h1 class="cs__title intro" style="--d: 1">{{ page.title }}</h1>
     <div class="cs__intro intro" style="--d: 2">
-      <p class="cs__lede">{% include smart.html text=page.description %}</p>
+      <div class="cs__lede">
+        <p>{% include smart.html text=page.description %}</p>
+        {%- if page.highlight %}
+        <a class="cs__highlight" href="#{{ page.highlight.target }}">
+          {% include icon.html name="arrow-r" px="18" %}<span>{{ page.highlight.text | escape }}</span>
+        </a>
+        {%- endif %}
+      </div>
       <dl class="cs__meta">
         <div><dt class="label">Category</dt><dd><i class="dot dot--{{ page.category }}" aria-hidden="true"></i>{{ page.category | capitalize }}</dd></div>
         <div><dt class="label">{{ when_label }}</dt><dd>{{ when }}</dd></div>
@@ -52,7 +59,12 @@ layout: base
     <nav class="toc" data-toc aria-label="On this page" hidden>
       <div class="toc__in">
         <p class="label">On this page</p>
-        <ol class="toc__list" data-toc-list></ol>
+        <button type="button" class="toc__toggle" aria-expanded="false" aria-controls="toc-list">
+          <span class="toc__count"></span>
+          <span class="toc__current">On this page</span>
+          {% include icon.html name="arrow-r" %}
+        </button>
+        <ol class="toc__list" id="toc-list" data-toc-list></ol>
       </div>
     </nav>
     <div class="prose" data-prose>

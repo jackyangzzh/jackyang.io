@@ -1,22 +1,39 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createServer } = require('http-server');
-const { launch } = require('puppeteer-core');
+const openSite = require('./browser.cjs');
+
+test('loops respect motion changes and remember a manual pause', { timeout: 20000 }, async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.setRequestInterception(true);
+  page.on('request', request => request.url().startsWith(origin + '/') ? request.continue() : request.abort());
+  const motion = value => page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
+  const paused = value => page.waitForFunction(expected => document.querySelector('video').paused === expected,
+    { timeout: 3000 }, value);
+  for (const [path, button] of [['/', '[data-cover-toggle]'], ['/projects/holos/', '.loop__btn']]) {
+    await motion('no-preference');
+    await page.goto(origin + path);
+    const control = await page.waitForSelector(button);
+    await page.$eval('video', v => v.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('video').currentTime > 0);
+    await motion('reduce');
+    await paused(true);
+    await control.click();
+    await paused(false);
+    await control.click();
+    await paused(true);
+    await motion('no-preference');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('video').getBoundingClientRect().top > innerHeight);
+    await control.scrollIntoView();
+    await page.waitForNetworkIdle();
+    assert.equal(await page.$eval('video', v => v.paused), true);
+  }
+});
 
 test('the showreel seeks to the last cold drag position and responds to keyboard input', { timeout: 30000 }, async (t) => {
-  const server = createServer({ root: '_site', cache: -1 }).server;
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  let browser;
-  t.after(async () => {
-    try { await browser?.close(); }
-    finally { await new Promise(resolve => server.close(resolve)); }
-  });
-  const url = `http://127.0.0.1:${server.address().port}/`;
-
-  browser = await launch({
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-    defaultViewport: { width: 390, height: 844 },
-  });
+  const { browser, origin } = await openSite(t);
+  const url = origin + '/';
   const page = await browser.newPage();
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
 
@@ -69,7 +86,26 @@ test('the showreel seeks to the last cold drag position and responds to keyboard
   await page.click(play);
   await page.waitForSelector(`${video}[data-first-play-time]`, { timeout: 7000 });
   const firstPlayTime = await page.$eval(video, el => Number(el.dataset.firstPlayTime));
-  assert.ok(firstPlayTime >= .95 && firstPlayTime < 1.5, `First play started at ${firstPlayTime}s`);
+  assert.ok(firstPlayTime >= 0 && firstPlayTime < .25, `First play started at ${firstPlayTime}s`);
+  assert.equal(await page.$eval(video, el => el.duration), 20);
   await page.click(play);
   await page.waitForSelector(`${play}[aria-pressed="false"]`);
+
+  for (const [title, start, href] of [
+    ['Holos', 10 + 1 / 3, '/projects/holos/'],
+    ['FakeHaul', 15 + 1 / 3, '/projects/fakehaul/'],
+    ['Mesh', 5, '/projects/mesh-avatars/'],
+    ['Copilot', 0, '/#exp-teams-ai'],
+  ]) {
+    await page.click(`[aria-label="Play ${title} chapter"]`);
+    await page.waitForFunction(start => {
+      const film = document.querySelector('[data-cover-video]');
+      return !film.paused && !film.seeking && Math.abs(film.currentTime - start) < 1;
+    }, { timeout: 5000 }, start);
+    assert.equal(await page.$eval('.cover__more', a => a.getAttribute('href')), href);
+    assert.equal(await page.$eval('.cover__chapters [aria-current]', b => b.getAttribute('aria-label')), `Play ${title} chapter`);
+  }
+  await page.click('.cover__more');
+  await page.waitForSelector('#exp-teams-ai:target');
+  await page.waitForSelector('.hd__nav [data-section="experience"][aria-current]');
 });

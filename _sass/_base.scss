@@ -221,7 +221,7 @@ kbd { font-family: var(--f-code); }
   }
   @include press;
 }
-// Secondary actions that still need to be found at a glance (Résumé, LinkedIn).
+// Secondary actions that still need to be found at a glance (Book a call).
 .btn--line {
   background: transparent;
   color: var(--ink);
@@ -257,7 +257,7 @@ kbd { font-family: var(--f-code); }
 }
 // A trailing arrow's glyph stops short of its box; pull the box out so the
 // stroke, not the padding, meets the margin the row is aligned to.
-.qlink .i, .cert__go, .post__go { margin-right: -4px; }
+.qlink .i, .cert__go { margin-right: -4px; }
 .pub__kind .i { margin-right: -3px; }
 .entry__case .i { margin-right: -2px; }
 
@@ -296,6 +296,7 @@ kbd { font-family: var(--f-code); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
+    animation-delay: 0s !important;
     animation-duration: .001ms !important;
     animation-iteration-count: 1 !important;
     transition-property: opacity, color, background-color, border-color, text-decoration-color !important;

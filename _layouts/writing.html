@@ -15,7 +15,7 @@ layout: base
   {%- for y in years %}
   <div class="year">
     <h2 class="year__label">{{ y.name }}</h2>
-    <ol class="posts posts--full">
+    <ol class="posts">
       {%- for post in y.items %}
       {% include post-row.html post=post excerpt=true thumb=true %}
       {%- endfor %}

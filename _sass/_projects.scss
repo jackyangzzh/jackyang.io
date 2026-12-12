@@ -1,0 +1,163 @@
+@import "page-header";
+
+@include up($md) {
+  .phead__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .phead__desc { grid-column: 1; }
+}
+.filters {
+  // They need the script; hidden here rather than with [hidden], so they're in
+  // place from the first paint instead of pushing the list down when it runs.
+  html:not(.js) & { display: none; }
+  .track { gap: clamp(#{phi(-1)}, 2vw, #{phi(.5)}); }
+  .track > li > button { min-height: phi(2); align-items: center; }
+  .track > li > button span { @include small; color: var(--muted); }
+  @include down(32em) {
+    .track { justify-content: space-between; gap: phi(-3); }
+    .track > li > button {
+      font-stretch: 88%;
+      letter-spacing: .035em;
+      span { display: none; }
+    }
+  }
+}
+
+// Projects index
+
+.pindex {
+  display: grid;
+  gap: var(--gap);
+  @include up($lg) { @include golden; }
+}
+.plist {
+  list-style: none;
+  border-top: 1px solid var(--line-2);
+  @include up($lg) { grid-column: 1 / span 3; }
+}
+:root[data-projects="professional"] .prow:not([data-cat="professional"]),
+:root[data-projects="personal"] .prow:not([data-cat="personal"]),
+:root[data-projects="research"] .prow:not([data-cat="research"]) { display: none; }
+.prow__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: phi(2) 1fr;
+  align-items: center;
+  gap: 0 phi(-1.5);
+  padding: phi(0) 0 phi(.5);
+  border-bottom: 1px solid var(--line);
+}
+.prow__no {
+  align-self: start;
+  padding-top: phi(-1.5);
+  @include small;
+  color: var(--muted);
+  transition: color .3s;
+}
+.prow__main { min-width: 0; }
+.prow__title {
+  display: block;
+  @include display;
+  font-size: clamp(phi(1.5), 3.5vw, phi(2.5));
+  line-height: 1;
+  transition: transform .25s var(--ease), color .25s;
+}
+.prow__main .eyebrow { margin-top: phi(-1.5); }
+.prow__media,
+.prow__desc { display: none; }
+
+@include up($lg) {
+  .plist.is-hovering .prow__link:not(.is-active) .prow__title { color: var(--muted); }
+  .prow__link.is-active {
+    .prow__title { transform: translateX(phi(-1)); }
+    .prow__no { color: var(--signal-text); }
+  }
+}
+
+@include down($lg) {
+  .plist { display: grid; gap: 0 var(--gap); border-top: 0; }
+  .prow__link {
+    grid-template-columns: phi(1.5) 1fr;
+    padding: 0 0 phi(1.5);
+    border: 0;
+  }
+  .prow__media {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg-2);
+    margin-bottom: phi(0);
+    img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); }
+  }
+  .prow__desc {
+    display: block;
+    grid-column: 2;
+    margin-top: phi(-1);
+    color: var(--ink-2);
+  }
+}
+@media (min-width: $md) and (max-width: $lg - .001em) {
+  .plist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.viewer {
+  display: none;
+  @include up($lg) { display: block; grid-column: 4 / -1; }
+  html:not(.js) & { display: none; }
+}
+.viewer__sticky {
+  position: sticky;
+  top: calc(var(--hd) + #{phi(.5)});
+}
+.viewer__screen {
+  display: block;
+  position: relative;
+  // Matches the project art (16:9), so nothing is cropped but FakeHaul's edge.
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.viewer__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .25s var(--ease), transform .28s var(--ease);
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); }
+  &.is-on { opacity: 1; transform: none; }
+}
+@include hover {
+  .viewer__screen:hover .viewer__slide.is-on img,
+  .prow__link:hover .prow__media img { transform: scale(1.04) translate(.6%, -.6%); }
+}
+.viewer__hud {
+  position: absolute;
+  left: phi(-.5);
+  bottom: phi(-.5);
+  padding: phi(-2.5) phi(-1);
+  // Dark enough to keep the counter legible over a white screenshot.
+  background: rgba(14, 14, 13, .7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #EDEBE5;
+  @include small;
+  font-variant-numeric: tabular-nums;
+}
+.viewer__of { opacity: .8; }
+.viewer__caption {
+  position: relative;
+  margin-top: phi(0);
+  min-height: phi(3.5);
+}
+.viewer__desc {
+  position: absolute;
+  inset: 0 0 auto;
+  text-wrap: pretty;
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+  &.is-on { opacity: 1; transform: none; }
+}

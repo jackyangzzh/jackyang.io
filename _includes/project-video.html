@@ -1,16 +1,16 @@
 {%- comment -%}
 A YouTube video as a lightweight poster: the video's own thumbnail, its title
-and a play button. site.js swaps in the privacy-enhanced player on click.
+and a play button. project.js swaps in the privacy-enhanced player on click.
 Without JavaScript the poster is a plain link to the video on YouTube.
 
 Thumbnails: mqdefault (320x180, 16:9), hqdefault/sddefault (4:3 letterboxed;
 object-fit:cover on the 16:9 frame crops the bars), maxres only for large
 desktop. Avoids pulling 152 KB maxres on mobile.
-Params: id, title, caption, start (seconds)
+Params: id, title, caption, start (seconds), anchor
 {%- endcomment -%}
 {%- assign video_id = include.id -%}
 {%- assign video_title = include.title -%}
-<figure class="video">
+<figure class="video"{% if include.anchor %} id="{{ include.anchor | escape }}"{% endif %}>
   <a class="video__poster" href="https://www.youtube.com/watch?v={{ video_id }}{% if include.start %}&amp;t={{ include.start | escape }}{% endif %}" data-video-id="{{ video_id }}" data-video-title="{{ video_title | escape }}"{% if include.start %} data-video-start="{{ include.start | escape }}"{% endif %} target="_blank" rel="noopener">
     <picture>
       <source media="(min-width: 64em)" srcset="https://i.ytimg.com/vi/{{ video_id }}/maxresdefault.jpg">

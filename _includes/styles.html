@@ -1,26 +1,12 @@
 {%- comment -%}
-Layout-scoped stylesheet, compiled from _sass/ and inlined into each page's
-<head>. Splitting by layout avoids shipping ~20–34 KB of unused rules on every
-page while keeping first render free of an extra CSS round trip. Cached once per
-layout per build.
+Inline the shared rules and the partial matching this layout, compiled
+once per layout per build. Each layout imports its own shared components.
 {%- endcomment -%}
-{%- assign l = include.layout | default: "page" -%}
 {%- capture scss -%}
 @import "tokens";
 @import "base";
 @import "chrome";
-{%- if l == "home" %}
-@import "home";
-@import "posts";
-{%- elsif l == "writing" %}
-@import "posts";
-@import "pages";
-{%- elsif l == "projects" %}
-@import "pages";
-{%- else %}
-@import "pages";
-@import "prose";
-{%- endif %}
+@import "{{ include.layout | default: 'page' }}";
 @import "print";
 {%- endcapture -%}
 <style>{{ scss | scssify }}</style>

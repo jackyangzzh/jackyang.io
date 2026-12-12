@@ -4,13 +4,23 @@
 {%- comment -%}
 Apply a saved theme choice before first paint so there is no flash. Without a
 choice the page follows the OS colour scheme.
-On the projects index, a category hash hides the other rows the same way, so
-/projects/#research does not paint "All" first. site.js removes data-projects
-once it has applied .is-hidden.
 The entrance animation is skipped when the page arrives through a view
 transition, or loads in a background tab (it would play when the tab is focused).
 {%- endcomment -%}
-<script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}var r=document.documentElement;r.classList.add("js");var h=location.hash.slice(1);if(/\/projects\/?$/.test(location.pathname)&&/^(professional|personal|research)$/.test(h))r.setAttribute("data-projects",h);if(document.visibilityState==="hidden")r.classList.add("skip-intro");addEventListener("pagereveal",function(e){if(e.viewTransition)r.classList.add("skip-intro")})})()</script>
+<script>
+  (() => {
+    const root = document.documentElement;
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+    } catch { /* private mode */ }
+    root.classList.add("js");
+    if (document.hidden) root.classList.add("skip-intro");
+    addEventListener("pagereveal", event => {
+      if (event.viewTransition) root.classList.add("skip-intro");
+    });
+  })();
+</script>
 {%- assign v = site.time | date: "%s" -%}
 <link rel="preload" href="{{ '/assets/fonts/archivo-var-62-100.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 {%- comment -%}
@@ -21,7 +31,10 @@ Fig. 1 already hold while a page is hidden.
 {%- endcomment %}
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 {% include_cached styles.html layout=page.layout %}
-<script src="{{ '/assets/js/site.js' | relative_url }}?v={{ v }}" defer></script>
+<script type="module" src="{{ '/assets/js/site.js' | relative_url }}?v={{ v }}"></script>
+{% if page.layout == "home" or page.layout == "project" or page.layout == "projects" %}
+<script type="module" src="{{ '/assets/js/' | append: page.layout | append: '.js' | relative_url }}?v={{ v }}"></script>
+{% endif %}
 {%- comment -%}The home page leads its <title> with the name, the query a personal site most needs to answer.{%- endcomment %}
 {% if page.layout == "home" %}<title>{{ site.title | escape }} | {{ page.title | escape }}</title>
 {% seo title=false %}{% else %}{% seo %}{% endif %}

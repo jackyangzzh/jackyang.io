@@ -10,14 +10,23 @@
   gap: phi(-2) var(--gap);
   padding: phi(.5) 0;
   border-bottom: 1px solid var(--line);
-  align-items: baseline;
-  @include up($md) { @include golden; }
+  align-items: start;
+  @include up($md) { @include golden; padding: phi(1) 0; }
 }
-.post__date {
+.post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: phi(-2.5) phi(-1);
+  justify-content: space-between;
+  align-items: baseline;
   @include caps;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  @include up($md) { grid-column: 1; }
+  @include up($md) { flex-direction: column; padding-top: phi(-2); }
+}
+.post__src {
+  transition: color .2s;
+  .i { display: inline-block; vertical-align: middle; transition: transform .25s var(--ease); }
 }
 // Titles come from Medium: a long unbroken word must wrap, not widen the page.
 .post__main { min-width: 0; @include up($md) { grid-column: 2 / span 3; } }
@@ -35,53 +44,22 @@
   margin-top: phi(-1.5);
   color: var(--ink-2);
 }
-.post__src {
-  @include caps;
-  color: var(--muted);
-  white-space: nowrap;
-  @include up($md) { grid-column: 5; grid-row: 1; }
-  @include down($md) { display: none; }
-}
-.post__go {
+.post__thumb {
   display: none;
-  color: var(--muted);
-  transition: color .2s, transform .25s var(--ease);
-  @include up($md) { display: block; grid-column: 5; grid-row: 1; justify-self: end; }
+  @include up($md) {
+    display: block;
+    grid-column: 5;
+    aspect-ratio: $phi;
+    overflow: hidden;
+    background: var(--bg-2);
+    img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease), filter .25s; filter: saturate(.9); }
+  }
 }
-.post__thumb { display: none; }
 @include hover {
   .post__link:hover {
     .post__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; text-decoration-color: var(--line-2); }
-    .post__go { color: var(--ink); transform: translate(2px, -2px); }
+    .post__src { color: var(--ink); }
+    .post__src .i { transform: translate(3px, -3px); }
+    .post__thumb img { transform: scale(1.04) translate(.6%, -.6%); filter: none; }
   }
-}
-
-.posts--full {
-  .post__link {
-    align-items: start;
-    @include up($md) { padding: phi(1) 0; grid-template-rows: auto 1fr; }
-  }
-  .post__date { @include up($md) { grid-row: 1; padding-top: phi(-2); } }
-  .post__main { @include up($md) { grid-row: 1 / span 2; } }
-  .post__src {
-    @include up($md) {
-      display: block;
-      grid-column: 1;
-      grid-row: 2;
-      margin-top: phi(-2.5);
-    }
-  }
-  .post__thumb {
-    @include up($md) {
-      display: block;
-      grid-column: 5;
-      grid-row: 1 / span 2;
-      aspect-ratio: $phi;
-      overflow: hidden;
-      background: var(--bg-2);
-      img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease), filter .25s; filter: saturate(.9); }
-    }
-  }
-  .post__go { display: none; }
-  @include hover { .post__link:hover .post__thumb img { transform: scale(1.04); filter: none; } }
 }

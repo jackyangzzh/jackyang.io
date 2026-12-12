@@ -165,15 +165,11 @@
     font-weight: 500;
     color: var(--muted);
     transition: color .25s;
-    &.is-here,
-    &[aria-current="page"],
+    &[aria-current],
     &[aria-pressed="true"] { color: var(--ink); }
     @include hover { &:hover { color: var(--ink); } }
   }
-  // While a section link is "here", the page link steps back.
-  &:has(.is-here) > li > [aria-current="page"] { color: var(--muted); }
-  @include hover { &:has(.is-here) > li > [aria-current="page"]:hover { color: var(--ink); } }
-  &:not(.has-line) > li > [aria-current="page"],
+  &:not(.has-line) > li > [aria-current],
   &:not(.has-line) > li > [aria-pressed="true"] {
     box-shadow: inset 0 -2px 0 var(--ink);
   }
@@ -181,8 +177,7 @@
 
 .track__line {
   position: absolute;
-  // --row lifts the line to the active item's row when a track wraps.
-  bottom: calc(#{phi(-3.5)} + var(--row, 0px));
+  bottom: phi(-3.5);
   left: 0;
   height: 2px;
   border-radius: 2px;
@@ -254,7 +249,7 @@
       top: 50%;
       transform: translateY(-50%);
     }
-    &[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
+    &[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   }
 }
 .mnav.is-open .mnav__nav li,
@@ -556,6 +551,7 @@ html:not(.js):has(.mnav-toggle:checked) .mnav__nav li {
   @include small;
   color: var(--muted);
   white-space: nowrap;
+  @include down($sm) { max-width: 45%; white-space: normal; overflow-wrap: anywhere; text-align: right; }
 }
 .cmdk__go {
   color: var(--muted);
@@ -582,10 +578,9 @@ html:not(.js):has(.mnav-toggle:checked) .mnav__nav li {
 // of extra height, so nothing visible moves. (Icon buttons are phi(2) = 44.5px.)
 @media (pointer: coarse) {
   .ft__list { gap: phi(0); }
-  .ft__list .qlink, .ft__top, .entry__case, .sh__aux, .cover__toggle, .signal__btn { position: relative; }
+  .ft__list .qlink, .ft__top, .entry__case, .sh__aux { position: relative; }
   .ft__list .qlink::after, .ft__top::after,
-  .entry__case::after, .sh__aux::after, .cover__toggle::after,
-  .signal__btn::after {
+  .entry__case::after, .sh__aux::after {
     content: "";
     position: absolute;
     inset: -#{phi(-1.5)} -#{phi(-3)};

@@ -16,7 +16,7 @@
 
 .hero__body {
   margin-top: auto;
-  padding-top: clamp(phi(2), 7vh, phi(3));
+  padding-top: phi(0);
 }
 
 .hero__title {
@@ -41,7 +41,7 @@
   margin-top: clamp(phi(1), 4.5vh, phi(2));
   display: grid;
   gap: phi(.5);
-  // The intro's last line and the email line share a baseline.
+  // The intro's last line and the secondary links share a baseline.
   align-items: end;
   align-items: last baseline;
   @include up($md) { @include golden; }
@@ -50,20 +50,9 @@
   font-size: clamp(phi(0), 1.45vw, phi(.5));
   line-height: $lh-lead;
   color: var(--ink-2);
-  max-width: 34ch;
   text-wrap: balance;
   @include up($md) { grid-column: 1 / span 3; }
-  // Wide screens: one line per phrase, broken by hand. Narrow ones keep
-  // only the sentence break.
-  @include up($lg) { max-width: none; }
-  br:first-of-type { @include down($lg) { display: none; } }
-  // Phones: one paragraph across the full width. The cap and the sentence
-  // break left short lines beside a quarter of empty screen.
-  @include down($sm) {
-    max-width: none;
-    text-wrap: pretty;
-    br { display: none; }
-  }
+  @include down($sm) { text-wrap: pretty; }
 }
 .hero__face {
   display: inline-block;
@@ -86,23 +75,20 @@
   gap: phi(-.5);
   @include up($md) { grid-column: 4 / -1; justify-self: end; align-items: flex-end; }
 }
-// Stacked, both buttons take the wider one's width; side by side once the
-// column fits the pair (from $lg).
+// Keep the two actions together wherever both labels fit.
 .hero__btns {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: phi(-1.5);
   @include up($md) { justify-content: end; }
-  @include up($lg) { display: flex; flex-wrap: wrap; }
 }
-// "or email jack@… ⧉": the address reads as the alternative to the
-// primary action, not a stray caption.
 .hero__more {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: phi(-1.5);
+  column-gap: phi(0);
+  .qlink { color: var(--ink-2); }
 }
-.hero__or { @include caps; color: var(--muted); }
 .addr {
   display: inline-flex;
   align-items: center;
@@ -150,16 +136,14 @@
   }
 }
 .hero__btns .btn {
-  padding: 0 phi(-.5) 0 phi(0);
-  // Stacked, the arrows line up on the right edge.
-  justify-content: space-between;
+  justify-content: center;
+  padding: 0 phi(-.5);
+  @include down($lg) { padding: 0 phi(-1.5); }
 }
-// Phones: the two actions stack full width, and the email line centres under
-// them like the buttons' labels.
 @include down($sm) {
   .hero__actions { align-items: stretch; }
   .hero__more { justify-content: center; }
-  .hero__btns .btn { justify-content: center; }
+  .hero__btns .btn { flex: 1 0 auto; }
 }
 
 // The showreel opens Selected work. From $md it sits on the content axis
@@ -173,32 +157,165 @@
   @include up($md) { @include golden; align-items: end; }
 }
 .cover__stage {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--ink);
   width: 100%;
   @include up($md) { grid-column: 2 / -1; grid-row: 1; max-width: calc((100svh - #{phi(6)}) * 16 / 9); }
 }
 .cover__media {
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
   object-fit: cover;
   cursor: pointer;
 }
+.cover__seek {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: phi(2);
+  html:not(.js) & { display: none; }
+  &:has(:focus-visible) { outline: 2px solid var(--ink); }
+}
+.cover__rail {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  --played: 0%;
+  background: linear-gradient(to right, var(--signal) var(--played), var(--line) var(--played));
+  &::after, i {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  i { height: 9px; width: 1px; background: var(--muted); }
+  &::after {
+    content: "";
+    left: var(--played);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--signal);
+    transition: box-shadow .2s;
+  }
+  @include hover { .cover__seek:hover &::after { box-shadow: 0 0 0 5px var(--wash); } }
+}
 .cover__scrub {
   position: absolute;
-  inset: auto .75rem .5rem;
-  width: calc(100% - 1.5rem);
-  height: 24px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   margin: 0;
-  color-scheme: dark;
-  accent-color: var(--signal);
   cursor: ew-resize;
 }
-// Figure captions (Fig. 1 and the showreel): a tracked label, the line, a control.
-.signal__cap,
 .cover__cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  @include up($md) {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+  }
+  html:not(.js) & { display: block; }
+}
+.cover__fig {
+  @include caps;
+  @include down($md) { position: absolute; clip-path: inset(50%); }
+}
+.cover__chapters {
+  --chapter: 0;
+  --row: clamp(#{phi(2)}, 4.6vw, #{phi(3)});
+  position: relative;
+  html:not(.js) & { display: none; }
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--row) / 2 - 3px);
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    pointer-events: none;
+    transform: translateY(calc(var(--chapter) * var(--row)));
+    transition: transform .32s var(--ease);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--row);
+    border-top: 1px solid var(--line);
+    padding-left: phi(0);
+    color: var(--muted);
+    font-size: clamp(phi(0), 1.8vw, phi(1));
+    font-weight: 600;
+    letter-spacing: -.025em;
+    transition: color .2s;
+    span { @include small; font-weight: 400; letter-spacing: 0; }
+    &[aria-current], &:focus-visible { color: var(--ink); }
+    @include hover { &:hover { color: var(--ink); } }
+  }
+  @include down($md) {
+    display: flex;
+    flex-basis: 100%;
+    margin: -#{phi(-.5)} 0 phi(-.5);
+    button {
+      flex: 1;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      font-size: clamp(phi(-.5), 4vw, phi(.5));
+      span { display: none; }
+    }
+    &::before {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 25%;
+      border-radius: 0;
+      background: radial-gradient(circle, var(--signal) 3px, transparent 3.5px);
+      transform: translateX(calc(var(--chapter) * 100%));
+    }
+  }
+}
+.cover__more {
+  align-self: center;
+  min-height: phi(2);
+  html:not(.js) & { display: none; }
+  @include up($md) { align-self: flex-start; }
+}
+.cover__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: phi(-1);
+  min-height: phi(2);
+  html:not(.js) & { display: none; }
+  @include up($md) { border-top: 1px solid var(--line); }
+  @include down($md) { order: 1; }
+}
+.cover__clock {
+  @include small;
+  color: var(--muted);
+  white-space: nowrap;
+  span { color: var(--ink); }
+  @include down(25em) { display: none; }
+}
+.cover__toggle {
+  display: inline-flex;
+  min-height: phi(2);
+  align-items: center;
+  gap: phi(-2);
+}
+
+.signal__cap {
   display: flex;
   align-items: baseline;
   gap: phi(0);
@@ -209,14 +326,17 @@
   color: var(--muted);
   min-height: phi(2);
 }
-.signal__fig,
-.cover__fig {
-  @include caps;
-  color: var(--ink);
-  white-space: nowrap;
+.signal__fig {
+  display: grid;
+  color: var(--muted);
+  line-height: $lh-label;
 }
-.signal__text,
-.cover__text {
+.signal__title {
+  font-weight: 600;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.signal__text {
   flex: 1;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -228,24 +348,6 @@
   color: var(--ink-2);
   transition: color .2s;
   @include hover { &:hover { color: var(--ink); } }
-}
-.cover__cap {
-  @include up($md) {
-    grid-column: 1;
-    grid-row: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: phi(-2);
-    margin-top: 0;
-    .cover__text { flex: none; }
-  }
-}
-.cover__toggle {
-  html:not(.js) & { display: none; }
-  display: inline-flex;
-  align-items: baseline;
-  gap: phi(-2);
-  .i { align-self: center; transform: translateY(-.5px); }
 }
 
 // Fig. 1 — the conversation waveform
@@ -277,6 +379,21 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+.signal__stop {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  pointer-events: none;
+  transition: background-color .2s, box-shadow .25s;
+}
+.signal.is-agent .signal__stop:last-child {
+  background: var(--signal);
+  box-shadow: 0 0 0 6px var(--wash);
 }
 .signal__head {
   position: absolute;
@@ -330,9 +447,8 @@
 }
 .signal__btn {
   display: inline-flex;
-  // Baseline, with the icon centred on its own: the label then sets the
-  // button's baseline and sits on the same line as "Fig. 1" and the caption.
-  align-items: baseline;
+  min-height: phi(2);
+  align-items: center;
   justify-content: flex-end;
   gap: phi(-2);
   // Wide enough for its longest label (Resume), so the caption never reflows.
@@ -370,9 +486,10 @@
 .signal__text .w { opacity: 0; transition: opacity .14s; }
 .signal__text .w.is-said { opacity: 1; }
 // Phones: Fig. 1 and the controls share the first row, the line gets its own.
-@include down($sm) {
-  .signal__cap { flex-wrap: wrap; row-gap: phi(-2); }
-  .signal__btn { margin-left: auto; }
+.signal__cap { align-items: center; padding-top: phi(-2); }
+@include down($md) {
+  .signal__cap { flex-wrap: wrap; gap: phi(-3) phi(-1.5); }
+  .signal__fig { flex: 1; }
   .signal__text { order: 3; flex-basis: 100%; }
 }
 
@@ -543,7 +660,7 @@
   object-fit: cover;
   transition: transform .28s var(--ease);
 }
-@include hover { .card:hover .card__img { transform: scale(1.035); } }
+@include hover { .card:hover .card__img { transform: scale(1.04) translate(.6%, -.6%); } }
 
 .card__body { padding-top: phi(0); }
 .card__meta { margin-bottom: phi(-1); }
@@ -969,8 +1086,9 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 
 // Phones: tighten the hero so Fig. 1's caption is read in the first screen.
 @include down($sm) {
-  .hero__body { padding-top: phi(0); }
   .hero__foot { margin-top: phi(.5); }
   .signal__stage { height: 40px; }
   .signal__cap { margin-top: phi(-.5); }
 }
+
+@import "posts";

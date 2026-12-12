@@ -1,22 +1,97 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createServer } = require('http-server');
-const { launch } = require('puppeteer-core');
+const openSite = require('./browser.cjs');
+
+test('waveform resumes from the chosen pause and the agent takes its turn', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
+  await stage.scrollIntoView();
+  const stops = await page.$$('.signal__stop');
+  assert.equal(stops.length, 3);
+  for (const stop of stops) {
+    const { x, y, width } = await stop.boundingBox();
+    await page.mouse.click(x + width / 2 + 7, y + 3);
+    const head = await page.$eval('[data-signal-head]', el => el.getBoundingClientRect().x);
+    assert.ok(Math.abs(head - x - width / 2) < 1);
+  }
+  await stage.focus();
+  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowLeft');
+  const time = () => page.$eval('[data-signal-time]', el => Number(el.textContent.split(':')[1]));
+  const pause = await time();
+  assert.ok(pause > 4 && pause < 4.5);
+  await page.click('[data-signal-play]');
+  await page.waitForSelector('[data-signal][data-state="playing"]');
+  await page.waitForFunction(() => document.querySelector('.signal__text.is-live'));
+  assert.ok(await time() >= pause - .05, 'Resume went back to the beginning');
+  await page.waitForSelector('.signal__text.is-live.is-agent', { timeout: 1800 });
+});
+
+test('the waveform stops when motion preferences change, then allows manual playback', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin);
+  const figure = await page.waitForSelector('[data-signal]');
+  await figure.scrollIntoView();
+  const state = name => page.waitForSelector(`[data-signal][data-state="${name}"]`, { timeout: 3500 });
+  await state('playing');
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await state('held');
+  await page.click('[data-signal-play]');
+  await state('playing');
+});
+
+test('search prioritizes the work visitors see on the homepage', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.goto(origin + '/writing/');
+  for (const query of ['Copilot', 'Teams', 'AI', 'showreel']) {
+    await page.click('[data-cmdk-open]');
+    await page.keyboard.type(query);
+    const first = await page.$eval('dialog', dialog => dialog.querySelector('[aria-selected="true"]')?.textContent);
+    assert.match(first || '', query === 'showreel' ? /Showreel/ : /Teams AI/, query);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('search offers a selectable email when clipboard access is denied', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.goto(origin);
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  });
+  await page.click('[data-cmdk-open]');
+  await page.keyboard.type('copy email');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => {
+    const field = document.querySelector('dialog[open] input');
+    const email = JSON.parse(document.querySelector('#cmdk-data').textContent).email;
+    return field && field.value.slice(field.selectionStart, field.selectionEnd) === email;
+  }, { timeout: 2000 });
+});
+
+test('search from an open mobile menu leaves the destination interactive', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  await page.click('.hd__burger');
+  assert.equal(await page.$eval('main', el => el.inert), true);
+  await page.click('[data-cmdk-open]');
+  await page.keyboard.type('showreel');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#work:target');
+  assert.equal(await page.$eval('main', el => el.inert), false);
+  assert.equal(await page.$eval('[data-menu-toggle]', el => el.checked), false);
+});
 
 test('the mobile UI exposes current state, fallbacks, and accessible controls', { timeout: 30000 }, async (t) => {
-  const server = createServer({ root: '_site', cache: -1 }).server;
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  let browser;
-  t.after(async () => {
-    try { await browser?.close(); }
-    finally { await new Promise(resolve => server.close(resolve)); }
-  });
-  const origin = `http://127.0.0.1:${server.address().port}`;
-
-  browser = await launch({
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
-    defaultViewport: { width: 390, height: 844 },
-  });
+  const { browser, origin } = await openSite(t);
   const page = await browser.newPage();
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.setRequestInterception(true);
@@ -31,9 +106,20 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   await page.click('[data-cmdk-open]');
   await page.waitForSelector('dialog[open] input');
   const spoken = async () => JSON.stringify(await page.accessibility.snapshot({ interestingOnly: false }));
+  await page.keyboard.press('ArrowUp');
+  const selected = () => page.evaluate(() => {
+    const active = document.querySelectorAll('[role="option"][aria-selected="true"]');
+    return {
+      ids: [...active].map(option => option.id),
+      descendant: document.querySelector('dialog input').getAttribute('aria-activedescendant'),
+    };
+  });
+  const last = await page.$$eval('[role="option"]', options => options.at(-1).id);
+  assert.deepEqual(await selected(), { ids: [last], descendant: last });
   await page.keyboard.type('zzqqxx');
   await page.waitForFunction(() => document.querySelector('dialog[open] [aria-live]')?.textContent === 'No results for zzqqxx');
   assert.match(await spoken(), /No results for zzqqxx/);
+  assert.deepEqual(await selected(), { ids: [], descendant: null });
   await page.keyboard.press('Escape');
 
   // The shortcut is visible at desktop width, so it must be part of the name.
@@ -41,12 +127,12 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   const searchTree = await page.accessibility.snapshot({ interestingOnly: false });
   assert.match(JSON.stringify(searchTree), /"name":"Search the site (⌘K|Ctrl K)"/);
 
-  // A category hash filters before site.js loads, then future hash changes
+  // A category hash filters before projects.js loads, then future hash changes
   // update the same filter instead of leaving the address bar out of sync.
   const cold = await browser.newPage();
   await cold.setRequestInterception(true);
   cold.on('request', request => {
-    if (request.url().includes('/assets/js/site.js')) return request.abort();
+    if (request.resourceType() === 'script') return request.abort();
     return request.url().startsWith(origin + '/') ? request.continue() : request.abort();
   });
   await cold.goto(`${origin}/projects/#research`, { waitUntil: 'domcontentloaded' });
@@ -62,11 +148,25 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   await cold.close();
 
   await page.goto(`${origin}/projects/`, { waitUntil: 'load' });
+  assert.equal(await page.$$eval('[data-filter]', buttons => new Set(buttons.map(b => b.offsetTop)).size), 1);
   await page.evaluate(() => { location.hash = 'personal'; });
   await page.waitForFunction(() => document.querySelector('[data-filter="personal"]')?.getAttribute('aria-pressed') === 'true');
   const personal = await page.$$eval('.prow', rows => rows.filter(row => row.getClientRects().length).map(row => row.dataset.cat));
   assert.ok(personal.length);
   assert.ok(personal.every(category => category === 'personal'));
+
+  await page.click('[data-filter="research"]');
+  const preview = await page.evaluate(() => ({
+    hash: location.hash,
+    link: document.querySelector('[data-viewer-link]').href,
+    first: [...document.querySelectorAll('.prow')].find(row => row.getClientRects().length).querySelector('a').href,
+    slide: document.querySelector('[data-slide].is-on').dataset.slide,
+    active: document.querySelector('.prow__link.is-active').dataset.preview,
+  }));
+  assert.equal(preview.hash, '#research');
+  assert.equal(preview.link, preview.first);
+  assert.equal(preview.slide, preview.active);
+  assert.equal(await page.$eval('.viewer__hud', el => el.textContent.trim()), '01 / 02');
 
   // With JavaScript disabled, the checkbox still opens the menu and the
   // footer exposes the main destinations.
@@ -101,4 +201,112 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   });
   assert.ok(label.left >= 0);
   assert.ok(label.right <= label.viewport);
+
+  const actions = await page.$$eval('.hero__btns a', links => links.map(link => link.href));
+  assert.deepEqual(actions, await page.$$eval('.ft a', links => {
+    const resume = links.find(link => link.pathname.endsWith('.pdf'));
+    const booking = links.find(link => link.hostname === 'calendly.com');
+    return [resume.href, booking.href];
+  }));
+  assert.ok(await page.$eval('.signal__btn', button => button.offsetHeight >= 44));
+  const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
+  await stage.focus();
+  await page.keyboard.press('End');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
+  assert.equal(await page.$eval('.signal__cta', a => a.href), await page.$eval('[data-signal]', fig => fig.dataset.signalSchedule));
+  await page.keyboard.press('ArrowLeft');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /0.75 s pause/);
+  await page.keyboard.press('Home');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Hiring manager:/);
+});
+
+test('reduced motion keeps demo clips on their posters until Play', { timeout: 15000 }, async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  const media = [];
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    if (request.resourceType() === 'media') media.push(request.url());
+    return request.url().startsWith(origin + '/') ? request.continue() : request.abort();
+  });
+  await page.goto(origin + '/projects/holos/');
+  const play = await page.waitForSelector('.loop__btn');
+  await play.scrollIntoView();
+  await page.waitForNetworkIdle();
+  assert.equal(media.length, 0);
+  await play.click();
+  await page.waitForFunction(() => document.querySelector('.loop video').currentTime > 0);
+  assert.ok(media.length > 0);
+  await play.click();
+  assert.equal(await page.$eval('.loop video', video => video.paused), true);
+});
+
+test('mobile contents jumps to a section, closes, and stays available while reading', { timeout: 15000 }, async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin + '/projects/fakehaul/');
+  await page.waitForSelector('[data-toc-list] a');
+  const toggle = '[data-toc] button';
+  const links = '[data-toc-list] a';
+  assert.equal(await page.$eval(links, link => link.getClientRects().length), 0);
+  await page.click(toggle);
+  const destination = await page.$eval(links, link => link.hash);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(hash => location.hash === hash, {}, destination);
+  assert.equal(await page.$eval(toggle, button => button.getAttribute('aria-expanded')), 'false');
+  const bounds = await page.evaluate(() => ({
+    header: document.querySelector('[data-hd]').getBoundingClientRect().bottom,
+    button: document.querySelector('[data-toc] button').getBoundingClientRect().toJSON(),
+    target: document.querySelector(':target').getBoundingClientRect().top,
+    focused: document.activeElement.matches(':target'),
+  }));
+  assert.ok(bounds.focused);
+  assert.ok(bounds.button.top >= bounds.header && bounds.button.bottom <= bounds.target);
+  assert.ok(bounds.target < 400);
+
+  await page.click(toggle);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.$eval(toggle, button => button === document.activeElement), true);
+  assert.equal(await page.$eval(links, link => link.getClientRects().length), 0);
+  await page.setViewport({ width: 844, height: 390 });
+  await page.click(toggle);
+  const last = await page.$('[data-toc-list] li:last-of-type a');
+  await last.click();
+  await page.waitForSelector('[data-toc-list] li:last-of-type a[aria-current="location"]');
+  assert.equal(await last.evaluate(link => link.hash), new URL(page.url()).hash);
+  assert.equal(await page.$eval('.toc__current', el => el.textContent), 'Press coverage');
+  assert.equal(await page.$eval('.toc__count', el => el.textContent), '9 / 9');
+
+  await page.setViewport({ width: 1280, height: 800 });
+  assert.equal(await page.$eval(toggle, button => button.getClientRects().length), 0);
+  // Resizing reflows the article. Use the desktop list to reach a new heading.
+  const second = '[data-toc-list] li:nth-child(2) a';
+  await page.click(second);
+  await page.waitForSelector(second + '[aria-current="location"]', { visible: true });
+  assert.equal(await page.$eval(second, link => link.hash), new URL(page.url()).hash);
+});
+
+test('Back returns to the same featured project at its original scroll position', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1169, height: 820 });
+  await page.goto(origin);
+  await page.waitForSelector('.signal__wave');
+  await page.evaluate(() => document.fonts.ready);
+  const card = '.card[href="/projects/fakehaul/"]';
+  await page.$eval(card, a => a.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
+  const top = () => page.$eval(card, a => a.getBoundingClientRect().top);
+  const before = await top();
+  await page.focus(card);
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+  await page.waitForSelector('.cs__highlight[href="#press-coverage"]');
+  await page.goBack();
+  await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(Math.abs(await top() - before) <= 1);
 });

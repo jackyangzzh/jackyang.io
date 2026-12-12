@@ -1,6 +1,11 @@
 ---
 weight: 2
 title: 'Holos'
+highlight:
+  text: Helped secure a $750K U.S. Air Force contract
+  target: outcomes
+card_summary: >
+  I built AR and VR training tools and helped Holos secure a $750K U.S. Air Force contract.
 description: >
   Hand interaction, multiplayer networking, and 3D content workflows I built for Holos's AR and VR training platform.
 date: '2019-02-01'

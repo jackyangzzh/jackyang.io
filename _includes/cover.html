@@ -1,16 +1,10 @@
 {%- comment -%}
-The showreel introducing Selected work: Full Stop, a twenty-second film. It cuts
-through Teams AI, Mesh, Holos and FakeHaul, and lands on the site's headline
-with a red full stop. Source: _motion/full-stop.
-
-The video is decorative and carries its own accessible description; the
-caption beside it (below it on narrow screens) identifies the reel and its
-duration. `data-start` is where the first play opens, in seconds: Full Stop's
-first second is a lone dot on black, which reads as "not loaded" mid-scroll.
+The silent showreel combines product demos and original motion graphics.
+The Copilot prompt is condensed. The Word attachment comes from the Teams demo. Source: _motion/showreel.
 {%- endcomment -%}
-{%- assign cover_webm = '/assets/video/jack-yang-full-stop-web.webm' -%}
-{%- assign cover_src = '/assets/video/jack-yang-full-stop-web.mp4' -%}
-{%- assign cover_poster = '/assets/video/jack-yang-full-stop-poster.webp' -%}
+{%- assign cover_webm = '/assets/video/jack-yang-showreel.webm' -%}
+{%- assign cover_src = '/assets/video/jack-yang-showreel.mp4' -%}
+{%- assign cover_poster = '/assets/video/jack-yang-showreel.webp' -%}
 {%- comment -%}
 Version URLs by file mtime. A re-cut film keeps its filename, and
 Chrome caches video by byte range: if a server ignores If-Range (WEBrick,
@@ -26,18 +20,35 @@ avoids that everywhere.
 {%- capture poster_v %}{% if poster_file %}?v={{ poster_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
 <figure class="cover" data-cover>
   <div class="cover__stage">
-    <video class="cover__media" data-cover-video data-start="1" muted loop playsinline preload="none"
+    <video class="cover__media" data-cover-video data-autoplay="true" muted loop playsinline preload="none" loading="lazy"
       poster="{{ cover_poster | relative_url }}{{ poster_v }}"
-      aria-label="Full Stop: a twenty-second reel of Jack Yang’s work. The Facilitator agent in a Teams meeting, one avatar across Microsoft Mesh, an outfit picker shown by Satya Nadella, a $750,000 U.S. Air Force contract at Holos, press from The New York Times, Fast Company and the BBC on a $0.00 FakeHaul receipt, then “Real-time AI for real conversations.”">
-      <source data-src="{{ cover_webm | relative_url }}{{ webm_v }}" type="video/webm; codecs=av01.0.04M.08">
+      aria-label="Copilot in Teams updates live meeting notes and drafts a launch plan in Word. A fall meeting room introduces Mesh. Satya Nadella shows the outfit picker at Ignite. The camera pulls back from two avatars talking to reveal several groups sharing the space. In Holos, two tracked hands pick up a part. The camera moves through a headset lens into the VR library. A hand enlarges a vehicle repair card before the $750K U.S. Air Force award appears. The New York Times, BBC, Fast Company and Digital Trends covered FakeHaul. At checkout, the receipt crosses out $241.50 and stamps the total $0.00.">
+      <source data-src="{{ cover_webm | relative_url }}{{ webm_v }}" type="video/webm; codecs=av01.0.08M.08">
       <source data-src="{{ cover_src | relative_url }}{{ cover_v }}" type="video/mp4">
     </video>
-    <input class="cover__scrub" data-cover-scrub type="range" min="0" max="100" value="0" aria-label="Showreel position" hidden>
+    <div class="cover__seek">
+      <div class="cover__rail" aria-hidden="true">
+        {%- for chapter in page.chapters offset:1 -%}
+        <i style="left: {{ chapter.start | times: 100.0 | divided_by: 20 }}%"></i>
+        {%- endfor -%}
+      </div>
+      <input class="cover__scrub" data-cover-scrub type="range" min="0" max="100" value="0" aria-label="Showreel position" aria-valuetext="00:00 of 00:20" hidden>
+    </div>
   </div>
   <figcaption class="cover__cap">
-    <span class="cover__fig">Showreel</span>
-    <span class="cover__text">My work in 20 seconds.</span>
-    <button class="cover__toggle" type="button" data-cover-toggle aria-label="Play the cover film" aria-pressed="false">Play</button>
-    <noscript><a href="{{ cover_src | relative_url }}{{ cover_v }}">Watch the reel</a></noscript>
+    <div class="cover__fig">Showreel <span class="sr-only">Four projects in 20 seconds.</span></div>
+    <div class="cover__chapters" role="group" aria-label="Play from chapter">
+      {%- for chapter in page.chapters %}
+      <button type="button" data-start="{{ chapter.start }}" data-url="{{ chapter.url | relative_url }}" aria-label="Play {{ chapter.title }} chapter"{% if forloop.first %} aria-current="true"{% endif %}>
+        {{ chapter.title }}<span>00:{{ chapter.start | floor | prepend: '0' | slice: -2, 2 }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+    <a class="cover__more qlink" href="{{ page.chapters.first.url | relative_url }}"><span>Explore {{ page.chapters.first.title }}</span> {% include icon.html name="arrow-r" %}</a>
+    <div class="cover__controls">
+      <button class="cover__toggle" type="button" data-cover-toggle aria-label="Play the cover film" aria-pressed="false">Play</button>
+      <span class="cover__clock" aria-hidden="true"><span>00:00</span> / 00:20</span>
+    </div>
+    <noscript><a href="{{ cover_src | relative_url }}{{ cover_v }}">Watch the showreel</a></noscript>
   </figcaption>
 </figure>

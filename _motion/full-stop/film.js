@@ -1,14 +1,11 @@
-/* FULL STOP — a twenty-second showreel for jackyang.io, played as Fig. 1
- * on the site's cover.
+/* FULL STOP — a twenty-second showreel for jackyang.io.
  *
- * One red square carries the whole film. It is the live lamp, the agent
- * waiting for its turn, an aperture onto Mesh, the joints of a tracked hand,
- * the mark on an AI's hidden mistake, and, finally, the full stop on
- * "Real-time AI for real conversations." The film ends on the cover itself,
- * so when it stops the page is already there.
+ * One red square carries the film from the live playhead to the Teams
+ * conversation, an aperture onto Mesh, the joints of a tracked hand
+ * and the full stop on "Real-time AI for real conversations."
  *
  * Everything is a pure function of time: window.__seek(t) draws frame t.
- * The 2D canvas composes; one WebGL pass adds lens, grain and glitch.
+ * The 2D canvas composes; one WebGL pass adds lens distortion, light and a vignette.
  */
 (() => {
 'use strict';
@@ -17,7 +14,7 @@
 const q = new URLSearchParams(location.search);
 const W = +(q.get('w') || 1920), H = +(q.get('h') || 1080);
 const VW = 1920, VH = 1080, K = W / VW;
-const DUR = 20, FPS = 60;
+const DUR = 20;
 if (q.has('render')) document.body.classList.add('render');
 
 const cv = document.createElement('canvas');
@@ -29,8 +26,7 @@ if (!q.has('render')) { out.style.width = '100vw'; out.style.height = 'calc(100v
 
 /* ------------------------------------------------------------ tokens */
 /* The site's night tokens. Red is the live signal; FakeHaul keeps its own orange. */
-const BG = '#000000', INK = '#EDEAE4', INK2 = '#BAB6AF', MUTED = '#8C887F', SIG = '#E5291F', FH = '#F4622E';
-const LINE = 'rgba(237,234,228,.14)';
+const BG = '#000000', INK = '#EDEAE4', INK2 = '#BAB6AF', SIG = '#E5291F', FH = '#F4622E';
 /* One family, two postures: DISPLAY is Archivo at full width in capitals,
  * TEXT is Archivo at normal width for the small spaced labels. */
 const DISPLAY = 'display', TEXT = 'text';
@@ -52,15 +48,13 @@ const E = {
 };
 const decay = (t, at, k = 10) => (t < at ? 0 : Math.exp(-(t - at) * k));
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-
 /* ----------------------------------------------------------- footage */
 let CLIPS = {};
 const cache = new Map();
 const need = new Set();
 function frame(name, lt) {
   const m = CLIPS[name];
-  if (!m) return null;
+  if (!m) throw new Error('Missing clip: ' + name);
   const i = clamp(Math.floor(lt * 30), 0, m.n - 1) + 1;
   const key = `${name}/${String(i).padStart(4, '0')}`;
   const im = cache.get(key);
@@ -69,17 +63,17 @@ function frame(name, lt) {
   return null;
 }
 function load(key) {
-  return new Promise((res) => {
+  return new Promise((res, reject) => {
     const im = new Image();
     im.onload = () => { im.decode().catch(() => {}).then(() => { cache.set(key, im); res(); }); };
-    im.onerror = () => res();
+    im.onerror = () => reject(new Error('Missing frame: ' + key));
     im.src = `media/frames/${key}.jpg`;
   });
 }
 function trimCache() {
-  if (cache.size < 500) return;
+  if (cache.size < 72) return;
   const keys = [...cache.keys()];
-  for (let i = 0; i < keys.length - 300; i++) cache.delete(keys[i]);
+  for (let i = 0; i < keys.length - 32; i++) cache.delete(keys[i]);
 }
 
 /* Cover-fit footage into a box, zoomed around a focal point. */
@@ -119,7 +113,6 @@ function font(size, fam = DISPLAY, style = '', weight) {
 }
 const UP = (t) => String(t).toUpperCase();
 function mono(text, x, y, o = {}) {
-  if (!o.keep) return;
   c.save();
   font(o.size || 18, TEXT, '', o.weight || 600);
   c.letterSpacing = `${o.track ?? .08}em`;
@@ -127,19 +120,8 @@ function mono(text, x, y, o = {}) {
   c.globalAlpha *= o.alpha ?? 1;
   c.textAlign = o.align || 'left';
   c.textBaseline = 'alphabetic';
-  c.fillText(o.upper === false ? text : text.toUpperCase(), x, y);
+  c.fillText(UP(text), x, y);
   c.restore();
-}
-/* Mono text that types on, a character at a time, with a block caret. */
-function typed(text, x, y, p, o = {}) {
-  const n = Math.floor(text.length * clamp(p));
-  mono(text.slice(0, n), x, y, o);
-  if (p > 0 && p < 1) {
-    c.save(); font(o.size || 18, TEXT); c.letterSpacing = `${o.track ?? .08}em`;
-    const w = c.measureText((o.upper === false ? text : text.toUpperCase()).slice(0, n)).width;
-    c.fillStyle = o.caret || SIG; c.fillRect(x + w + 2, y - (o.size || 18) * .78, (o.size || 18) * .55, (o.size || 18) * .95);
-    c.restore();
-  }
 }
 /* A line of display type rising out of its own mask. Parts: [{t, it, color}]. */
 function rise(parts, x, y, size, p, o = {}) {
@@ -256,237 +238,206 @@ function fill(color, a = 1) { c.save(); c.globalAlpha = a; c.fillStyle = color; 
 /* ======================================================== THE  FILM == */
 /* Section boundaries (seconds). 120 BPM: a beat is .5 s, a bar is 2 s. */
 const T = {
-  strike: 1.0, wait: 1.5, speak: 2.0,
-  teams: 2.5, teamsFull: 3.4, recap: 4.35, squeeze: 4.95, mesh: 5.3,
-  cuts: 6.15, langs: 7.15, ignite: 7.95,
+  wait: .5, act: 1, teams: 1.5, chat: 3.5, reply: 4.75, task: 5.15, squeeze: 6.18,
+  mesh: 6.5, cuts: 7.2, ignite: 8,
   holos: 9.85, pinch: 10.65, holHands: 11.35, hol750: 12.3,
-  count: 12.45, roll: 13.35, fake: 14.0, press: 15.1,
-  strobe: 17.15, still: 17.5, hero: 17.95, land: 18.65, end: 19.85,
+  count: 12.45, roll: 13.5, fake: 14, press: 15.2,
+  strip: 17, hero: 17.65, land: 18.4,
 };
-const IMPACTS = [T.strike, T.speak, T.teams, T.teamsFull, T.recap, T.mesh + .5, T.cuts, T.langs, T.ignite, T.holos, T.pinch, T.hol750, T.fake, T.press + .04, T.press + .24, T.press + .44, T.land];
-/* Hard cuts between chapters become wipes: a black slab with a red leading
- * edge crosses the frame, covering the outgoing shot and uncovering the next,
- * the way the site's pages change. */
-const WIPES = [T.press, T.strobe];
+const IMPACTS = [T.act, T.cuts, T.ignite, T.holos, T.pinch, T.hol750, T.fake, T.press, T.land];
+const WIPES = [T.press];
 
 let R0 = 12;             // dot radius = the period of "conversations." (measured on load)
 let PERIOD = { x: 0, y: 0 };
-const HERO = { x: 150, size: 200, base: [430, 610, 790], lines: [] };
+const HERO = { x: 150, lines: [] };
 
 /* ---------------------------------------------------- 0 · THE DOT */
-/* Voice amplitude at time tau: two people, a pause, then the agent. */
-function voice(tau) {
-  if (tau < T.strike) return { a: 0, who: 0 };
-  if (tau < T.wait) {
-    const who = tau < 1.27 ? 1 : 2;
-    const syl = Math.pow(Math.max(0, Math.sin(tau * 2 * Math.PI * (who === 1 ? 6.2 : 7.4))), .5);
-    const gap = tau > 1.24 && tau < 1.3 ? .1 : 1;
-    return { a: (0.35 + .65 * syl) * (0.55 + .45 * Math.sin(tau * 9.1)) * gap * E.out3(seg(tau, 1.0, 1.08)), who };
-  }
-  if (tau < T.speak) return { a: .015 * Math.sin(tau * 40), who: 0 };
-  const syl = Math.pow(Math.max(0, Math.sin(tau * 2 * Math.PI * 5.6)), .45);
-  return { a: (0.45 + .55 * syl) * E.out3(seg(tau, 2.0, 2.06)), who: 3 };
-}
 function sceneOpen(t) {
   fill(BG);
-  const strike = seg(t, T.strike, T.strike + .16);
-  /* Heartbeat before the strike. */
-  const beat = decay(t, 0, 9) * 0 + decay(t, .5, 9) + decay(t, 0.75, 12) * .5;
-  if (t < T.strike) {
-    ring(CX, CY, R0 + E.outX(seg(t, .5, 1.2)) * 260, (1 - seg(t, .5, 1.2)) * .5, 1.5);
-    ring(CX, CY, R0 + E.outX(seg(t, .75, 1.3)) * 160, (1 - seg(t, .75, 1.3)) * .35, 1);
-    const wind = E.inX(seg(t, .85, 1.0));
-    dot(CX, CY, R0 * (1 + beat * .45 - wind * .3), SIG, .6 + beat);
-    /* A tiny live readout, the first words on screen. */
-    mono('live', CX + 34, CY + 6, { size: 15, color: MUTED, alpha: seg(t, .1, .3) * (1 - wind) });
-    return;
-  }
-  /* The strike: the dot snaps into a line, then the line starts listening. */
-  const v = 1500; // px per second the waveform travels left
-  c.save();
-  const half = E.outX(strike) * CX;
-  c.strokeStyle = 'rgba(237,234,228,.22)'; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(CX, CY); c.lineTo(CX + half, CY); c.stroke();
-  /* Past: filled, mirrored waveform, the way Fig. 1 draws a meeting. */
-  const pts = [];
-  for (let x = CX; x >= CX - half - 4; x -= 3) {
-    const tau = t - (CX - x) / v;
-    const { a, who } = voice(tau);
-    const car = .55 + .45 * Math.abs(Math.sin(tau * 190)) * (0.6 + .4 * Math.sin(tau * 31));
-    let amp = a * car * 210;
-    if (who === 3) amp *= 1 + E.inX(seg(t, 2.25, T.teams)) * 6;
-    pts.push([x, amp, who]);
-  }
-  for (const who of [1, 2, 3]) {
-    c.beginPath();
-    let open = false;
-    for (const [x, amp, w] of pts) { if (w === who) { open ? c.lineTo(x, CY - amp) : c.moveTo(x, CY - amp); open = true; } }
-    for (let i = pts.length - 1; i >= 0; i--) { const [x, amp, w] = pts[i]; if (w === who) c.lineTo(x, CY + amp); }
-    if (!open) continue;
-    c.closePath();
-    if (who === 3) { c.fillStyle = SIG; c.fill(); }
-    else { c.fillStyle = 'rgba(237,234,228,.08)'; c.fill(); c.strokeStyle = who === 1 ? INK : INK2; c.lineWidth = 1.6; c.stroke(); }
-  }
-  c.beginPath();
-  c.strokeStyle = 'rgba(237,234,228,.5)'; c.lineWidth = 1.5;
-  for (const [x, amp, w] of pts) if (w === 0) { c.moveTo(x, CY); c.lineTo(x - 3, CY); }
-  c.stroke();
-  c.restore();
+  const beat = Math.floor(t * 2);
+  const word = ['Listen.', 'Wait.', 'Act.'][beat];
+  const color = beat === 2 ? SIG : INK;
+  pop(word, CX, 456, 308, beat ? t - beat / 2 + .05 : t + .25, {
+    align: 'center', color, stagger: .015, dur: .32, exit: seg(t, beat / 2 + .38, beat / 2 + .5)
+  });
 
-  /* The words, in time with the turns. */
-  const ws = 240, wy = 380;
-  if (t < T.wait + .1) pop('Listen.', CX, wy, ws, t - T.strike, { align: 'center', exit: seg(t, T.wait - .05, T.wait + .1), stagger: .025 });
-  if (t > T.wait - .02 && t < T.speak + .1) pop('Wait.', CX, wy, ws, t - T.wait + .02, { align: 'center', color: INK2, exit: seg(t, T.speak - .05, T.speak + .1), stagger: .03 });
-  if (t > T.speak - .02) pop('Speak.', CX, wy, ws, t - T.speak + .02, { align: 'center', color: SIG, stagger: .025 });
-
-  /* Speaker tags travel with their audio. */
-  const tag = (label, tau0, color) => { const x = CX - (t - tau0) * v; if (x > -200 && x < CX - 10) mono(label, x, CY + 190, { size: 15, color }); };
-  tag('Ana', 1.02, INK2); tag('Raj', 1.28, INK2); tag('Agent', 2.0, SIG);
-
-  /* The pause, measured. The agent waits for it. */
-  if (t >= T.wait) {
-    const pz = Math.min(t, T.speak) - T.wait;
-    mono(`pause ${pz.toFixed(2)} s`, CX + 30, CY + 52, { size: 17, color: t < T.speak ? INK : MUTED, alpha: seg(t, T.wait, T.wait + .05) * (1 - seg(t, 2.3, 2.45)) });
-    if (t < T.speak) {
-      c.save(); c.globalAlpha = .9; squareProgress(CX, CY, 30, pz / .5, SIG, 2); c.restore();
-    }
+  // The two voices travel past the playhead. The gap before the red answer is real.
+  const y = 694;
+  const envelope = (x, center, width) => Math.exp(-(((x - center) / width) ** 2));
+  for (let i = -70; i <= 70; i++) {
+    const x = CX + i * 14;
+    const u = t + Math.min(0, i + 2) / 62;
+    const talk = envelope(u, -.43, .13) + .7 * envelope(u, -.15, .07)
+      + .9 * envelope(u, .085, .095) + envelope(u, .32, .08);
+    const answer = envelope(u, 1.04, .06) + 1.4 * envelope(u, 1.23, .11);
+    const wave = (.52 + .48 * Math.abs(Math.sin(u * 125))) * (talk + answer);
+    const amp = i < -2 ? 3 + 155 * wave : 3;
+    c.fillStyle = i >= -2 ? '#494748' : u > T.act - .05 ? SIG : INK;
+    c.fillRect(x - 3.5, y - amp, 7, amp * 2);
   }
-  /* The dot rides the playhead: listening, waiting, then speaking. */
-  const talk = t > T.speak ? voice(t).a : 0;
-  const breathe = t > T.wait && t < T.speak ? .12 * Math.sin((t - T.wait) * 25) : 0;
-  const r = R0 * (lerp(2, 1, E.outX(strike)) + breathe + talk * .6) * (1 - E.inX(seg(t, 2.3, T.teams)));
-  dot(CX, CY, r, SIG, .8);
-  /* The agent's voice floods the frame. */
-  fill(SIG, E.inX(seg(t, 2.32, T.teams)));
+  if (t > T.wait && t < T.act) squareProgress(CX, y, 38, seg(t, T.wait, T.act), SIG, 5);
+  const flood = E.inX(seg(t, 1.26, T.teams));
+  const r = lerp(18 + 12 * decay(t, T.act), CX, flood);
+  dot(CX, y, r, SIG, .5 * (1 - flood));
 }
 
 /* ----------------------------------------------- 1 · TEAMS AI */
-const TILES = [
-  { clip: 'fac-gallery', label: 'Live in the meeting', fy: .5 },
-  { clip: 'fac-ask', label: 'Answers in chat', fy: .5 },
-  { clip: 'fac-recap', label: 'Tracks decisions', fy: .3 },
-  { clip: 'fac-notes', label: 'Takes the notes', fy: .5 },
-];
-function sceneTeams(t) {
-  fill(BG);
-  const lt = t - T.teams + .2;
-  const M = 96, G = 22, tw = (VW - M * 2 - G) / 2, th = (VH - M * 2 - G - 40) / 2;
-  if (t < T.teamsFull + .45) {
-    TILES.forEach((tile, i) => {
-      const p = E.outX(seg(t, T.teams + i * .045, T.teams + i * .045 + .5));
-      const gx = M + (i % 2) * (tw + G), gy = M + 20 + Math.floor(i / 2) * (th + G);
-      /* After the grid, the first tile takes the frame; the others leave. */
-      const tk = E.ioX(seg(t, T.teamsFull - .08, T.teamsFull + .32));
-      let x = lerp(0, gx, p), y = lerp(0, gy, p), w = lerp(VW, tw, p), h = lerp(VH, th, p);
-      if (i === 0) { x = lerp(x, 0, tk); y = lerp(y, 0, tk); w = lerp(w, VW, tk); h = lerp(h, VH, tk); }
-      else { x += (i % 2 ? 1 : -1) * tk * 1100; y += (i > 1 ? 1 : -1) * tk * 700; }
-      footage(tile.clip, lt + i * .3, x, y, w, h, { fy: tile.fy, zoom: i === 0 ? lerp(1, 1.04, tk) : 1.02 });
-      c.save(); c.beginPath(); rr(x, y, w, h, 0); c.clip();
-      fill(SIG, 1 - E.out3(seg(t, T.teams + i * .045, T.teams + i * .045 + .3)));
-      c.restore();
-      if (false && p > .6 && tk < .5) {
-        c.save(); c.globalAlpha = (1 - tk * 2);
-        c.fillStyle = 'rgba(0,0,0,.82)'; c.beginPath(); rr(x + 16, y + h - 50, 290, 34, 0); c.fill();
-        dot(x + 32, y + h - 33, 5, SIG);
-        mono(tile.label, x + 46, y + h - 27, { size: 15, alpha: seg(t, T.teams + .3 + i * .06, T.teams + .5 + i * .06) });
-        c.restore();
-      }
-    });
-  }
-  if (t >= T.teamsFull + .45 && t < T.recap) footage('fac-gallery', lt, 0, 0, VW, VH, { zoom: 1.04 + (t - T.teamsFull) * .05 });
-  if (t >= T.teamsFull && t < T.recap) {
-    scrim(VH * .45, VH, 0, .92);
-    const p = t - T.teamsFull - .12;
-    mono('■ Facilitator · Microsoft 365 Copilot', HERO.x, 712, { size: 19, color: INK, alpha: seg(p, 0, .1) });
-    rise([{ t: 'Deciding when' }], HERO.x - 6, 850, 138, seg(p, .02, .38), { exit: seg(t, T.recap - .12, T.recap) });
-    rise([{ t: 'the AI ' }, { t: 'speaks.', color: SIG }], HERO.x - 6, 975, 138, seg(p, .08, .44), { exit: seg(t, T.recap - .12, T.recap) });
-  }
-  if (t >= T.recap) {
-    /* The recap: a slow push toward the agent's decisions list. */
-    const p = seg(t, T.recap, T.squeeze + .25);
-    const sq = E.io3(seg(t, T.squeeze, T.mesh));
-    const w = lerp(VW, R0 * 2, sq), h = lerp(VH, R0 * 2, sq);
-    const x = CX - w / 2, y = CY - h / 2;
-    const o = { zoom: 1.12 + p * .16, fx: .72, fy: .3 };
-    footage('fac-recap', lt, x, y, w, h, o);
-    c.save(); c.beginPath(); rr(x, y, w, h, 0); c.clip(); fill(SIG, E.inX(seg(t, T.squeeze + .05, T.mesh))); c.restore();
-    if (sq < .05) {
-      scrim(VH * .62, VH, 0, .85);
-      const b = mapSrc('fac-recap', { x: 0, y: 0, w: VW, h: VH }, o, { x: 598, y: 136, w: 360, h: 455 });
-      brackets(b.x, b.y, b.w, b.h, seg(t, T.recap + .08, T.recap + .35));
-      mono('Key decisions, tracked live', b.x, b.y - 22, { size: 17, color: SIG, alpha: seg(t, T.recap + .15, T.recap + .3) });
-      rise([{ t: 'Microsoft Teams AI' }], HERO.x - 6, 960, 120, seg(t, T.recap + .05, T.recap + .4));
+function label(text, x, y, alpha = 1) {
+  c.save();
+  c.globalAlpha = alpha;
+  dot(x + 13, y - 14, 13);
+  mono(text, x + 50, y, { size: 40, weight: 700, track: .06 });
+  c.restore();
+}
+
+function panel(x, y, w, h, top, bottom) {
+  const surface = c.createLinearGradient(x, y, x + w * .3, y + h);
+  surface.addColorStop(0, top);
+  surface.addColorStop(1, bottom);
+  c.save();
+  c.shadowColor = 'rgba(0,0,0,.45)';
+  c.shadowBlur = 62 * K;
+  c.shadowOffsetY = 26 * K;
+  c.fillStyle = surface;
+  c.beginPath(); rr(x, y, w, h, 38); c.fill();
+  c.restore();
+  c.strokeStyle = 'rgba(255,255,255,.2)';
+  c.lineWidth = 2;
+  c.stroke();
+}
+
+// Re-typeset the exchange at 1:02–1:05 of the Teams demo. The agent icon
+// and Leila's profile photo are crops of the actual Planner response.
+function conversation(t, push, still) {
+  const reply = E.io3(seg(t, T.reply - .18, T.reply + .24));
+  const task = E.outX(seg(t, T.task - .14, T.task + .32));
+  c.save();
+  c.translate(lerp(1753, 1170, push), lerp(358, 503, push) - 220 * reply);
+  c.scale(.19 + .81 * push, .19 + .81 * push);
+  c.globalAlpha = seg(push, .06, .6);
+  panel(-630, -131, 1260, 262, '#454673', '#2b2b4a');
+  font(80, TEXT, '', 510);
+  c.letterSpacing = '-.024em';
+  const tag = '@Facilitator';
+  c.fillStyle = '#bbbdff';
+  c.fillText(tag, -564, -19);
+  c.fillStyle = '#fff';
+  c.fillText(' Create a task to', -564 + c.measureText(tag).width, -19);
+  c.fillText('brief PR and assign it to Leila', -564, 68);
+  c.restore();
+
+  const typing = seg(t, T.chat + .55, T.chat + .77);
+  if (!typing) return;
+  c.save();
+  c.translate(132, 705 - 206 * reply + 40 * (1 - typing));
+  c.globalAlpha = typing;
+  c.save();
+  c.beginPath(); rr(0, -16, 88, 88, 24); c.clip();
+  c.drawImage(still, 963, 250, 45, 45, 0, -16, 88, 88);
+  c.restore();
+  font(50, TEXT, '', 650);
+  c.fillStyle = '#eeeefa';
+  c.fillText('Facilitator', 116, 44);
+  if (reply < 1) {
+    c.globalAlpha *= 1 - reply;
+    for (let i = 0; i < 3; i++) {
+      const phase = (t - T.chat) * 13 - i * 1.1;
+      c.fillStyle = '#c2c1ff';
+      c.beginPath(); c.arc(404 + 34 * i, 29 - 10 * Math.sin(phase), 11, 0, 2 * Math.PI); c.fill();
     }
   }
+  if (reply > 0) {
+    c.globalAlpha = reply;
+    c.translate(116, 84 + 70 * (1 - reply));
+    panel(0, 0, 1370, 168 + 162 * task, '#303038', '#1b1b21');
+    font(80, TEXT, '', 520);
+    c.letterSpacing = '-.025em';
+    c.fillStyle = '#fff';
+    c.fillText("Ok, I've created a task for Leila.", 60, 105);
+    if (task > 0) {
+      c.globalAlpha *= task;
+      c.translate(60, 141 + 38 * (1 - task));
+      // A single travelling reflection picks out the new assignment.
+      const light = lerp(-420, 1670, seg(t, T.task, T.task + .83));
+      const edge = c.createLinearGradient(light - 400, 0, light + 400, 0);
+      edge.addColorStop(0, '#666674'); edge.addColorStop(.5, '#e0dfff'); edge.addColorStop(1, '#666674');
+      c.strokeStyle = edge; c.lineWidth = 3;
+      c.beginPath(); rr(0, 0, 1250, 133, 22); c.stroke();
+      c.save();
+      c.beginPath(); c.arc(75, 66, 43, 0, 2 * Math.PI); c.clip();
+      c.drawImage(still, 1051, 525, 41, 41, 32, 23, 87, 87);
+      c.restore();
+      font(60, TEXT, '', 700);
+      c.fillText('Brief PR', 153, 87);
+      font(46, TEXT, '', 550);
+      c.fillStyle = '#c2c3ff'; c.textAlign = 'right';
+      c.fillText('View in Planner', 1203, 81);
+    }
+  }
+  c.restore();
+}
+
+function sceneTeams(t) {
+  const lt = t - T.teams;
+  const push = E.io3(seg(t, T.chat - .31, T.chat + .32));
+  const close = E.io3(seg(t, T.squeeze, T.mesh));
+  const w = lerp(VW, R0 * 2, close), h = lerp(VH, R0 * 2, close);
+  fill(BG);
+  c.save();
+  c.beginPath(); c.rect(CX - w / 2, CY - h / 2, w, h); c.clip();
+  // Place the request in the sidebar of the wide shot. Both layers move
+  // together until the type lifts off the meeting and comes into focus.
+  const call = frame('fac-gallery', lt * .82);
+  const still = frame('fac-task', 0);
+  if (call && still) {
+    const zoom = 1.19 + lt * .009 + push * (.7 + lt * .04);
+    c.save();
+    c.translate((1 - zoom) * VW * (.5 + .28 * push), (1 - zoom) * VH * (.5 + .08 * push));
+    c.scale(zoom, zoom);
+    c.filter = push ? `blur(${K * 19 * push}px)` : 'none';
+    c.drawImage(call, 0, 0);
+    if (push < 1) {
+      c.globalAlpha = 1 - push;
+      c.fillStyle = '#202020';
+      c.fillRect(1406, 215, 362, 766);
+      c.drawImage(still, 933, 35, 625, 167, 1416, 337, 345, 92);
+      c.drawImage(still, 933, 753, 625, 153, 1416, 443, 345, 84);
+    }
+    c.restore();
+  }
+  fill(BG, .045 + .6 * push);
+  const fade = 1 - seg(t, T.chat - .27, T.chat + .03);
+  if (fade > 0) {
+    scrim(335, 960, 0, .98 * fade);
+    scrim(960, VH, .98 * fade, fade);
+    label('Microsoft Teams AI', 129, 644, fade * seg(lt, .04, .26));
+    const opts = { alpha: fade, maxW: 1680 };
+    rise([{ t: 'Making AI ' }, { t: 'keep up', color: '#ff493c' }], 120, 790, 138, seg(lt, .02, .43), opts);
+    rise([{ t: 'with human conversation.' }], 122, 910, 108, seg(lt, .1, .55), opts);
+  }
+  if (push && still) conversation(t, push, still);
+  fill(SIG, 1 - E.out3(seg(lt, 0, .23)) + close);
+  c.restore();
 }
 
 /* ------------------------------------------------------ 2 · MESH */
-const LANGS = ['Hello', 'Hola', 'Bonjour', 'Hallo', 'Ciao', 'Olá', 'こんにちは', '你好', '안녕하세요', 'Привет', 'Merhaba', 'Hej', 'Cześć', 'Ahoj', 'Γεια σου', 'Szia', 'Hei', 'Xin chào', 'Halo', 'שלום', 'مرحبا', 'नमस्ते'];
-const RUNTIMES = ['HoloLens', 'Quest', 'Web', 'Desktop'];
 function sceneMesh(t) {
   fill(BG);
   const lt = t - T.mesh;
-  /* Iris: the dot opens onto a Mesh world, ringed by a frame-budget dial. */
-  if (t < T.cuts) {
-    const p1 = E.outX(seg(t, T.mesh, T.mesh + .3));           // dot to lens
-    const p2 = E.ioX(seg(t, T.mesh + .42, T.cuts));            // lens to frame
-    const r = lerp(R0, 150, p1) + p2 * 1150;
-    c.save(); c.beginPath(); c.rect(CX - r, CY - r, r * 2, r * 2); c.clip();
-    footage('mesh-space', lt + .3, 0, 0, VW, VH, { zoom: 1.35 - p2 * .3 });
-    fill(SIG, 1 - E.out3(seg(t, T.mesh, T.mesh + .25)));
-    c.restore();
-    const da = 1 - seg(t, T.mesh + .5, T.mesh + .65);
-    if (da > 0) {
-      c.save(); c.globalAlpha = da;
-      const ms = 16.6 * clamp(seg(t, T.mesh + .05, T.mesh + .45));
-      c.strokeStyle = 'rgba(237,234,228,.25)'; c.lineWidth = 1; c.strokeRect(CX - r - 40, CY - r - 40, (r + 40) * 2, (r + 40) * 2);
-      squareProgress(CX, CY, r + 40, ms / 16.6, SIG, 4);
-      mono(`${ms.toFixed(1)} ms`, CX + r + 80, CY - 6, { size: 30, weight: 700 });
-      mono('frame budget · 60 fps', CX + r + 80, CY + 26, { size: 15, color: MUTED });
-      c.restore();
-    }
-    mono('■ Microsoft Mesh · 2022–2024', HERO.x, 136, { size: 19, alpha: seg(t, T.mesh + .1, T.mesh + .2) });
-    scrim(VH * .55, VH, 0, .75 * seg(t, T.mesh + .4, T.cuts));
-    rise([{ t: 'One avatar,' }], HERO.x - 6, 900, 150, seg(t, T.mesh + .25, T.mesh + .6));
-    return;
-  }
-  /* Four cuts on the eighths: the same avatar across runtimes. */
-  if (t < T.langs) {
-    const cuts = [['av-call', .3, .5], ['mesh-garden', .2, .55], ['mesh-vr', .2, .4], ['av-editor', .7, .5]];
-    const CUT = (T.langs - T.cuts) / 4;
-    const k = Math.min(3, Math.floor((t - T.cuts) / CUT));
-    const [clip, off, fy] = cuts[k];
-    const kt = t - T.cuts - k * CUT;
-    footage(clip, off + kt * 1.1, 0, 0, VW, VH, { zoom: 1.12 - kt * .25, fy });
-    fill('#fff', decay(t, T.cuts + k * CUT, 30) * .25);
-    scrim(VH * .5, VH, 0, .85);
-    mono('■ Microsoft Mesh', HERO.x, 136, { size: 19 });
-    rise([{ t: 'One avatar,' }], HERO.x - 6, 790, 150, 1, { exit: seg(t, T.langs - .14, T.langs), maxW: 880 });
-    rise([{ t: 'every runtime.' }], HERO.x - 6, 935, 150, seg(t, T.cuts, T.cuts + .35), { exit: seg(t, T.langs - .14, T.langs), maxW: 880 });
-    /* The runtimes, with the site's gliding underline. */
-    c.save(); font(19, TEXT); c.letterSpacing = '.08em';
-    let x = 1180; const xs = [];
-    for (const r of RUNTIMES) { const w = c.measureText(r.toUpperCase()).width; xs.push([x, w]); x += w + 44; }
-    c.restore();
-    void xs;
-    return;
-  }
-  /* Twenty-plus languages, shipped weekly. */
   if (t < T.ignite) {
-    const p = seg(t, T.langs, T.ignite);
-    footage('av-grid', t - T.langs + .2, 0, 0, VW, VH, { zoom: 1.08 + p * .12, filter: 'saturate(.6) brightness(.32) blur(2px)' });
-    /* The greeting flips faster and faster, then lands. */
-    const land = T.langs + .5;
-    let idx;
-    if (t < land) { const u = seg(t, T.langs, land); idx = Math.floor(Math.pow(u, .62) * 21) + 1; } else idx = 0;
-    const word = LANGS[idx % LANGS.length];
-    const pulse = t < land ? 0 : E.spring(seg(t, land, land + .3));
-    c.save(); c.textAlign = 'center';
-    font(200 * (t < land ? 1 : lerp(1.15, 1, pulse)), DISPLAY);
-    c.letterSpacing = '-0.035em';
-    c.fillStyle = INK;
-    c.fillText(UP(word), CX, CY + 70);
+    const open = E.outX(seg(lt, 0, .56));
+    const r = lerp(R0, CX, open);
+    c.save();
+    c.beginPath(); c.rect(CX - r, CY - r, 2 * r, 2 * r); c.clip();
+    if (t < T.cuts) footage('mesh-space', lt + .93, 0, 0, VW, VH, { zoom: 1.28 - lt * .28 });
+    else footage('av-call', lt - .44, 0, 0, VW, VH, { zoom: 1.17 + (t - T.cuts) * .06 });
+    fill(SIG, 1 - E.out3(seg(lt, 0, .27)));
     c.restore();
+    scrim(365, VH, 0, .98);
+    label('Microsoft Mesh', 129, 650, seg(lt, .1, .3));
+    const exit = seg(t, T.ignite - .16, T.ignite);
+    rise([{ t: 'One avatar,' }], 120, 793, 132, seg(lt, .04, .38), { exit });
+    rise([{ t: 'every runtime.' }], 120, 913, 132, seg(lt, .42, .8), { exit });
     return;
   }
   /* Ignite: the outfit picker on stage behind Satya Nadella. */
@@ -494,13 +445,12 @@ function sceneMesh(t) {
   const o = { zoom: 1.1 + p * .1, fx: .55, fy: .3 };
   footage('ign-outfit', 1.1 + (t - T.ignite) * .9, 0, 0, VW, VH, o);
   fill('#fff', decay(t, T.ignite, 25) * .3);
-  scrim(VH * .58, VH, 0, .9);
-  const b = mapSrc('ign-outfit', { x: 0, y: 0, w: VW, h: VH }, o, { x: 596, y: 136, w: 268, h: 306 });
+  scrim(VH * .42, VH, 0, .97);
+  const b = mapSrc('ign-outfit', { x: 0, y: 0, w: VW, h: VH }, o, { x: 894, y: 204, w: 402, h: 459 });
   brackets(b.x, b.y, b.w, b.h, seg(t, T.ignite + .12, T.ignite + .4), INK);
-  mono('Outfit selection · I built this', b.x, b.y - 22, { size: 16, color: INK, alpha: seg(t, T.ignite + .2, T.ignite + .35) });
-  mono('■ Microsoft Ignite', HERO.x, 776, { size: 19, alpha: seg(t, T.ignite + .05, T.ignite + .15) });
-  rise([{ t: 'My outfit picker,' }], HERO.x - 6, 900, 104, seg(t, T.ignite + .08, T.ignite + .45), { exit: seg(t, T.holos - .3, T.holos - .12) });
-  rise([{ t: 'shown by Satya Nadella.' }], HERO.x - 6, 1000, 104, seg(t, T.ignite + .14, T.ignite + .5), { exit: seg(t, T.holos - .28, T.holos - .1) });
+  label('Microsoft Ignite', 129, 670, seg(t, T.ignite + .05, T.ignite + .25));
+  rise([{ t: 'My outfit picker,' }], 120, 795, 104, seg(t, T.ignite + .08, T.ignite + .45), { exit: seg(t, T.holos - .3, T.holos - .12) });
+  rise([{ t: 'shown by Satya Nadella.' }], 120, 903, 104, seg(t, T.ignite + .14, T.ignite + .5), { exit: seg(t, T.holos - .28, T.holos - .1) });
   /* Close down to the dot again. */
   const cl = E.io3(seg(t, T.holos - .32, T.holos));
   if (cl > 0) { const h = lerp(1100, R0, cl); c.save(); c.globalCompositeOperation = 'destination-in'; c.fillRect(CX - h, CY - h, h * 2, h * 2); c.restore(); c.save(); c.globalCompositeOperation = 'destination-over'; fill(BG); c.restore(); }
@@ -547,14 +497,6 @@ function sceneHolos(t) {
     }
     c.globalAlpha = fade;
     P.forEach(([x, y], i) => dot(x, y, (i % 4 === 0 && i ? 9 : 6.5) * (i === 0 ? 1.4 : 1), i === 4 || i === 8 ? SIG : INK, i === 4 || i === 8 ? .6 : 0));
-    /* Readouts, like the debug overlay on a hand-tracking build. */
-    const d = Math.hypot(pts[4][0] - pts[8][0], pts[4][1] - pts[8][1]) / 640;
-    const ro = seg(t, T.holos + .3, T.holos + .4);
-    mono(`index_tip  ${(pts[8][0] / VW).toFixed(3)}, ${(pts[8][1] / VH).toFixed(3)}`, pts[8][0] + 30, pts[8][1] - 26, { size: 15, color: INK2, alpha: ro, upper: false });
-    mono(`thumb_tip  ${(pts[4][0] / VW).toFixed(3)}, ${(pts[4][1] / VH).toFixed(3)}`, pts[4][0] - 360, pts[4][1] + 6, { size: 15, color: INK2, alpha: ro, upper: false });
-    mono(d < .03 ? 'pinch ● grab' : `pinch ${d.toFixed(2)}`, HERO.x, 1000, { size: 24, color: d < .03 ? SIG : INK, alpha: ro });
-    mono('21 joints · 60 Hz', HERO.x, 1034, { size: 15, color: MUTED, alpha: ro });
-    mono('■ Holos · Techstars · 2019–2022', HERO.x, 136, { size: 19, alpha: ro });
     c.restore();
   }
   /* The pinch pulls a window open onto the real training platform. */
@@ -571,15 +513,11 @@ function sceneHolos(t) {
     footage(clip, lt, x, y, w, h, fo);
     [T.holHands, T.hol750].forEach((k) => fill('#fff', decay(t, k, 28) * .25));
     if (t < T.hol750) {
-      scrim(VH * .52, VH, 0, .88 * p);
-      mono('■ Holos · AR/VR training platform', HERO.x, 760, { size: 19, alpha: seg(t, T.pinch + .3, T.pinch + .4) });
-      rise([{ t: 'Hands-on XR training.' }], HERO.x - 6, 900, 140, seg(t, T.pinch + .3, T.pinch + .65), { exit: seg(t, T.hol750 - .12, T.hol750) });
-      const feats = ['Hand tracking', 'Gestures', 'Multiplayer', '3D model ingestion'];
-      feats.forEach((f, i) => mono(f, HERO.x + i * 300, 982, { size: 17, color: INK2, alpha: seg(t, T.pinch + .5 + i * .08, T.pinch + .6 + i * .08) * (1 - seg(t, T.hol750 - .1, T.hol750)) }));
+      scrim(VH * .38, VH, 0, .97 * p);
+      label('Holos', 129, 760, seg(t, T.pinch + .3, T.pinch + .5));
+      rise([{ t: 'Hands-on XR training.' }], 120, 900, 140, seg(t, T.pinch + .3, T.pinch + .65), { exit: seg(t, T.hol750 - .12, T.hol750) });
     } else {
-      /* The contract: the slide, bracketed, then our own odometer. */
-      const b = mapSrc('hol-750', { x: 0, y: 0, w: VW, h: VH }, fo, { x: 100, y: 70, w: 480, h: 560 });
-      void b;
+      /* The contract slide gives way to the odometer. */
       const dk = seg(t, T.hol750 + .02, T.count + .1);
       fill(BG, dk * .35);
       if (dk > 0) odometer(t, dk);
@@ -588,12 +526,12 @@ function sceneHolos(t) {
 }
 /* Rolling digits: up to $750,000.00, then down to $0.00. */
 function odoValue(t) {
-  if (t < T.roll) return 750000 * E.out3(seg(t, T.count, T.count + .5));
+  if (t <= T.roll) return 750000 * E.out3(seg(t, T.count, T.count + .31));
   return 750000 * (1 - E.io3(seg(t, T.roll, T.fake - .05)));
 }
 function odometer(t, a) {
   const v = odoValue(t), cents = v * 100;
-  const speed = Math.abs(odoValue(t + 1 / 60) - v) * 100 * 60; // cents per second
+  const speed = Math.abs(v - odoValue(t - 1 / 60)) * 100 * 60; // cents per second
   const digits = String(Math.max(0, Math.floor(cents))).padStart(8, '0'); // 6 dollars + 2 cents
   const size = 170; font(size, DISPLAY); c.letterSpacing = '0px';
   const dw = c.measureText('0').width;
@@ -624,8 +562,8 @@ function odometer(t, a) {
     x += dw;
   }
   c.restore();
-  const lbl = t < T.roll ? 'Helped secure · U.S. Air Force contract' : 'Amount charged';
-  mono(lbl, CX, CY + 160, { size: 20, align: 'center', color: INK, alpha: a, keep: true });
+  const lbl = 'Helped secure a U.S. Air Force contract';
+  mono(lbl, CX, CY + 174, { size: 46, align: 'center', color: INK, alpha: a * (1 - seg(t, T.roll, T.roll + .13)), });
 }
 
 /* -------------------------------------------------- 4 · FAKEHAUL */
@@ -642,15 +580,13 @@ function sceneFake(t) {
     /* $0.00 lands huge, then steps aside for the phones. */
     const mv = E.ioX(seg(t, T.fake + .35, T.fake + .75));
     const sz = lerp(400, 230, mv) * lerp(1.18, 1, E.spring(seg(t, T.fake, T.fake + .4)));
-    c.save(); font(sz * (mv > .5 ? .62 : .82), DISPLAY, '', 850); c.letterSpacing = '-0.04em'; c.textAlign = mv > .5 ? 'left' : 'center';
+    c.save(); font(sz * lerp(.82, .62, mv), DISPLAY, '', 850); c.letterSpacing = '-0.04em';
     const zx = lerp(CX, HERO.x - 8, mv), zy = lerp(CY + 140, 640, mv);
     c.textAlign = 'left'; const zw = c.measureText('$0.00').width;
     c.fillStyle = '#fff'; c.fillText('$0.00', lerp(zx - zw / 2, zx, mv), zy);
     c.restore();
-    mono('Amount charged', lerp(CX - 120, HERO.x, mv), lerp(CY - 170, 400, mv), { size: 20, color: '#fff', keep: true });
+    mono('FakeHaul', lerp(CX - 147, HERO.x, mv), lerp(CY - 167, 430, mv), { size: 52, color: '#151413', });
     rise([{ t: 'Nothing ships.', fam: DISPLAY, track: '-0.03em' }], HERO.x - 2, 760, 84, seg(t, T.fake + .6, T.fake + .9), { color: '#151413', maxW: 640 });
-    mono('■ FakeHaul · 2026', HERO.x, 136, { size: 19, color: '#fff', alpha: seg(t, T.fake + .1, T.fake + .2) });
-    mono('Haul everything, pay nothing.', HERO.x, 840, { size: 18, color: '#fff', alpha: seg(t, T.fake + .8, T.fake + .95) });
     /* Confetti from the point the digits hit zero. */
     for (const p of CONFETTI) {
       const dt = lt; if (dt < 0 || dt > 1.4) continue;
@@ -673,52 +609,43 @@ function sceneFake(t) {
   }
   /* The press, slammed in on the beat. */
   fill(BG);
-  const pp = seg(t, T.press, T.strobe);
   footage('fh-receipt', .2 + (t - T.press) * .9, 1350, 140, 420, 746, { r: 28, zoom: 1.02 });
   c.save(); c.strokeStyle = 'rgba(237,234,228,.15)'; c.lineWidth = 1; c.beginPath(); rr(1350, 140, 420, 746, 28); c.stroke(); c.restore();
-  mono('■ Covered by', HERO.x, 250, { size: 19, color: INK, alpha: seg(t, T.press + .02, T.press + .1) });
+  label('FakeHaul in the press', HERO.x, 250, seg(t, T.press + .02, T.press + .18));
   const slam = (txt, at, y, size) => {
     const p = seg(t, at, at + .18);
     if (p <= 0) return;
-    const s = lerp(1.5, 1, E.outX(p));
+    const s = lerp(1.06, 1, E.outX(p));
     c.save(); c.translate(HERO.x, y); c.scale(s, s); c.globalAlpha = clamp(p * 3);
     font(size, DISPLAY); c.letterSpacing = '-0.035em'; c.fillStyle = INK;
-    const tw = c.measureText(UP(txt)).width, k = Math.min(1, 1120 / tw);
+    const tw = c.measureText(UP(txt)).width, k = Math.min(1, 1070 / tw);
     c.scale(k, k); c.fillText(UP(txt), 0, 0); c.restore();
   };
   slam('The New York Times', T.press + .04, 400, 112);
   slam('Fast Company', T.press + .24, 530, 112);
   slam('BBC', T.press + .44, 660, 112);
-  /* And the rest, small and fast: the size of the coverage, not the names. */
-  const MORE = ['TODAY', 'Digital Trends', 'NPR Planet Money', 'Vice', 'CBC Radio', 'MarketWatch', 'Futurism', 'Newser', 't3n', 'Cybernews', 'Money Talks News', 'The Cool Down', 'Gizbot', 'Oti Simveni'];
-  c.save(); font(22, TEXT); c.letterSpacing = '.08em';
-  let mx = HERO.x, my = 780;
-  MORE.forEach((name, i) => {
-    const w = c.measureText(UP(name)).width;
-    if (mx + w > HERO.x + 1100) { mx = HERO.x; my += 44; }
-    mono(name, mx, my, { size: 22, color: INK2, keep: true, alpha: seg(t, T.press + .62 + i * .034, T.press + .7 + i * .034) });
-    mx += w + 34;
-  });
-  c.restore();
-  void pp;
+  mono('TODAY    /    Digital Trends', HERO.x, 790, { size: 43, color: INK2, alpha: seg(t, T.press + .52, T.press + .77) });
 }
 
 /* --------------------------------------------- 6 · FULL STOP */
-const STROBE = [['fh-zero', .9], ['hol-750', .5], ['ign-outfit', .6], ['mesh-whale', 1.2], ['fac-gallery', 1], ['av-grid', .8], ['hol-repair', 1.3], ['mesh-space', 2], ['fh-checkout', 1.2], ['fac-recap', 1.5], ['mesh-whale', 2.2], ['hol-pilot', 1], ['av-call', 1], ['fac-ask', 1], ['mesh-garden', 1.2]];
+// The chapters fold together like a contact sheet, leaving one square.
+const STRIP = [['fac-gallery', 1], ['av-call', .8], ['ign-outfit', 1.3], ['hol-hands', .5], ['fh-receipt', .65]];
 function sceneEnd(t) {
   fill(BG);
-  /* Every shot again, one flash each, collapsing into the dot. */
-  if (t < T.still) {
-    const p = seg(t, T.strobe, T.still);
-    const k = Math.min(STROBE.length - 1, Math.floor(p * STROBE.length));
-    const s = lerp(1, .0, E.inX(p));
-    const w = Math.max(R0 * 2, VW * s), h = Math.max(R0 * 2, VH * s);
-    footage(STROBE[k][0], STROBE[k][1], CX - w / 2, CY - h / 2, w, h, { zoom: 1.1 });
-    if (k % 3 === 0) fill(SIG, .12);
-    if (E.inX(p) > .85) dot(CX, CY, R0, SIG, 1);
+  if (t < T.hero) {
+    const p = seg(t, T.strip, T.hero);
+    const close = E.in3(p);
+    const size = lerp(425, 2 * R0, close);
+    STRIP.forEach(([name, time], i) => {
+      const lift = E.outX(seg(p + .055, i * .045, i * .045 + .6));
+      const x = CX + (i - 2) * (size + 16 * (1 - close));
+      const y = CY + 850 * (1 - lift);
+      footage(name, time, x - size / 2, y - size / 2, size, size);
+    });
+    c.save(); c.globalAlpha = seg(p, .79, 1);
+    dot(CX, CY, size / 2, SIG); c.restore();
     return;
   }
-  /* Silence. Just the square, a breath before the headline. */
   const fly = E.ioX(seg(t, T.hero + .25, T.land));
   /* The square arcs across into the headline's final full stop. */
   const dx = lerp(CX, PERIOD.x, fly), dy = lerp(CY, PERIOD.y, fly) - Math.sin(fly * Math.PI) * 220;
@@ -728,45 +655,12 @@ function sceneEnd(t) {
   HERO.lines.forEach((ln, i) => {
     rise(ln.parts, HERO.x, ln.base, ln.size, seg(t, T.hero + i * .1, T.hero + .55 + i * .1), { maxW: 1e9 });
   });
-  const chrome = seg(t, T.land, T.land + .3);
-  if (chrome > 0) {
-    dot(HERO.x + 9, 92, 9, SIG, .3 * chrome);
-    typed('Software Engineer @ Microsoft Teams AI', HERO.x + 34, 100, seg(t, T.land + .05, T.land + .5), { size: 20, alpha: chrome, weight: 700, keep: true });
-  }
+  label('Jack Yang    /    Microsoft Teams AI', HERO.x, 188, seg(t, T.hero + .32, T.land));
   if (t >= T.land) ring(PERIOD.x, PERIOD.y, R0 + E.outX(seg(t, T.land, T.land + .7)) * 320, (1 - seg(t, T.land, T.land + .7)) * .7, 2);
-  /* Once landed, the square is the full stop: it settles from red to ink. */
-  const settle = seg(t, T.land + .5, T.land + 1.1);
-  const r = R0 * (1 + squash * .8 + (t < T.hero ? .25 * Math.sin((t - T.still) * 18) * (1 - seg(t, T.still, T.hero)) : 0));
+  const r = R0 * (1 + squash * .8);
   c.save(); c.translate(dx, dy);
   c.scale(1 + squash * .5, 1 - squash * .35);
-  dot(0, 0, r, settle >= 1 ? INK : SIG, (.55 + squash * 1.2) * (1 - settle));
-  if (settle > 0 && settle < 1) { c.globalAlpha = settle; dot(0, 0, r, INK); }
-  c.restore();
-}
-
-/* ------------------------------------------------------------ HUD */
-const CHAPTERS = [[T.strike, '01', 'Turn-taking'], [T.teams, '02', 'Teams AI'], [T.mesh, '03', 'Mesh'], [T.holos, '04', 'Holos'], [T.roll + .5, '05', 'FakeHaul']];
-function hud(t) {
-  return; // no chapter strip, no timecode: the film runs clean
-  // eslint-disable-next-line no-unreachable
-  if (t < T.strike + .1 || t > T.strobe) return;
-  const a = seg(t, T.strike + .1, T.strike + .3) * (1 - seg(t, T.strobe - .15, T.strobe));
-  let k = 0; for (let i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i][0]) k = i;
-  /* Bottom: the gliding line, the site's "you are here". */
-  const x0 = HERO.x, x1 = VW - HERO.x, y = 1052;
-  c.save(); c.globalAlpha = a;
-  c.fillStyle = 'rgba(237,234,228,.18)'; c.fillRect(x0, y, x1 - x0, 1);
-  const span = (i) => { const s = CHAPTERS[i][0], e = i + 1 < CHAPTERS.length ? CHAPTERS[i + 1][0] : T.strobe; return [lerp(x0, x1, (s - T.strike) / (T.strobe - T.strike)), lerp(x0, x1, (e - T.strike) / (T.strobe - T.strike))]; };
-  CHAPTERS.forEach((ch, i) => { const [s, e] = span(i); mono(`${ch[1]} ${ch[2]}`, s, y - 12, { size: 13, color: i === k ? INK : 'rgba(237,234,228,.4)' }); });
-  const [s, e] = span(k);
-  const g = E.outX(seg(t, CHAPTERS[k][0], CHAPTERS[k][0] + .35));
-  const [ps, pe] = k ? span(k - 1) : [s, e];
-  c.fillStyle = INK; c.fillRect(lerp(ps, s, g), y - 1, lerp(pe - ps, e - s, g), 3);
-  dot(lerp(x0, x1, (t - T.strike) / (T.strobe - T.strike)), y, 4.5, SIG);
-  /* Top right: a running timecode with the live dot. */
-  const f = Math.floor(t * 30);
-  const tc = `00:00:${String(Math.floor(f / 30)).padStart(2, '0')}:${String(f % 30).padStart(2, '0')}`;
-  mono(tc, VW - HERO.x, 136, { size: 19, align: 'right', alpha: t >= T.langs && t < T.ignite ? 0 : 1 });
+  dot(0, 0, r, SIG, (.55 + squash * 1.2) * (1 - seg(t, T.land, T.land + .8)));
   c.restore();
 }
 
@@ -781,9 +675,9 @@ function render(t) {
     if (t < T.roll) sceneHolos(t);
     else { fill(BG); footage('hol-750', t - T.hol750 + .3, 0, 0, VW, VH, { zoom: 1.03 + (t - T.hol750) * .06, alpha: 1 - seg(t, T.roll + .15, T.roll + .45), filter: 'grayscale(1) blur(16px) brightness(.65)' }); fill(BG, .35 + .65 * seg(t, T.roll + .15, T.roll + .45)); odometer(t, 1); }
   }
-  else if (t < T.strobe) sceneFake(t);
+  else if (t < T.strip) sceneFake(t);
   else sceneEnd(t);
-  hud(t);
+
   wipes(t);
 }
 
@@ -807,24 +701,16 @@ function wipes(t) {
 /* ------------------------------------------------------ post (GL) */
 const gl = out.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0,1);}';
-const FS = `precision highp float;varying vec2 v;uniform sampler2D u;uniform vec2 res;uniform float t,ab,gli,grain,vig,warp,flash;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+const FS = `precision highp float;
+varying vec2 v;
+uniform sampler2D u;
+uniform float warp, flash;
 void main(){
-  vec2 uv=v;
-  if(false){float row=floor(uv.y*36.);float fr=floor(t*60.);float r=h(vec2(row,fr));
-    if(r<gli*.55)uv.x+=(h(vec2(row,fr+7.))-.5)*.16*gli;
-    float blk=step(.92-gli*.2,h(vec2(floor(uv.y*9.),fr+3.)));uv.x+=blk*(h(vec2(fr,2.))-.5)*.05*gli;}
-  vec2 c=uv-.5;float d=dot(c,c);uv=.5+c*(1.-warp*d*.9);
-  vec2 o=vec2(0.);
-  vec3 col=vec3(texture2D(u,uv+o).r,texture2D(u,uv).g,texture2D(u,uv-o).b);
-  vec3 b=vec3(0.);float tot=0.;
-  for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 q=vec2(cos(a),sin(a))*(6./res);
-    vec3 s1=texture2D(u,uv+q*2.).rgb,s2=texture2D(u,uv+q*5.).rgb;b+=max(s1-.62,0.)+max(s2-.62,0.)*.7;tot+=1.7;}
-  b*=0.;
-  col*=1.-vig*d*1.25;
-  
-  col=mix(col,vec3(1.,.97,.94),flash);
-  gl_FragColor=vec4(col,1.);
+  vec2 c = v - .5;
+  float d = dot(c,c);
+  vec2 uv = .5 + c * (1. - warp * d * .9);
+  vec3 col = texture2D(u,uv).rgb * (1. - .55 * d);
+  gl_FragColor = vec4(mix(col, vec3(1.,.97,.94), flash), 1.);
 }`;
 let prog, tex, U = {};
 function initGL() {
@@ -838,25 +724,17 @@ function initGL() {
   tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  for (const n of ['res', 't', 'ab', 'gli', 'grain', 'vig', 'warp', 'flash']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['warp', 'flash']) U[n] = gl.getUniformLocation(prog, n);
   gl.viewport(0, 0, W, H);
 }
 function post(t) {
-  let ab = .12, warp = 0, flash = 0, gli = 0;
-  for (const i of IMPACTS) { ab += decay(t, i, 9) * 1.1; warp += decay(t, i, 16) * .35; }
-  for (const i of [T.strike, T.teams, T.fake, T.land]) flash += decay(t, i, 22) * .3;
-  for (const w of WIPES) { ab += Math.exp(-Math.pow((t - w) / .12, 2)) * .9; warp += Math.exp(-Math.pow((t - w) / .12, 2)) * .2; }
-  gli += seg(t, T.squeeze + .05, T.mesh) * (1 - seg(t, T.mesh, T.mesh + .08)) * .9;
-  gli += (t > T.roll && t < T.fake ? .25 + .5 * seg(t, T.roll, T.fake) : 0);
-  gli += t > T.strobe && t < T.still ? .35 + .4 * seg(t, T.strobe, T.still) : 0;
-  gli += decay(t, T.cuts, 18) * .5 + decay(t, T.holos, 14) * .4;
-  /* The quiet frames at either end stay clean, so the loop is seamless. */
-  const calm = t < T.strike || t > T.land + 1.2;
+  let warp = 0;
+  for (const i of IMPACTS) warp += decay(t, i, 16) * .18;
+  const flash = decay(t, T.fake, 22) * .18 + decay(t, T.land, 22) * .1;
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-  gl.uniform2f(U.res, W, H); gl.uniform1f(U.t, t);
-  gl.uniform1f(U.ab, calm ? .12 : ab); gl.uniform1f(U.gli, Math.min(1, gli)); gl.uniform1f(U.grain, .055);
-  gl.uniform1f(U.vig, .55); gl.uniform1f(U.warp, warp); gl.uniform1f(U.flash, Math.min(.6, flash));
+  gl.uniform1f(U.warp, warp);
+  gl.uniform1f(U.flash, flash);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
@@ -877,7 +755,7 @@ function measurePeriod() {
   /* Each line stretched to the same 1500px column, as the site's cover does. */
   const COL = 1500, x0 = (VW - COL) / 2;
   const LINES = [[{ t: 'Real-time AI' }], [{ t: 'for ' }, { t: 'real', color: SIG }], [{ t: 'conversations' }]];
-  let y = 300;
+  let y = 245;
   HERO.lines = LINES.map((parts, i) => {
     const tail = i === 2 ? '.' : '';
     const w = measure(i === 2 ? [...parts, { t: tail }] : parts, 100);

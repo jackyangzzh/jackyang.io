@@ -1,6 +1,9 @@
 ---
 weight: 6
 title: 'Robot Control Through VR'
+highlight:
+  text: Watch a lab experiment replayed in VR
+  target: lab-replay
 description: >
   A real-time VR control loop for a UR5 robotic arm, built in the UW Graphics Group, plus a tool for replaying arm motion from 15+ lab-experiment datasets.
 date: '2020-09-01'
@@ -59,4 +62,4 @@ After lab access stopped, I shifted to inspecting earlier experiments in VR. The
 
 It reconstructs the motion, but not the timing. The importer spreads the rows evenly across about ten seconds instead of using the recorded timestamps, so **the original timing is lost**, and the arm and gripper don't play back fully in sync. If I picked this up again, the first thing I would add is one clock, based on the recorded time, for both.
 
-{% include project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" %}
+{% include project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" anchor=page.highlight.target %}

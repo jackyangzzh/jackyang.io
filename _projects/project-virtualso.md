@@ -1,6 +1,9 @@
 ---
 weight: 4
 title: 'Project Virtualso'
+highlight:
+  text: Watch the virtual interview demo
+  target: interview-demo
 description: >
   Real-time conversation in AR/VR: connecting Unity, cloud speech, and character animation for interview and presentation practice.
 date: '2020-01-01'
@@ -27,7 +30,7 @@ I started Virtualso in 2020 while studying Communication and building in Unity. 
 
 Getting a character to speak was only part of the work. I also needed to coordinate the microphone, cloud requests, audio playback, and animation so the person could tell **when to speak and when to wait**.
 
-{% include project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" %}
+{% include project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" anchor=page.highlight.target %}
 
 ## Keeping Unity and speech in sync
 

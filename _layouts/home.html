@@ -24,16 +24,16 @@ layout: base
       <div class="hero__actions">
         <div class="hero__btns">
           <a class="btn" href="{{ site.contact.resume | relative_url }}">Open résumé {% include icon.html name="arrow-ur" %}</a>
-          {%- if linkedin %}
-          <a class="btn btn--line" href="{{ linkedin.url }}" rel="me noopener">Connect on LinkedIn {% include icon.html name="arrow-ur" %}</a>
-          {%- endif %}
+          <a class="btn btn--line" href="{{ site.contact.schedule }}" rel="noopener">Book a call {% include icon.html name="arrow-ur" %}</a>
         </div>
         {%- comment -%}
         The address copies itself on click: friendlier than mailto: for anyone
         on webmail. Without JavaScript (or a clipboard) it's a plain email link.
         {%- endcomment %}
         <div class="hero__more">
-          <span class="hero__or">or email</span>
+          {%- if linkedin %}
+          <a class="qlink" href="{{ linkedin.url }}" rel="me noopener">LinkedIn {% include icon.html name="arrow-ur" %}</a>
+          {%- endif %}
           <button type="button" class="addr" data-copy="{{ site.contact.email }}" title="Copy email address" hidden>
             <span class="addr__text">{{ site.contact.email }}</span>
             <span class="addr__icon" aria-hidden="true"><span class="addr__copy">{% include icon.html name="copy" px="14" %}</span><span class="addr__check">{% include icon.html name="check" px="14" %}</span></span>
@@ -49,11 +49,14 @@ layout: base
 
   {%- if page.signal %}
   <figure class="signal wrap intro" style="--d: 5" data-signal data-signal-schedule="{{ site.contact.schedule }}" aria-label="{{ page.signal.label | escape }}">
-    <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="Fig. 1, conversation timeline">
+    <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="{{ page.signal.title | escape }}" aria-describedby="signal-hint">
       <div class="signal__head" data-signal-head><span class="signal__time mono" data-signal-time>00:00.0</span></div>
     </div>
     <figcaption class="signal__cap">
-      <span class="signal__fig" aria-hidden="true">Fig. 1</span>
+      <span class="signal__fig">
+        <span class="signal__title">{{ page.signal.title | escape }}</span>
+        <span id="signal-hint"><span aria-hidden="true">Fig. 1 · </span>Drag to explore<span class="sr-only"> or use the arrow keys to step through the conversation</span></span>
+      </span>
       <span class="signal__text" data-signal-text data-default="{{ page.signal.caption | escape }}" aria-hidden="true">{{ page.signal.caption }}</span>
       <button type="button" class="signal__btn" data-signal-play hidden></button>
     </figcaption>
@@ -101,7 +104,8 @@ layout: base
           <div class="card__body">
             <h3 class="card__title"><span>{{ proj.title }}</span></h3>
             <div class="card__meta">{% include eyebrow.html project=proj %}</div>
-            <p class="card__desc">{% include smart.html text=proj.description %}</p>
+            {% assign summary = proj.card_summary | default: proj.description %}
+            <p class="card__desc">{% include smart.html text=summary %}</p>
           </div>
         </a>
       </li>
@@ -189,7 +193,7 @@ layout: base
 <section class="sec" id="writing" aria-labelledby="writing-title">
   <div class="wrap">
     {% include sec-head.html no="06" title="Writing" id="writing-title" aux="All writing" aux_url="/writing/" %}
-    <ol class="posts posts--full">
+    <ol class="posts">
       {%- for post in site.data.medium_posts limit: 5 %}
       {% include post-row.html post=post excerpt=true thumb=true %}
       {%- endfor %}

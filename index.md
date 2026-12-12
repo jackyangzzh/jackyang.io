@@ -21,14 +21,21 @@ headline_lines:
   - "for _real_"
   - "conversations."
 
-# The sentence beside the photo under the headline.
+# The introduction beside the photo under the headline.
 intro: >
-  I'm Jack Yang, a software engineer at Microsoft&nbsp;Teams&nbsp;AI<br>
-  building real-time multimodal agents for Microsoft&nbsp;365&nbsp;Copilot.<br>
-  Before that, I built avatar and XR systems for Microsoft&nbsp;Mesh.
+  I'm Jack Yang, a software engineer at Microsoft&nbsp;Teams&nbsp;AI.
+  I work on orchestration, tool execution, context management, and multimodal
+  features that help Microsoft&nbsp;365&nbsp;Copilot keep up with live conversations.
 
 # How many projects (by weight) get a card on the home page; the rest are listed.
 featured_count: 3
+
+# Chapter boundaries in the 20-second cut (_motion/showreel/README.md).
+chapters:
+  - { title: Copilot,  start: 0,         url: "/#exp-teams-ai" }
+  - { title: Mesh,     start: 5,         url: "/projects/mesh-avatars/" }
+  - { title: Holos,    start: 10.333333, url: "/projects/holos/" }
+  - { title: FakeHaul, start: 15.333333, url: "/projects/fakehaul/" }
 
 # Quick facts beside the About text.
 facts:
@@ -49,13 +56,14 @@ facts:
 # pause. Durations are in seconds;
 # `who: agent` is drawn in the signal colour.
 signal:
+  title: "How an AI decides when to speak"
   label: >
     Illustration of a hiring conversation as an audio waveform. A hiring
     manager needs someone who has shipped real-time AI, and an engineering
     lead names Jack Yang, who designs when the AI speaks up in live meetings.
     Once they decide to talk to him and there's a real pause, an AI agent
     notes the decision and offers to book 30 minutes.
-  caption: "An illustrated hiring sync: the agent waits for the decision, and a real pause, before it speaks."
+  caption: "In this illustrated hiring sync, the agent waits for a decision and a real pause."
   turns:
     - who: Hiring manager
       text: "We need someone who’s shipped real-time AI."

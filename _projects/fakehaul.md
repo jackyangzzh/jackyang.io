@@ -1,6 +1,11 @@
 ---
 weight: 1
 title: 'FakeHaul'
+highlight:
+  text: Featured in The New York Times
+  target: press-coverage
+card_summary: >
+  *The New York Times* featured my $0.00 store. Monthly visitors grew 18× in two months.
 description: >
   A fake store where every checkout ends at $0.00, built with coding agents, an offline software factory, and my own product taste.
 date: '2026-07-01'
