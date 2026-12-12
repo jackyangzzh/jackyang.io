@@ -1,4 +1,4 @@
-// Track the Copilot title horizontally through the splice at 960×540.
+// Track the Copilot title or FakeHaul storefront through the splice at 960×540.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
@@ -25,16 +25,23 @@ function travel(before, after) {
 }
 
 const files = process.argv.slice(2);
-assert(files.length, 'Pass the exported videos to check-loop.mjs');
+assert(files.length, 'Pass the exported loops to check-loop.mjs');
 for (const file of files) {
+  const demo = /checkout\.(mp4|avif|gif)$/.test(file);
+  const duration = demo ? 15 : 20;
+  const gif = file.endsWith('.gif');
+  const span = gif ? 0.2 : 0.1;
   const frames = execFileSync('ffmpeg', [
     '-v',
     'error',
     '-xerror',
     '-i',
     file,
+    // The first AVIF stream is the still cover. The second is the animation.
+    '-map',
+    file.endsWith('.avif') ? '0:v:1' : '0:v:0',
     '-vf',
-    "select='lt(t,0.1)+gte(t,19.9)',scale=960:540:flags=area,format=gray,crop=194:112:388:132",
+    `select='lt(t,${span})+gte(t,${duration - span})',scale=960:540:flags=area,format=gray,crop=194:112:388:132`,
     '-fps_mode',
     'passthrough',
     '-f',
@@ -42,7 +49,8 @@ for (const file of files) {
     '-',
   ]);
   const n = frames.length / stride;
-  assert(n === 6 || n === 12, file + ' must have 20 seconds at 30 or 60 fps');
+  const counts = gif ? [6] : demo ? [12] : [6, 12];
+  assert(counts.includes(n), file + ' has an unexpected duration or frame rate');
   const at = (i) => {
     const start = ((i + n) % n) * stride;
     return frames.subarray(start, start + stride);

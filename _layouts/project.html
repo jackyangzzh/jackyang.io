@@ -47,7 +47,9 @@ layout: base
 
   <figure class="cs__hero cs__hero--{{ hero }} wrap intro" style="--d: 3">
     <div class="cs__frame{% if page.image.position %} card__media--{{ page.image.position }}{% endif %}"{% if page.image.ratio or hero == "inset" %} style="{% if page.image.ratio %}--ratio: {{ page.image.ratio }};{% endif %}{% if hero == "inset" %} --inset: {{ inset_w }}px;{% endif %}"{% endif %}>
-      {%- if hero == "full" -%}
+      {%- if page.demo -%}
+      {% include animation.html path=page.demo.path label=page.demo.label hero=true %}
+      {%- elsif hero == "full" -%}
       {% include media.html image=page.image class="cs__img" eager=true vt="hero-media" sizes="(min-width: 86em) 84rem, 100vw" %}
       {%- else -%}
       {% include media.html image=page.image class="cs__img" eager=true vt="hero-media" sizes="(min-width: 54em) 40rem, 100vw" %}

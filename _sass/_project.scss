@@ -1,3 +1,5 @@
+@import "animation";
+
 // Case study
 
 .cs__head { padding-top: clamp(phi(.5), 4vw, phi(2)); }
@@ -39,6 +41,7 @@
 }
 .cs__highlight {
   display: inline-flex;
+  text-wrap: balance;
   align-items: baseline;
   gap: phi(-2);
   padding-block: phi(-1);
@@ -97,7 +100,7 @@
   background-size: 18px 18px;
   background-position: center;
   box-shadow: inset 0 0 0 1px var(--line);
-  img {
+  > * {
     width: 100%;
     max-width: var(--inset, phi(7.5));
     aspect-ratio: var(--ratio, 16 / 9);
@@ -110,7 +113,7 @@
     padding: 0;
     background: none;
     box-shadow: none;
-    img { max-width: none; box-shadow: inset 0 0 0 1px var(--line); }
+    > * { max-width: none; box-shadow: inset 0 0 0 1px var(--line); }
   }
 }
 

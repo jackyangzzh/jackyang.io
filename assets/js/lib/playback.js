@@ -1,4 +1,28 @@
-import { reduced } from "./dom.js";
+import { $, reduced } from "./dom.js";
+
+// Animated images have no playhead. Stop shows the still, including without
+// JavaScript when the browser requests reduced motion.
+export function bindAnimation() {
+  const loop = $(".animation");
+  if (!loop) return;
+  const poster = $("source", loop);
+  const button = $("button", loop);
+  let stopped = false;
+
+  function showStill(still) {
+    poster.media = still ? "all" : "not all";
+    button.classList.toggle("is-stopped", still);
+    button.innerHTML = still ? playbackIcons.play : playbackIcons.pause;
+    button.setAttribute("aria-label", still ? "Play animation" : "Stop animation");
+  }
+  button.addEventListener("click", () => {
+    stopped = poster.media !== "all";
+    showStill(stopped);
+  });
+  reduced.addEventListener("change", () => showStill(stopped || reduced.matches));
+  showStill(reduced.matches);
+  button.hidden = false;
+}
 
 // The waveform and videos share the same limits on automatic playback.
 export function observePlayback(element, update, threshold = 0) {
@@ -7,6 +31,8 @@ export function observePlayback(element, update, threshold = 0) {
   new IntersectionObserver(entries => {
     const entry = entries.at(-1);
     inView = entry.isIntersecting && entry.intersectionRatio >= threshold;
+    // An entry can arrive after a manual Play. Reduced motion only blocks autoplay here.
+    if (inView && reduced.matches && !document.hidden) return;
     check();
   }, { threshold }).observe(element);
   document.addEventListener("visibilitychange", check);
@@ -14,11 +40,10 @@ export function observePlayback(element, update, threshold = 0) {
 }
 
 // A visitor's pause survives scrolling, tab switches and motion changes.
-export function bindLoop(video, button, sync, prepare) {
+export function bindLoop(video, button, sync) {
   let held = false;
   function play() {
     held = false;
-    prepare?.();
     video.play().catch(sync);
   }
   function toggle() {
@@ -35,7 +60,6 @@ export function bindLoop(video, button, sync, prepare) {
   video.addEventListener("play", sync);
   video.addEventListener("pause", sync);
   sync();
-  return play;
 }
 
 export const playbackIcons = {

@@ -242,6 +242,24 @@ test('reduced motion keeps demo clips on their posters until Play', { timeout: 1
   assert.equal(await page.$eval('.loop video', video => video.paused), true);
 });
 
+test('showreel links lead directly to each featured project', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  const links = await page.$$eval('.cover__links a', items =>
+    items.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+  assert.deepEqual(links, [
+    ['Copilot', '/#exp-teams-ai'],
+    ['Mesh', '/projects/mesh-avatars/'],
+    ['Holos', '/projects/holos/'],
+    ['FakeHaul', '/projects/fakehaul/'],
+  ]);
+  await page.click('.cover__links a');
+  await page.waitForSelector('#exp-teams-ai:target');
+  await page.waitForSelector('.hd__nav [data-section="experience"][aria-current]');
+});
+
 test('mobile contents jumps to a section, closes, and stays available while reading', { timeout: 15000 }, async t => {
   const { browser, origin } = await openSite(t);
   const page = await browser.newPage();

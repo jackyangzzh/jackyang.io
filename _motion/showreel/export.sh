@@ -14,3 +14,4 @@ target=../../assets/video/jack-yang-showreel
 mv out/web.mp4 "$target.mp4"
 mv out/web.webm "$target.webm"
 mv out/poster.webp "$target.webp"
+./images.sh "$target.mp4" "$target"

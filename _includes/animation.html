@@ -1,0 +1,9 @@
+{%- assign src = include.path | relative_url -%}
+<div class="animation">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="{{ src }}.webp">
+    <source type="image/avif" srcset="{{ src }}.avif">
+    <img src="{{ src }}.gif" width="1280" height="720" alt="{{ include.label | escape }}" loading="lazy" decoding="async"{% if include.hero %} class="cs__img" style="view-transition-name: hero-media"{% endif %}>
+  </picture>
+  <button type="button" hidden></button>
+</div>

@@ -1,5 +1,5 @@
 import { $, $$, esc, plain, afterPaint } from "./lib/dom.js";
-import { bindLoop } from "./lib/playback.js";
+import { bindAnimation, bindLoop } from "./lib/playback.js";
 
 function toc() {
   const box = $("[data-toc]");
@@ -133,5 +133,6 @@ function videos() {
   });
 }
 
+bindAnimation();
 videos();
 afterPaint(toc);

@@ -2,7 +2,7 @@
 weight: 1
 title: 'FakeHaul'
 highlight:
-  text: Featured in The New York Times
+  text: Covered by The New York Times, the BBC, and Fast Company
   target: press-coverage
 card_summary: >
   *The New York Times* featured my $0.00 store. Monthly visitors grew 18× in two months.
@@ -10,9 +10,12 @@ description: >
   A fake store where every checkout ends at $0.00, built with coding agents, an offline software factory, and my own product taste.
 date: '2026-07-01'
 category: personal
+demo:
+  path: /assets/video/fakehaul/checkout
+  label: The New York Times, BBC, Fast Company and Digital Trends covered FakeHaul. A shopper spins the wheel, wins 50% off, orders headphones for $21.29 and pays $0.00 before opening the virtual package.
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
-  # `src` is the image the page shows.
+  # `src` is the project thumbnail.
   path: /assets/img/projects/fakehaul-card.jpg
   src: /assets/img/projects/fakehaul.webp
   srcset:
@@ -21,8 +24,6 @@ image:
     - [960, /assets/img/projects/fakehaul-960.webp]
     - [1200, /assets/img/projects/fakehaul.webp]
   alt: FakeHaul checkout graphic showing a $1,248.50 cart reduced to $0.00
-  # Native shape for the case-study hero; crops elsewhere keep the headline (left).
-  ratio: 40 / 21
   position: left
 links:
   - title: Live site

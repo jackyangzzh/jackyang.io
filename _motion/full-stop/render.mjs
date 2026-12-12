@@ -52,7 +52,8 @@ async function main() {
   const page = await browser.newPage();
   page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) console.error('[page]', m.text()); });
   page.on('pageerror', (e) => console.error('[pageerror]', e.message));
-  await page.goto(`http://127.0.0.1:${port}/_motion/${film}/film.html?render&w=${W}&h=${H}`, { waitUntil: 'load' });
+  const query = new URLSearchParams({ w: W, h: H, cut: val('--cut', '') });
+  await page.goto(`http://127.0.0.1:${port}/_motion/${film}/film.html?render&${query}`, { waitUntil: 'load' });
   await page.waitForFunction('window.__ready === true', { timeout: 60000 });
   const shot = async (t) => {
     const jpeg = await page.evaluate(async time => {

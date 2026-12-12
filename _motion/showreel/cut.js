@@ -1,7 +1,8 @@
-// 48 beats at 144 BPM. Every cue is in beats, including the score.
+// 48 beats at 144 BPM. The separate case study runs in seconds.
 'use strict';
 const canvas = document.querySelector('canvas');
 const query = new URLSearchParams(location.search);
+const demo = query.get('cut') === 'fakehaul';
 const W = 1920,
   H = 1080,
   beat = 60 / 144;
@@ -27,12 +28,12 @@ const stageEnd = captionEnd + 0.24;
 // Cut between the 60 fps shutter samples so the two camera angles never overlap.
 const spaceCut = 21.98;
 const holosStart = 24.8;
-const lessonStart = 30.96;
-const lessonOpen = lessonStart + 0.48;
+const gripStart = 31.2;
+const awardStart = 33.98;
 const shopStart = 36.8;
 const pressEnd = 0.52 + titleHold;
 const galleryStart = 44.04;
-const receiptStart = 43.6;
+const chargeStart = 42.02;
 const pullStart = 44.76;
 
 const cache = new Map();
@@ -175,7 +176,12 @@ function tile(name, t) {
     case 'suits':
       return image(frame('outfit', 50 + 56 * n), 0, 0, W, H, 1.34, 0.07, 0.68);
     case 'zero':
-      return receipt(t + 48 - receiptStart);
+      return charge(t + 48);
+    case 'parcel': {
+      const open = 168 * clamp((t + 2.98) / 1.45);
+      const settle = 40 * clamp((t + 1.53) / 2.57);
+      return image(frame('unbox', 25 + open + settle));
+    }
     case 'meeting':
       return image(frame('call', 91 * n), 0, 0, W, H, 1.19, 0.5, 0.56);
     case 'grip':
@@ -183,13 +189,13 @@ function tile(name, t) {
     case 'visor':
       return image(frame('vr', 42 * n), 0, 0, W, H, 1.64, 1, 0.33);
     case 'checkout':
-      return image(frame('cart', 67 * n), 0, 0, W, H, 1.04, 0.5, 0.66);
+      return image(frame('order', 54 * n), 0, 0, W, H, 1, 0.5, 0.74);
     case 'tree':
       return image(frame('studio', 49 * n), 0, 0, W, H, 1.33, 0.46, 0.08);
     case 'room':
       return image(frame('room', 10 + 71 * n), 0, 0, W, H, 1.03);
     case 'holos':
-      return image(frame('objects', 58 * n), 0, 0, W, H, 1.1);
+      return image(frame('workshop', 69 * n), 0, 0, W, H, 1.1);
     case 'gallery':
       return image(frame('grid', 61 * n), 0, 0, W, H);
   }
@@ -197,7 +203,7 @@ function tile(name, t) {
 
 const rows = [
   ['room', 'suits', 'grip', 'sunset', 'tree', 'checkout', 'avatar'],
-  ['tree', 'zero', 'avatar', 'copilot', 'visor', 'meeting', 'room'],
+  ['tree', 'zero', 'parcel', 'copilot', 'visor', 'meeting', 'room'],
   ['avatar', 'meeting', 'checkout', 'holos', 'gallery', 'suits', 'grip'],
 ];
 // The $0 charge becomes a gallery tile as the camera pulls back and passes beat zero.
@@ -220,12 +226,7 @@ function wall(t) {
       c.save();
       c.translate(x - 960, y - 540);
       clip(0, 0, W, H, 36 * (1 - zoom - pull));
-      if (name === 'avatar' && row === 1) {
-        const img = frame('avatars', 23 + Math.max(0, t + 4) * 5);
-        if (img.width) c.drawImage(img, 52, 214, 667, 749, 960, 0, 960, 1080);
-        if (img.width) c.drawImage(img, 946, 167, 859, 440, 0, 0, 947, 531);
-        if (img.width) c.drawImage(img, 946, 610, 859, 385, 0, 548, 947, 532);
-      } else tile(name, t);
+      tile(name, t);
       if (name !== 'copilot' && name !== 'zero') rect(0, 0, W, H, '#07060e2e');
       c.restore();
     }
@@ -385,18 +386,8 @@ function copilot(t) {
   image(frame('draft', 26 * clamp((t - 10.03) / 1.52)), -751, 60, 1372, 350);
 }
 
-function library(progress) {
-  // Push into the fully loaded collection. Keep the fourth card centred
-  // on the point where the lesson opens, despite the recorded head bob.
-  const img = frame('library', 0);
-  const width = 876 - 116 * progress;
-  const x = 710 - width * 1124 / W;
-  const y = 436 - width * 642 / W;
-  if (img.width) c.drawImage(img, x, y, width, width * H / W, 0, 0, W, H);
-}
-
-function collection(t) {
-  // Carry the library push through the right lens until it fills the frame.
+function throughLens(t) {
+  // Start the demo inside the right lens and carry it through the reveal.
   const travel = clamp((t - 2.85) / 0.83);
   const dive = smooth(travel);
   const lensX = 1190 + 94 * travel,
@@ -410,7 +401,7 @@ function collection(t) {
     rect(0, 0, W, H, '#000');
     move(x, y, 0, scale);
     c.translate(-lensX, -lensY);
-    image(frame('headset', Math.max(0, (t - 2) * 17)));
+    image(frame('headset', 4 + (t - 1.89) * 6));
     c.restore();
   }
   if (t < 2.85) return;
@@ -424,22 +415,23 @@ function collection(t) {
     move(x, y, 0, Math.min(1, radius / 510));
     c.translate(-960, -540);
   }
-  library(clamp((t - 3.15) / (lessonOpen - holosStart - 3.15)));
+  // Let the hand reach the green handle as the lens clears the frame.
+  const drag = Math.max(0, t - 3.68);
+  const frameNumber = Math.round(6 * (t - 2.85) + 23 * drag);
+  image(frame('lesson', frameNumber), 0, 0, W, H, 1.55 + 0.04 * drag, 0.65, 1);
   rect(0, 0, W, H, '#0907122e');
   c.restore();
 }
 
 function holos(b, inset = 0) {
   const t = b - holosStart;
-  const lesson = b - lessonStart;
   if (t < 2.23) {
-    // Frame the two hands over the headset lenses.
     rect(0, 0, W, H, '#060616');
-    image(frame('hands', Math.round((t + 0.55) * 25)), 768, 0, 1376, H);
+    image(frame('workshop', Math.round((t + 0.55) * 25)), 744, 0, 1248, H, 1.04, 0.7);
     dim(268, 0, 0.65);
     dim(780, H, 0.75);
   }
-  if (t >= 1.89 && b < lessonOpen) collection(t);
+  if (t >= 1.89 && b < gripStart) throughLens(t);
   if (t < titleHold + 0.44) {
     const shade = c.createLinearGradient(0, 0, W, 0);
     shade.addColorStop(0, '#060616ef');
@@ -453,22 +445,14 @@ function holos(b, inset = 0) {
     mark('Holos', 111 + inset, 414, 862, 244, (t + 0.55) / 0.55);
     c.restore();
   }
-  if (lesson < 0) return;
-  // Follow the same hand from the Collection into the award reveal.
-  const a = t - 9.18;
+  if (b < gripStart) return;
+  // Cut from the enlarged diagram to the same task in the workshop.
+  const a = b - awardStart;
   const reveal = smooth(a / 0.58);
-  const open = smooth(lesson / (lessonOpen - lessonStart));
-  c.save();
-  if (open < 1) {
-    const w = mix(220, W, open),
-      h = mix(218, H, open);
-    clip(960 + 164 * (1 - open) - w / 2, 540 + 102 * (1 - open) - h / 2, w, h, 38 * (1 - open));
-    c.globalAlpha = out(open);
-  }
-  const zoom = mix(1.43 + 0.05 * lesson, 1.04, reveal);
-  image(frame('lesson', Math.round(lesson * 25)), 0, 0, W, H, zoom, 0.65, 1);
-  rect(0, 0, W, H, '#09071235');
-  c.restore();
+  const grip = Math.min(b, awardStart) - gripStart + Math.max(0, a) / 3;
+  const zoom = mix(1.17, 1.03, smooth(grip / (awardStart - gripStart)));
+  image(frame('hands', Math.round(grip * 25)), 0, 0, W, H, zoom, 0.52, 0.73);
+  rect(0, 0, W, H, '#09071227');
   if (a < 0) return;
   rect(0, 0, W, H, 'rgba(4,8,16,' + 0.58 * reveal + ')');
   const award = frame('award', 0);
@@ -487,44 +471,9 @@ function holos(b, inset = 0) {
     );
 }
 
-// Preserve the original photography and sticker colours while grading the app.
-function shop(img) {
-  plate.width = 608;
-  plate.height = 1080;
-  if (!img.width) return;
-  surface.translate(304, 540);
-  surface.save();
-  surface.filter = 'invert(1) hue-rotate(180deg) contrast(.88)';
-  surface.drawImage(img, -304, -540);
-  surface.restore();
-  surface.beginPath();
-  surface.roundRect(-202, -251, 382, 246, [23, 23, 0, 0]);
-  for (const [x, y, w, angle] of [
-    [-163, -204, 170, -0.14],
-    [136, -222, 171, 0.11],
-    [83, -30, 305, -0.085],
-  ]) {
-    surface.save();
-    surface.translate(x, y);
-    surface.rotate(angle);
-    surface.roundRect(-w / 2, -23, w, 46, 8);
-    surface.restore();
-  }
-  surface.clip();
-  surface.drawImage(img, -304, -540);
-}
-
-function phone(name, n, x, y, w, yaw, roll) {
-  const img = frame(name, n);
-  if (!img.width) return;
-  if (name === 'shop') shop(img);
-  else texture(img, 0, 0, 608, 1080);
-  surface.resetTransform();
-  surface.fillStyle = '#080809';
-  surface.beginPath();
-  surface.roundRect(233, 17, 142, 37, 19);
-  surface.fill();
-  glass(c, plate, x, y, w, w * 1.87, yaw, 0.055, roll, true);
+function phone(name, n, x, y, width, yaw, roll) {
+  const img = frame(name, Math.round(n));
+  if (img.width) glass(c, img, x, y, width, width * 1.79, yaw, 0.035, roll, true);
 }
 
 function press(t) {
@@ -555,55 +504,140 @@ function press(t) {
   c.restore();
 }
 
-function receipt(t) {
-  // Sample one stamp per master frame during the wipe, then hold its first landing.
-  image(frame('receipt', Math.min(15, 3 + Math.round(t * 25) / 2)));
+// The live till hits zero on the kick. Keep its confetti moving into the gallery.
+function charge(b) {
+  const count = 40 * clamp((b - chargeStart) / (43 - chargeStart));
+  const confetti = 79 * clamp((b - 43) / 3.84);
+  image(frame('charge', 36 + Math.round(count + confetti)));
 }
 
-function fakehaul(b, inset = 0) {
-  const t = b - shopStart;
+function shopBackground() {
   rect(0, 0, W, H, '#0b0809');
   glow(1070, 1050, 1360, '#dc4111');
   glow(982, 1234, 904, '#ff9b43');
+}
+
+function checkoutPhone(focus, swipe, x, y) {
+  const width = mix(562, 1540 + 165 * swipe, focus);
+  phone('order', 4 + 50 * swipe, mix(x, 960, focus), mix(y, 103 - 55 * swipe, focus),
+    width, 0.42 - 0.45 * focus, 0.2 - 0.23 * focus);
+}
+
+// Expand the app's charge screen from the slider's release point.
+function revealCharge(progress, paint) {
+  c.save();
+  c.beginPath();
+  c.arc(1570, 690, 1760 * smooth(progress), 0, tau);
+  c.clip();
+  paint();
+  c.restore();
+}
+
+function fakehaul(b, inset = 0) {
+  if (b >= chargeStart + 0.49) return charge(b);
+  const t = b - shopStart;
   const open = smooth((t - pressEnd) / 0.72);
-  const pay = smooth((t - 4.96) / 0.62);
-  mark('FakeHaul', 118, 97 + inset - 510 * open, 1624, 313, (t + 0.6) / 0.6);
+  const focus = smooth((b - 40.96) / 0.7);
   const fan = out((t + 0.43) / 1.16);
-  const y = 1060 - 428 * open + 1320 * (1 - fan);
-  const d = 568 * fan + 200 * open + 730 * pay;
-  if (pay < 1) {
-    phone('search', Math.max(0, t * 8), 960 - d, y + 89, 536, -0.43 + 0.12 * open, -0.21 - 0.09 * open);
-    phone(
-      'shop',
-      10 + 8 * smooth((t - 0.75) / 2.6),
-      960 + d,
-      y + 68,
-      558,
-      0.43 - 0.18 * open,
-      0.19 + 0.085 * open,
-    );
+  const y = 1060 - 440 * open + 1320 * (1 - fan);
+  const x = 960 + 92 * sin(t * 0.96) - 1360 * focus;
+  const gap = 588 * fan + 102 * open;
+
+  shopBackground();
+  mark('FakeHaul', 118, 97 + inset - 510 * open, 1624, 313, (t + 0.6) / 0.6);
+  if (focus < 1) {
+    phone('store', 77 * clamp(t / 4.3), x - gap, y + 89, 558, -0.43, -0.2);
+    phone('product', 129 * clamp((t - 0.3) / 4.32), x, y - 139 * open,
+      698 + 173 * open, -0.4 + 0.1 * t, 0.09 - 0.19 * open);
   }
-  const arrival = out((t + 0.55) / 1.03);
-  const x = 960 + 112 * sin(t * 0.96) * (1 - pay);
-  const cy = 1100 + 1030 * (1 - arrival) - 631 * open - 66 * pay;
-  const width = 656 + 235 * open + 219 * pay;
-  const angle = -0.47 + 0.09 * Math.min(t, 6.84);
-  const roll = 0.09 - 0.17 * open + 0.08 * pay;
-  // Follow the checkout panel up, then cut past the coupon animation.
-  if (t < 5.54) phone('select', 8 + 37 * clamp((t - 4.08) / 1.46), x, cy, width, angle, roll);
-  else if (t < 5.7) phone('cart', (t - 5.54) * 12.5, x, cy, width, angle, roll);
-  else phone('cart', 29 + 42 * clamp((t - 5.7) / 1.14), x, cy, width, angle, roll);
-  if (b > receiptStart) {
-    // Open the receipt from the end of the payment slider.
-    const elapsed = b - receiptStart;
-    c.save();
-    c.beginPath();
-    c.arc(1248, 766, 1490 * smooth(elapsed / (galleryStart - receiptStart)), 0, tau);
-    c.clip();
-    receipt(elapsed);
-    c.restore();
-  }
+  checkoutPhone(focus, clamp((b - 41.48) / 0.6), x + gap, y + 68);
+  if (b > chargeStart) revealCharge((b - chargeStart) / 0.49, () => charge(b));
   press(t);
+}
+
+// The storefront passes the camera at t=0. Both sides of the loop share this move.
+function storefront(t, slide) {
+  const pan = smooth((t + 1.32) / 1.56) + smooth((t + 0.24) / 1.56);
+  const open = t + 4.58;
+  const close = smooth((open - 1.09) / 0.64);
+  const burst = smooth((open - 1.76) / 0.71);
+  const wide = smooth((t + 1.83) / 0.95);
+  const wheel = smooth((t - 0.58) / 0.87);
+  const prize = smooth((t - 2.01) / 0.72);
+  const gap = 688 + 1100 * (1 - wide + wheel);
+  const x = 960 + gap * (1 - pan);
+  const side = (offset) => Math.exp(-((offset / 530) ** 2));
+
+  if (x - gap > -500) {
+    const near = side(x - gap - 960);
+    const width = mix(1060 + 495 * close - 750 * burst, 533 + 130 * near, wide);
+    const y = mix(255 + 164 * close + 195 * burst, 640 - 30 * near, wide);
+    const rip = 20 + 86 * clamp(open / 1.26);
+    const fly = 84 * clamp((open - 1.26) / 1.03) + 47 * clamp((open - 2.29) / 1.54);
+    phone('demo-unbox', rip + fly, x - gap, y, width,
+      mix(-0.22 + 0.44 * close - 0.31 * burst, -0.39 * (1 - near), wide),
+      mix(-0.06 + 0.13 * close - 0.1 * burst, -0.13 * (1 - near), wide));
+  }
+  if (x > -500 && x < 2420) {
+    const near = side(x - 960);
+    phone('demo-store', 90 * clamp((t + 0.4) / 1.07), x, 670 - 38 * near,
+      521 + 142 * near, (x - 960) / 1780, (x - 960) / 5420);
+  }
+  if (x + gap < 2420) {
+    const near = side(x + gap - 960);
+    const width = 533 + 130 * near + 716 * wheel + 200 * prize;
+    const spin = 42 + 217 * clamp((t - 0.9) / 1.41) + 75 * clamp((t - 2.31) / 1.18);
+    phone('demo-spin', spin, x + gap - 1900 * slide,
+      630 - 90 * wheel - 668 * prize, width, 0.42 * (1 - near) - 0.2 * wheel + 0.26 * prize - 0.6 * slide,
+      0.13 * (1 - near) - 0.08 * wheel + 0.1 * prize - 0.16 * slide);
+  }
+  // Hold the mastheads across the join, then clear the wheel before it spins.
+  if (t > -1.46) press((t + 1.4) * 1.8);
+}
+
+function shopping(t) {
+  shopBackground();
+  glow(960 + 670 * sin(0.96 * t), 634, 1050, '#ff580036');
+  if (t < 0) {
+    c.globalAlpha = smooth(-t / 1.5);
+    glow(860 + 236 * sin(t * 2), 430, 1100, '#a442c669');
+    c.globalAlpha = 1;
+  }
+  const enter = smooth((t - 3.18) / 0.86);
+  if (enter < 1) storefront(t, enter);
+  if (!enter) return;
+
+  const add = smooth((t - 4.15) / 0.91);
+  const cart = smooth((t - 5.13) / 0.8);
+  const order = smooth((t - 6.32) / 0.83);
+  const swipe = clamp((t - 7.16) / 0.8);
+  if (cart < 1) {
+    const x = 960 + 1740 * (1 - enter) - 1630 * cart;
+    phone('demo-product', 131 * clamp((t - 3.64) / 1.95), x, 810 - 805 * add, 1136 + 119 * add,
+      0.65 - 0.83 * enter + 0.34 * add - 0.78 * cart, 0.21 - 0.26 * enter + 0.12 * add - 0.23 * cart);
+  }
+  if (cart > 0 && order < 1) {
+    const scroll = smooth((t - 5.92) / 0.64);
+    phone('demo-cart', 69 * clamp((t - 5.56) / 1.25), 960 + 1560 * (1 - cart) - 1760 * order,
+      809 - 408 * scroll, 974, 0.54 - 0.62 * cart - 0.4 * order, 0.17 - 0.24 * cart - 0.09 * order);
+  }
+  if (order > 0)
+    phone('demo-order', 55 * swipe, 960 + 1810 * (1 - order), 374 - 236 * order - 96 * swipe,
+      1230 + 337 * order + 164 * swipe, 0.46 - 0.62 * order + 0.22 * swipe, 0.18 - 0.23 * order + 0.08 * swipe);
+}
+
+function checkoutDemo(t) {
+  const paid = () => {
+    const n = 79 + 168 * clamp((t - 7.98) / 2.79);
+    image(frame('demo-order', Math.round(n)), 0, 0, W, H, 1, 0.5, 0.36 + 0.07 * smooth((n - 159) / 36));
+  };
+  const parcel = () => shopping(t - 15);
+  if (t < 8.22) {
+    shopping(t);
+    if (t > 7.89) revealCharge((t - 7.89) / 0.33, paid);
+  } else if (t < 10.32) paid();
+  else if (t < 10.78) push((t - 10.32) / 0.46, 0, H, paid, parcel);
+  else parcel();
 }
 
 // The footage travels less than the wipe. Keep the title inside the leading edge.
@@ -621,8 +655,7 @@ function push(progress, dx, dy, outgoing, incoming) {
   c.restore();
 }
 
-function draw(b) {
-  c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+function showreel(b) {
   c.save();
   if (b < galleryEnd || b >= galleryStart) wall(b >= galleryStart ? b - 48 : b);
   else if (b < 11.44) copilot(b);
@@ -659,11 +692,20 @@ function draw(b) {
     highlight(b - captionStart, captionEnd - captionStart, 'Shown by ', 'Satya Nadella', ' at Ignite');
   }
 }
-async function render(b) {
-  draw(b);
+function draw(time) {
+  c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  if (demo) {
+    c.save();
+    checkoutDemo(time);
+    c.restore();
+  } else showreel(time);
+}
+
+async function render(time) {
+  draw(time);
   if (pending.length) {
     await Promise.all(pending.splice(0));
-    draw(b);
+    draw(time);
   }
 }
 
@@ -672,27 +714,31 @@ const shutter = document.createElement('canvas');
 shutter.width = canvas.width;
 shutter.height = canvas.height;
 const exposure = shutter.getContext('2d', { alpha: false });
-const cameraMoves = [
+const cameraMoves = demo ? [
+  [-0.1, 1.45, 3], [2.01, 2.73, 3], [3.18, 4.04, 5], [4.15, 5.06, 3], [5.13, 5.93, 5],
+  [6.32, 7.15, 5], [7.89, 8.22], [10.32, 10.78], [11.51, 12.89, 3], [13.17, 15.1, 3],
+] : [
   [0.12, galleryEnd], [4.08, 4.64, 17], [8.24, 8.88, 25], [9.16, 9.8],
   [11.44, 12, 21], [spaceStart, stageEnd, 17], [spaceCut - 0.6, spaceCut + 0.6], [24.25, holosStart, 33],
-  [27.65, 28.48, 15], [lessonStart, lessonOpen],
-  [33.98, 34.56, 17], [36.2, shopStart, 21], [40.36, 41.08],
-  [receiptStart, galleryStart], [pullStart, 47.7],
+  [27.65, 28.48, 15],
+  [awardStart, 34.56, 17], [36.2, shopStart, 21], [40.36, 41.66, 13],
+  [chargeStart, chargeStart + 0.49], [pullStart, 47.7],
 ];
 
 window.__seek = async (seconds) => {
-  const b = (seconds / beat + 1e-8) % 48;
-  const motion = cameraMoves.find(([start, end]) => b > start && b < end);
+  const time = demo ? seconds % 15 : (seconds / beat + 1e-8) % 48;
+  const motion = cameraMoves.find(([start, end]) => time > start && time < end);
   if (motion) {
     const [, , samples = 9] = motion;
+    const exposureTime = demo ? 1 / 120 : 0.02;
     for (let i = 0; i < samples; i++) {
-      await render(b + (i / (samples - 1) - 0.5) * 0.02);
+      await render(time + (i / (samples - 1) - 0.5) * exposureTime);
       exposure.globalAlpha = 1 / (i + 1);
       exposure.drawImage(canvas, 0, 0);
     }
     c.drawImage(shutter, 0, 0, W, H);
   } else {
-    await render(b);
+    await render(time);
   }
   while (cache.size > 60) cache.delete(cache.keys().next().value);
 };

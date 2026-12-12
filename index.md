@@ -30,12 +30,12 @@ intro: >
 # How many projects (by weight) get a card on the home page; the rest are listed.
 featured_count: 3
 
-# Chapter boundaries in the 20-second cut (_motion/showreel/README.md).
-chapters:
-  - { title: Copilot,  start: 0,         url: "/#exp-teams-ai" }
-  - { title: Mesh,     start: 5,         url: "/projects/mesh-avatars/" }
-  - { title: Holos,    start: 10.333333, url: "/projects/holos/" }
-  - { title: FakeHaul, start: 15.333333, url: "/projects/fakehaul/" }
+# Projects in order of appearance.
+showreel:
+  - { title: Copilot, url: "/#exp-teams-ai" }
+  - { title: Mesh, url: "/projects/mesh-avatars/" }
+  - { title: Holos, url: "/projects/holos/" }
+  - { title: FakeHaul, url: "/projects/fakehaul/" }
 
 # Quick facts beside the About text.
 facts:

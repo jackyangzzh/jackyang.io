@@ -2,53 +2,17 @@
 The silent showreel combines product demos and original motion graphics.
 The Copilot prompt is condensed. The Word attachment comes from the Teams demo. Source: _motion/showreel.
 {%- endcomment -%}
-{%- assign cover_webm = '/assets/video/jack-yang-showreel.webm' -%}
-{%- assign cover_src = '/assets/video/jack-yang-showreel.mp4' -%}
-{%- assign cover_poster = '/assets/video/jack-yang-showreel.webp' -%}
-{%- comment -%}
-Version URLs by file mtime. A re-cut film keeps its filename, and
-Chrome caches video by byte range: if a server ignores If-Range (WEBrick,
-under `jekyll serve`, does), Chrome stitches cached ranges of the old file
-onto the new one and the video fails with a format error. A new URL per cut
-avoids that everywhere.
-{%- endcomment -%}
-{%- assign webm_file = site.static_files | where: "path", cover_webm | first -%}
-{%- assign cover_file = site.static_files | where: "path", cover_src | first -%}
-{%- assign poster_file = site.static_files | where: "path", cover_poster | first -%}
-{%- capture webm_v %}{% if webm_file %}?v={{ webm_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
-{%- capture cover_v %}{% if cover_file %}?v={{ cover_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
-{%- capture poster_v %}{% if poster_file %}?v={{ poster_file.modified_time | date: "%s" }}{% endif %}{% endcapture -%}
-<figure class="cover" data-cover>
-  <div class="cover__stage">
-    <video class="cover__media" data-cover-video data-autoplay="true" muted loop playsinline preload="none" loading="lazy"
-      poster="{{ cover_poster | relative_url }}{{ poster_v }}"
-      aria-label="Copilot in Teams updates live meeting notes and drafts a launch plan in Word. A fall meeting room introduces Mesh. Satya Nadella shows the outfit picker at Ignite. The camera pulls back from two avatars talking to reveal several groups sharing the space. In Holos, two tracked hands pick up a part. The camera moves through a headset lens into the VR library. A hand enlarges a vehicle repair card before the $750K U.S. Air Force award appears. The New York Times, BBC, Fast Company and Digital Trends covered FakeHaul. At checkout, the receipt crosses out $241.50 and stamps the total $0.00.">
-      <source data-src="{{ cover_webm | relative_url }}{{ webm_v }}" type="video/webm; codecs=av01.0.08M.08">
-      <source data-src="{{ cover_src | relative_url }}{{ cover_v }}" type="video/mp4">
-    </video>
-    <div class="cover__seek">
-      <div class="cover__rail" aria-hidden="true">
-        {%- for chapter in page.chapters offset:1 -%}
-        <i style="left: {{ chapter.start | times: 100.0 | divided_by: 20 }}%"></i>
-        {%- endfor -%}
-      </div>
-      <input class="cover__scrub" data-cover-scrub type="range" min="0" max="100" value="0" aria-label="Showreel position" aria-valuetext="00:00 of 00:20" hidden>
-    </div>
-  </div>
+{%- capture description -%}
+Copilot in Teams takes notes and drafts a launch plan. Satya Nadella presents the Mesh outfit picker at Ignite. A tracked hand resizes a Holos lesson before the $750K U.S. Air Force award appears. FakeHaul shows its press coverage, a $42.59 order dropping to $0.00 and a virtual unboxing.
+{%- endcapture -%}
+<figure class="cover">
+  {% include animation.html path="/assets/video/jack-yang-showreel" label=description %}
   <figcaption class="cover__cap">
-    <div class="cover__fig">Showreel <span class="sr-only">Four projects in 20 seconds.</span></div>
-    <div class="cover__chapters" role="group" aria-label="Play from chapter">
-      {%- for chapter in page.chapters %}
-      <button type="button" data-start="{{ chapter.start }}" data-url="{{ chapter.url | relative_url }}" aria-label="Play {{ chapter.title }} chapter"{% if forloop.first %} aria-current="true"{% endif %}>
-        {{ chapter.title }}<span>00:{{ chapter.start | floor | prepend: '0' | slice: -2, 2 }}</span>
-      </button>
+    <div class="cover__fig">Showreel <span>20s</span></div>
+    <nav class="cover__links" aria-label="Projects in the showreel">
+      {%- for project in page.showreel %}
+      <a href="{{ project.url | relative_url }}">{{ project.title }} {% include icon.html name="arrow-r" %}</a>
       {%- endfor %}
-    </div>
-    <a class="cover__more qlink" href="{{ page.chapters.first.url | relative_url }}"><span>Explore {{ page.chapters.first.title }}</span> {% include icon.html name="arrow-r" %}</a>
-    <div class="cover__controls">
-      <button class="cover__toggle" type="button" data-cover-toggle aria-label="Play the cover film" aria-pressed="false">Play</button>
-      <span class="cover__clock" aria-hidden="true"><span>00:00</span> / 00:20</span>
-    </div>
-    <noscript><a href="{{ cover_src | relative_url }}{{ cover_v }}">Watch the showreel</a></noscript>
+    </nav>
   </figcaption>
 </figure>

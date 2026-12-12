@@ -28,19 +28,18 @@ clip draft "$src/facilitator2.mp4" 54.54 27 'crop=306:78:870:728,scale=1224:312:
 clip award "$src/holos-award.png" 0 1 'crop=2150:1110:334:610'
 # Stay inside the demo pane, above the white broadcast footer at y=828.
 workshop='crop=1152:640:576:184'
-clip headset "$src/holos.mp4" 80.83 42 "$workshop"
-clip library "$src/holos.mp4" 89.21 1 "$workshop"
+clip headset "$src/holos.mp4" 80.83 15 "$workshop"
 # The pitch repeats VR frames unevenly. Space distinct poses at 4 or 6
 # master frames each before estimating the motion between them.
 poses="$workshop,mpdecimate=hi=1500:lo=700:frac=0.33,settb=1/60"
 motion='minterpolate=fps=60:mc_mode=aobmc:vsbmc=1:search_param=48'
-clip hands "$src/holos.mp4" 114.73 70 "$poses,setpts=N*4,$motion" 60
-clip lesson "$src/holos.mp4" 89.54 147 "$poses,setpts=N*6,$motion" 60
-clip objects ../../assets/video/holos/interaction_objects.webm 0.48 60 'crop=552:310:24:26'
+clip workshop "$src/holos.mp4" 92.0 70 "$poses,setpts=N*4,$motion" 60
+clip hands "$src/holos.mp4" 114.73 95 "$poses,setpts=N*4,$motion" 60
+clip lesson "$src/holos.mp4" 89.54 85 "$poses,setpts=N*6,$motion" 60
 clip grab "$src/holos.mp4" 113.35 105 "$workshop"
-clip shop "$src/fakehaul.mp4" 4.90 19
-clip select "$src/fakehaul.mp4" 7.94 45 "$night"
-clip cart "$src/fakehaul.mp4" 9.4 72 "$night"
-clip receipt "$src/fakehaul.mp4" 18.87 16 \
-  'crop=428:240:82:532,negate,hue=h=189:s=1.37,eq=contrast=1.01:brightness=0.04,colorbalance=rs=-0.018:bs=0.028,scale=1712:960:flags=lanczos,unsharp=11:11:0.7'
-clip search "$src/fakehaul.mp4" 2.32 60 "$night"
+# Live dark-mode captures from hault. The charge and slider share a recording.
+clip store "$src/hault/store.mp4" 0 78 "scale=800:1480" 60
+clip product "$src/hault/product.mp4" 0 130 "scale=800:1480" 60
+clip order "$src/hault/order.mp4" 0 55 null 60
+clip charge "$src/hault/order.mp4" 1.5 156 "crop=1200:676:0:642" 60
+clip unbox "$src/hault/unbox.mp4" 0 234 "crop=2520:1416:90:610,scale=1920:1080" 60
