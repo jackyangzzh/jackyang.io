@@ -77,7 +77,6 @@
   align-items: center;
   justify-content: center;
   gap: phi(-2);
-  html:not(.js) & { display: none; }
   @include up($md) { padding: 0 phi(-.5) 0 phi(-1); margin-right: .15rem; }
 }
 .hd__keys {
@@ -138,15 +137,10 @@
   }
 }
 // Open: each line travels half the gap to the middle, then turns.
-.menu-open .hd__burger-lines span,
 .hd__burger:has(.mnav-toggle:checked) .hd__burger-lines span {
   &:first-child { transform: translateY(calc((#{phi(-1)} - 1.5px) / 2)) rotate(45deg); }
   &:last-child { transform: translateY(calc((1.5px - #{phi(-1)}) / 2)) rotate(-45deg); }
 }
-
-// The travelling line: one 2px line under the current option that glides to
-// whatever is hovered. The leading edge moves first and the trailing edge
-// follows 140ms later, so it stretches a little on the way (no overshoot).
 
 .track {
   position: relative;
@@ -169,27 +163,17 @@
     &[aria-pressed="true"] { color: var(--ink); }
     @include hover { &:hover { color: var(--ink); } }
   }
-  &:not(.has-line) > li > [aria-current],
-  &:not(.has-line) > li > [aria-pressed="true"] {
-    box-shadow: inset 0 -2px 0 var(--ink);
+  > li > :is(a, button)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform .2s var(--ease);
   }
-}
-
-.track__line {
-  position: absolute;
-  bottom: phi(-3.5);
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ink);
-  pointer-events: none;
-  opacity: 0;
-  transition: 
-    left .28s var(--ease) var(--lag-l, 0s),
-    right .28s var(--ease) var(--lag-r, 0s),
-    opacity .25s;
-  &.is-on { opacity: 1; }
-  &.is-instant { transition: none; }
+  [aria-current]::after, [aria-pressed="true"]::after, :focus-visible::after { transform: none; }
+  @include hover { > li > :hover::after { transform: none; } }
 }
 
 // Mobile menu
@@ -208,11 +192,10 @@
   visibility: hidden;
   pointer-events: none;
   // Closing is quicker than opening and has no stagger: the panel fades out
-  // as one piece (site.js hides it once the fade is done).
+  // as one piece.
   opacity: 0;
   transition: opacity .18s var(--ease), visibility 0s .18s;
-  &.is-open,
-  html:not(.js):has(.mnav-toggle:checked) & {
+  html:has(.mnav-toggle:checked) & {
     visibility: visible;
     pointer-events: auto;
     opacity: 1;
@@ -252,8 +235,7 @@
     &[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   }
 }
-.mnav.is-open .mnav__nav li,
-html:not(.js):has(.mnav-toggle:checked) .mnav__nav li {
+html:has(.mnav-toggle:checked) .mnav__nav li {
   opacity: 1;
   transform: none;
   transition-duration: .28s, .36s;
@@ -268,7 +250,7 @@ html:not(.js):has(.mnav-toggle:checked) .mnav__nav li {
   ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-1.5) phi(.5); }
   a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .25em; }
 }
-.menu-open { overflow: hidden; }
+@include down($md) { html:has(.mnav-toggle:checked[aria-expanded]) { overflow: hidden; } }
 
 // Footer
 

@@ -1,18 +1,19 @@
 ---
 weight: 1
 title: 'FakeHaul'
+seo_title: 'FakeHaul — $0.00 AI-Generated Store Case Study'
 highlight:
   text: Covered by The New York Times, the BBC, and Fast Company
   target: press-coverage
 card_summary: >
-  *The New York Times* featured my $0.00 store. Monthly visitors grew 18× in two months.
+  *The New York Times* featured my $0.00 store. Monthly visitors grew 17.4× in two months.
 description: >
-  A fake store where every checkout ends at $0.00, built with coding agents, an offline software factory, and my own product taste.
+  I built a store where every checkout ends at $0.00. Coding agents made it cheap enough to try an idea before I'd decided whether I liked it.
 date: '2026-07-01'
 category: personal
 demo:
   path: /assets/video/fakehaul/checkout
-  label: The New York Times, BBC, Fast Company and Digital Trends covered FakeHaul. A shopper spins the wheel, wins 50% off, orders headphones for $21.29 and pays $0.00 before opening the virtual package.
+  label: The New York Times, BBC, Fast Company, and Digital Trends covered FakeHaul. A shopper spins the wheel, wins 50% off, orders headphones for $21.29 and pays $0.00 before opening the virtual package.
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the project thumbnail.
@@ -34,35 +35,35 @@ links:
     url: https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce
 
 ---
-- **What:** a fake store with 1,800 fictional products where every checkout ends at $0.00
+- **What:** 2,026 fictional products from 84 sellers. Nothing ships and nobody pays.
 - **My role:** solo builder, from product and design to engineering and launch
 - **Stack:** Next.js, React, Zustand, Sharp, FLUX.2-pro, Railway, Cloudflare
-- **Results:** Monthly Visitors up 18x in two months (828 to 14,375), plus coverage from The New York Times, Fast Company, Digital Trends, BBC, and TODAY
-- **Cost:** about $200 of AI to build, $5–10 a month to host
+- **Results:** monthly visitors grew from 828 in July 2026 to 14,375 in September (17.4×), with coverage from The New York Times, BBC, Fast Company, and TODAY
+- **Cost:** about $200 over the first two months ($100 for tools, $70 for images, $30 for hosting). Hosting now costs $5–10 a month.
 {:.note title="At a glance"}
 
-I built FakeHaul on weekends, mostly with coding agents. The formula I'd bet on again: **agents write the code, a software factory makes the content, and my taste decides what ships.**
+I built a live delivery map for a store that doesn't deliver anything. I deleted it an hour later.
 
 {% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" start=62 caption="FakeHaul appears at 1:02. Playback starts there." %}
 
 ## Why a $0.00 store
 
-You fill a cart, check out at $0.00, then get tracking, an unboxing, and a receipt for an order that never existed. I built it for someone close to me who struggled with impulse buying ([origin story](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce)). My hunch: let the ritual finish, minus the charge and the box. Accounts, ads, tracking, and monetization were off the table from day one. **A tool for people trying to stop buying can't be watching them shop.**
+I started FakeHaul on weekends for someone close to me who struggled with impulse buying ([origin story](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce)). I wanted them to enjoy finding a deal and placing the order without having to pay for it. You still get shipping updates and a virtual unboxing.
 
 <figure>
   <img src="/assets/img/projects/fakehaul/app-experience.webp" srcset="/assets/img/projects/fakehaul/app-experience-720.webp 720w, /assets/img/projects/fakehaul/app-experience-1040.webp 1040w, /assets/img/projects/fakehaul/app-experience.webp 1370w" sizes="(min-width: 86em) 59rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, calc(100vw - 2.75rem)" alt="Browsing, a product page, and the zero-charge result." width="1370" height="1090" loading="lazy" decoding="async">
-  <figcaption>Live-site captures from October 22.</figcaption>
+  <figcaption>Live-site captures from October 22, 2026.</figcaption>
 </figure>
 
-Agents made every attempt cheap, so most of my work became deciding which attempts to keep. An early build announced the savings before checkout. I had the cart behave like a real one instead, with discounts and a shipping charge, because the $0.00 only lands if everything before it feels like paying. I also deleted a 306-line live delivery map the day I asked for it, since every package drove the same path. When an agent's review suggested removing the fake urgency and streaks, I kept them, because FakeHaul is a parody of exactly those mechanics.
+My first cart told you how much you'd saved before you checked out. It spoiled the whole thing. I gave the cart discounts and a shipping charge and saved the $0.00 for the end.
 
 ## How I found out it was in the news
 
-The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed me: FakeHaul was getting more traffic than my plan could handle. The usage dashboard showed visitors arriving from news sites: first [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction), then [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/), the [BBC](https://www.bbc.com/news/articles/cwn741v5rdpxo), and [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753).
+The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed to say FakeHaul had outgrown my plan. The usage dashboard showed traffic pouring in from news sites: first [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction), then [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/), the [BBC](https://www.bbc.com/news/articles/cwn741v5rdpxo), and [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753).
 
 <figure>
   <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.webp" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
-  <figcaption>Monthly Visitors on Vercel, July to September 2026.</figcaption>
+  <figcaption>Monthly visitors on Vercel, July to September 2026.</figcaption>
 </figure>
 
 <figure>
@@ -70,69 +71,79 @@ The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was qui
   <figcaption>Coverage from Fast Company, Digital Trends, BBC, and TODAY.</figcaption>
 </figure>
 
-## Agents wrote the code. I made the calls.
+## Three feedback loops
 
-I split the work by model. Claude Opus and OpenAI's Astra planned and reviewed; cheaper models like DeepSeek and GLM implemented, which kept the build to about $200. Context lived in repo files, and with autodeploy on, my approval came before the push. Today Hermes Agent hands each tool a bounded task and checks the evidence (diffs, tests, renders) before I keep, change, or revert.
+I used to spend Saturday getting an agent to write one good listing. On Sunday I'd open a new chat and have to explain it all over again. Eventually I asked the agent to build a listing generator instead. When I didn't like the result, I could change the generator and run it again.
+
+That's how my software factory started. I ended up with three feedback loops: **try a change, teach the tools what I missed, and ask people what I should build next.**
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/08-hermes-coordination.svg"
   title="Hermes coordinates across applications"
   height="670"
   alt="Hermes routes bounded work to VS Code, Claude and Codex, OpenChamber, and the browser and shell, then brings evidence back for my decision."
-  caption="My current setup: Hermes routes work and checks results outside each tool."
+  caption="I give Hermes a specific task and review the diff, tests, or screenshots before I push."
 %}
 
-One example: I asked Claude Code to make the shareable receipt image match the redesigned receipt screen. While comparing them, it found the same earbuds cost $24.99 on screen and $79.99 in the image. The agent caught the bug; I noticed something felt off.
+## Trying an idea before I get attached
+
+I thought watching a driver on a map would make delivery feel real. Then I placed a few orders. Apparently, every seller in my store lived down the street from me.
+
+I deleted all 306 lines 63 minutes after I checked them in. If I'd spent a week on that map, I'd probably have spent another week trying to save it.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/09-automation-human-gates.svg"
   title="Automate the execution, keep the decisions"
   height="570"
   alt="Execution loops and the decisions around them."
-  caption="Automated loops stop at human decisions."
+  caption="I can approve a prototype without approving a release."
 %}
+
+An agent also suggested dropping the fake urgency. I kept the low-stock warnings because they're part of the parody. I'm less sure about that decision. I made up the inventory, but the pressure someone feels could be real.
+
+## Teaching the tools what I missed
+
+A shopper could save an item, wait for the price to drop, and check out at the lower price. Download the receipt, though, and the price went right back up. The image pulled each item's price from the catalog and the subtotal from the order. Even the imaginary money didn't add up.
+
+I changed the receipt to use the order price. Now the next agent to touch that code has a regression test: put two discounted keyboards and a pair of earbuds on the receipt and make sure the lines add up to the checkout subtotal.
+
+I can't write a check like that for every mistake. In December I added 226 products. While looking through the photos, I found a guinea pig on a hamster wheel. I threw out the shot. Now when I sample a batch, I check that the photos, listing, and reviews all describe the same thing.
 
 ## The AI runs before anyone visits
 
-My rule since July: all AI generation happens offline. Scripts write the catalog, reviews, and images before deploy, so browsing never calls an LLM. Carts and orders live in the browser's localStorage, with no account and no database of what anyone "bought."
-
-{% include diagram.html
-  src="/assets/img/projects/fakehaul/01-runtime-architecture.svg"
-  title="Offline generation, server rendering, and local state"
-  height="905"
-  alt="Offline generation, server rendering, and browser-owned shopping state."
-  caption="Offline generation, server rendering, and local state."
-%}
-
-## The software factory
-
-Nobody hand-writes 1,800 listings, so I built a factory: models generate in bulk, scripts check and assemble, and I review what ships. That review is where taste lives: a schema check can validate a rating, but it can't tell you whether a review has a voice. When a batch of 200 products came back samey, I pushed back and committed 175 after rewrites.
-
-Images ran on FLUX.2-pro: each product's hero shot first, then every other angle as an edit of it, so the product stays consistent and calls stay cheap.
+I generate the catalog offline. Scripts check the listings, and I review samples before publishing. For the original photos I used FLUX.2-pro to make one hero shot, then edited it for the other angles. It cost less and kept the product from changing every time I turned it around.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/13-product-factory.svg"
   title="The product factory"
   height="1170"
   alt="The full product-content factory: models, builders, stored artifacts, and runtime templates."
-  caption="The product content factory."
+  caption="The catalog, photos, and reviews come together before deploy."
 %}
 
-Reviews are model-written once, offline: six workers, up to five attempts each, and a sanitizer that clamps ratings and drops any review naming a real brand. The result is 15,104 reviews in 64 server-only shards. Q&A mostly isn't a model at all. Question pools are seeded from the product ID, so a listing shows the same thread on every visit.
+Six workers generate reviews with up to five attempts per product. A sanitizer clamps ratings and rejects real brand names. The store has 21,018 fictional reviews: 17,518 in 64 server-only shards and 3,500 in individual product profiles. For listings without their own Q&A, the product ID seeds a repeatable thread.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/07-reviews-qa.svg"
   title="Reviews and Q&A take different paths"
   height="745"
-  alt="Reviews are written offline in model batches, sanitized, and stored in 64 shards covering 1,676 products. Product profiles hold six reviews and four Q&A entries for 124 products. Q&A is assembled from seeded template pools in the browser. No model call happens when a page loads."
-  caption="Every path ends at a lookup."
+  alt="64 shards hold 17,518 reviews for 1,676 products. Another 350 profiles each store ten reviews and four Q&A entries. The browser assembles the remaining Q&A from seeded templates."
+  caption="Reloading a listing never calls a model."
+%}
+
+Carts and orders stay in the browser's localStorage. They don't sync across devices, but I don't need a database of what people bought. I get cookieless visit counts. There are no accounts or ads.
+
+{% include diagram.html
+  src="/assets/img/projects/fakehaul/01-runtime-architecture.svg"
+  title="Offline generation, server rendering, and local state"
+  height="905"
+  alt="Offline generation, server rendering, and browser-owned shopping state."
+  caption="The server renders the page. Your browser keeps the cart."
 %}
 
 ## Moving to Railway to keep it free
 
-FakeHaul makes no money, and the Vercel bill climbed with the traffic. Codex ran the migration from a spec, not "move it off Vercel": keep the domain so saved carts survive, bundle Sharp and fonts, and keep the DNS switch separate from billing. Agents rarely fail at the work; they fail at the parts you didn't write down.
-
-Hosting dropped from $40 a month to about $5–10, which at 15,000 to 40,000 visits a month is well under a tenth of a cent per visit. Because the AI runs before deploy, more traffic never means more AI spend.
+I was the only person spending money on FakeHaul. When Vercel reached about $40 a month, I had Codex set up a Railway preview. I wanted the same domain so carts would survive, Sharp and fonts bundled for receipts, and a way back to Vercel. I kept DNS and billing changes separate. Railway brought hosting down to $5–10 a month.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/05-production-routing.svg"
@@ -142,26 +153,19 @@ Hosting dropped from $40 a month to about $5–10, which at 15,000 to 40,000 vis
   caption="Production routing on Railway and Cloudflare."
 %}
 
-## Trade-offs and lessons
+## What a caregiver asked me to build
 
-- **Offline AI over live AI.** Generation is paid once, and pages never wait on a model.
-- **Edits over fresh generations.** One hero image keeps every angle consistent, and it's cheaper.
-- **Browser storage over accounts.** Privacy by default, at the cost of sync.
-- **A plain container over edge functions.** Cloudflare Workers couldn't run Sharp. Railway could.
-
-Next time, I'd **set up usage alerts before launch**, **plan the hosting exit before the traffic arrives**, and **design a privacy-safe way to learn whether it helps**, like an optional, anonymous check-in.
-
-## What's next
-
-In September, a caregiver shared FakeHaul on r/dementia, where a store that can't charge a card gave repeat ordering somewhere safe to go. I [joined the thread](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3), and shipped the bigger buttons and vintage section caregivers asked for, plus an accessibility mode.
+An agent helps me keep up with Reddit and press coverage. In September I [asked a caregiver on r/dementia](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3) what would make FakeHaul easier to use. They wanted bigger buttons and a vintage section with things someone might recognize. That same day I got to write back and tell them both were ready to try.
 
 <figure>
   <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
-  <figcaption>Vintage &amp; Collectibles and accessibility mode.</figcaption>
+  <figcaption>Vintage &amp; Collectibles and an accessibility mode with larger buttons, text, and spacing.</figcaption>
 </figure>
 
-**FakeHaul isn't a care tool, and it's never been tested with people living with dementia.** I still don't know whether a fake checkout helps an urge pass or keeps the habit going. If people tell me it's making things worse, I'll take it down.
+FakeHaul isn't a care tool. I haven't tested it with people living with dementia, and I don't know whether a fake checkout helps an urge pass or keeps the habit going. If people tell me it's making things worse, I'll take it down.
 {:.note title="What I don't know yet"}
+
+I could've added a thousand more products and still missed the bigger buttons. My software factory let me ship them the same day. They weren't on my list until I asked.
 
 *[Try FakeHaul](https://fakehaul.com/), and send your best fake product ideas to [@jackyang on X](https://x.com/jackyang).*
 

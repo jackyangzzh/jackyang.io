@@ -1,9 +1,10 @@
 ---
 layout: projects
 title: Projects
+seo_title: "Projects: Real-Time AI, XR & HCI"
 description: >
-  Work I've shipped with teams, research prototypes, and side projects
-  I built to see whether an idea would work.
+  Case studies in AI, XR, and HCI: shipped product systems at Microsoft Mesh and Holos,
+  research prototypes, and side projects like FakeHaul.
 image:
   path: /assets/img/projects/fakehaul-card.jpg
   alt: Selected software engineering, AI, and XR projects by Jack Yang

@@ -10,7 +10,7 @@ title: Jack Yang
 # Meta description (under ~155 chars, or search results cut it off) used when a page doesn't set its own.
 description: >
   Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
-  agents for Microsoft 365 Copilot. Previously at Microsoft Mesh.
+  AI agents for M365 Copilot. Previously Microsoft Mesh and Holos.
 
 # Square image used by jekyll-seo-tag and the structured data.
 logo: /assets/img/profile.webp
@@ -21,7 +21,7 @@ author:
 
 medium_username: jackyangzzh
 
-# Primary navigation, in the home page's section order. The current page is marked by the travelling line; on the
+# Primary navigation, in the home page's section order. The current page is underlined; on the
 # home page it follows the section in view.
 menu:
   - title: About

@@ -28,6 +28,8 @@ test('waveform resumes from the chosen pause and the agent takes its turn', asyn
   await page.waitForFunction(() => document.querySelector('.signal__text.is-live'));
   assert.ok(await time() >= pause - .05, 'Resume went back to the beginning');
   await page.waitForSelector('.signal__text.is-live.is-agent', { timeout: 1800 });
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
+  assert.ok(await stage.evaluate(el => Number(el.getAttribute('aria-valuenow'))) > pause);
 });
 
 test('the waveform stops when motion preferences change, then allows manual playback', async t => {
@@ -145,6 +147,10 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.ok(coldState.categories.every(category => category === 'research'));
   assert.equal(coldState.selected, 'research');
   assert.equal(coldState.root, 'research');
+  await cold.click('.hd__burger');
+  await cold.waitForSelector('.mnav', { visible: true, timeout: 1000 });
+  assert.equal(await cold.$$eval('[data-cmdk-open], [data-theme-toggle]', buttons =>
+    buttons.some(button => button.offsetWidth)), false);
   await cold.close();
 
   await page.goto(`${origin}/projects/`, { waitUntil: 'load' });
@@ -211,7 +217,17 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.ok(await page.$eval('.signal__btn', button => button.offsetHeight >= 44));
   const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
   await stage.focus();
+  const captionHeight = () => page.$eval('.signal__cap', el => el.offsetHeight);
+  const initialHeight = await captionHeight();
+  assert.equal(await page.$eval('.signal__cta', link => getComputedStyle(link).visibility), 'hidden');
   await page.keyboard.press('End');
+  assert.equal(await captionHeight(), initialHeight);
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches('.signal__cta') &&
+    !document.activeElement.closest('[aria-hidden="true"]')));
+  await page.keyboard.down('Shift');
+  await page.keyboard.press('Tab');
+  await page.keyboard.up('Shift');
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
   assert.equal(await page.$eval('.signal__cta', a => a.href), await page.$eval('[data-signal]', fig => fig.dataset.signalSchedule));
   await page.keyboard.press('ArrowLeft');

@@ -5,11 +5,11 @@ layout: base
 {%- assign cats = "professional,personal,research" | split: "," -%}
 
 <header class="phead wrap">
-  <h1 class="phead__title intro" style="--d: 0">{{ page.title }}<sup class="phead__count" aria-hidden="true">{{ projects.size }}</sup></h1>
-  <div class="phead__row intro" style="--d: 1">
+  <h1 class="phead__title">{{ page.title }}<sup class="phead__count" aria-hidden="true">{{ projects.size }}</sup></h1>
+  <div class="phead__row">
     <div class="phead__desc">{{ page.description | markdownify }}</div>
     <nav class="filters" aria-label="Filter projects" data-filters>
-      <ul class="track" data-track>
+      <ul class="track">
         <li><button type="button" data-filter="all" aria-pressed="true">All <span>{{ projects.size }}</span></button></li>
         {%- for cat in cats %}
         {%- assign n = projects | where: "category", cat | size %}
@@ -36,7 +36,7 @@ layout: base
 <section class="pindex wrap" aria-label="All projects">
   <ol class="plist" data-plist>
     {%- for proj in projects %}
-    <li class="prow intro" style="--d: {{ forloop.index | plus: 1 }}" data-cat="{{ proj.category }}">
+    <li class="prow" data-cat="{{ proj.category }}">
       <a class="prow__link" href="{{ proj.url | relative_url }}" data-vt-link data-preview="{{ forloop.index0 }}">
         <span class="prow__no">{{ forloop.index | prepend: "0" }}</span>
         <span class="prow__main">

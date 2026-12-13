@@ -1,3 +1,6 @@
+require "jekyll"
+require "json"
+require "tempfile"
 require "nokogiri"
 require "open3"
 require "date"
@@ -9,43 +12,30 @@ module Jekyll
     priority :low
 
     def generate(site)
-      cached_posts = Array(site.data["medium_posts_cache"]).filter_map { |post| normalize_post(post) }
-      site.data["medium_posts"] = merge_posts(cached_posts)
+      site.data["medium_posts"] = merge_posts(site.data.fetch("medium_posts_cache"))
+    end
 
-      feed = Nokogiri::XML(fetch_feed("https://medium.com/feed/@#{site.config["medium_username"]}"))
+    def refresh(path, username)
+      cached = JSON.parse(File.read(path))
+      feed = Nokogiri::XML(fetch_feed("https://medium.com/feed/@#{username}"))
       feed.remove_namespaces!
-      items = feed.xpath("//item")
+      fetched = feed.xpath("//item").filter_map { |item| normalize_post(build_post(item)) }
+      raise "No valid posts in Medium feed" if fetched.empty?
 
-      Jekyll.logger.info  "MediumPosts:", "got #{items.size} items"
-
-      fetched_posts = items.filter_map { |item| normalize_post(build_post(item)) }
-
-      if fetched_posts.empty?
-        message = if cached_posts.empty?
-                    "parsed 0 items and no cached posts are available."
-                  else
-                    "parsed 0 items; using #{cached_posts.size} cached posts."
-                  end
-        return Jekyll.logger.warn("MediumPosts:", message)
-      end
-
-      # Medium's feed stops at the 10 newest posts. The cache still holds
-      # older ones, so fill in behind the live posts from it (the feed wins
-      # on any post both have) to keep the archive deeper than the feed.
-      site.data["medium_posts"] = merge_posts(fetched_posts + cached_posts)
-    rescue => e
-      if cached_posts&.any?
-        Jekyll.logger.warn "MediumPosts:", "failed to fetch or parse (#{e.message}); using #{cached_posts.size} cached posts."
-      else
-        site.data["medium_posts"] = []
-        Jekyll.logger.error "MediumPosts:", "failed to fetch or parse: #{e.message}"
+      # Medium returns only ten posts. Keep the older archive and its edited excerpts.
+      posts = merge_posts(cached, fetched)
+      Tempfile.create(["medium", ".json"], File.dirname(path)) do |file|
+        file.write(JSON.pretty_generate(posts))
+        file.close
+        File.rename(file.path, path)
       end
     end
 
     private
 
-    def merge_posts(posts)
-      posts.uniq { |post| post.fetch("url") }.sort_by { |post| post.fetch("date") }.reverse
+    def merge_posts(cached, fetched = [])
+      posts = cached.map { |post| normalize_post(post) || raise("Invalid archive post") }
+      (posts + fetched).uniq { |post| post.fetch("url") }.sort_by { |post| post.fetch("date") }.reverse
     end
 
     def normalize_post(post)
@@ -60,7 +50,7 @@ module Jekyll
       post.merge(
         "title" => title,
         "url" => url.to_s,
-        "date" => DateTime.parse(post["date"].to_s).new_offset(0).iso8601,
+        "date" => DateTime.parse(post["date"].to_s).new_offset(0).to_date.iso8601,
         "thumbnail" => https_url(post["thumbnail"])&.to_s
       )
     rescue ArgumentError
@@ -87,7 +77,7 @@ module Jekyll
         "url"         => item.at_xpath("link")&.text.to_s,
         "date"        => item.at_xpath("pubDate")&.text.to_s,
         "thumbnail"   => html.at_css("img")&.[]("src"),
-        "description" => description
+        "description" => description.split.first(40).join(" ")
       }
     end
 
@@ -111,4 +101,9 @@ module Jekyll
       stdout
     end
   end
+end
+
+if $PROGRAM_NAME == __FILE__
+  config = Jekyll.configuration({})
+  Jekyll::MediumPostsGenerator.new.refresh("_data/medium_posts_cache.json", config.fetch("medium_username"))
 end

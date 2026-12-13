@@ -22,6 +22,7 @@
     "jekyll"
   ],
   "scripts": {
+    "refresh:writing": "bundle exec ruby _plugins/medium-posts.rb",
     "build": "bundle exec jekyll build && npm run minify:js",
     "build:prod": "JEKYLL_ENV=production npm run build",
     "test": "JEKYLL_ENV=production bundle exec ruby _tests/writing.rb && npm run build:prod && bundle exec ruby _tests/assets.rb && node --test _tests/cover.test.cjs _tests/ui.test.cjs",

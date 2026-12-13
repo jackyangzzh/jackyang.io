@@ -1,6 +1,6 @@
 {%- assign src = include.path | relative_url -%}
 <div class="animation">
-  <video muted playsinline loop controls preload="none" loading="lazy" data-autoplay="true" poster="{{ src }}.webp"
+  <video muted playsinline loop controls preload="none" loading="lazy" poster="{{ src }}.webp"
     width="1280" height="720" aria-label="{{ include.label | escape }}"{% if include.hero %} class="cs__img" style="view-transition-name: hero-media"{% endif %}>
     <source media="(max-width: 54em), (pointer: coarse)" src="{{ src }}-mobile.mp4" type="video/mp4">
     {% if include.webm %}<source src="{{ src }}.webm" type="video/webm; codecs=av01.0.08M.08">{% endif %}

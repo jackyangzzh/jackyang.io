@@ -7,10 +7,12 @@ basics:
   email: "jackyangzzh@gmail.com"
   phone: ""
   website: ""
-  summary: >
-    A pause in a meeting can mean "I'm still thinking" or "your turn." At [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}, I design how Copilot decides when to speak and when to wait. I also work on how it takes live notes, tracks decisions, and answers questions as the meeting unfolds. <br><br>
-    Before Teams AI, I engineered the shared UI framework adopted by every product team at [**Microsoft Mesh**](/projects/mesh-avatars/) and was a key contributor to its avatar rendering pipeline, shipping weekly in 20+ languages to millions of users. Earlier, I built AR/VR interaction and multiplayer systems at [**Holos**](/projects/holos/), a Techstars startup, and helped it secure a $750K U.S. Air Force contract. <br><br>
-    Outside work, I created [**FakeHaul**](/projects/fakehaul/), an AI-generated marketplace where every checkout is $0.00, covered by *The New York Times* and *Fast Company*. I'm also completing an M.S. in Computer Science (HCI) at Georgia Tech, where I research how AI systems interpret evidence in conversations. My research project, **Ground Tracker**, examines how later confirmation can hide a lack of support for an earlier action; the manuscript is under consideration at *Dialogue & Discourse*. I enjoy connecting low-latency systems with generative models, and I care as much about how the interaction feels as how the system is built.
+  summary: |
+    At [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}, I build real-time orchestration, tool execution, context management, and multimodal features that help Microsoft 365 Copilot keep up with live meetings—including deciding when to speak and when to wait.
+
+    Before Teams AI, I engineered the shared UI framework and contributed to the avatar rendering pipeline at [**Microsoft Mesh**](/projects/mesh-avatars/), and built AR/VR interaction and multiplayer systems at [**Holos**](/projects/holos/). Outside work, I created [**FakeHaul**](/projects/fakehaul/), an AI-generated store where every checkout ends at $0.00.
+
+    I'm also completing an M.S. in Computer Science (HCI) at Georgia Tech, where my research project **Ground Tracker** studies how AI tracks evidence in conversations. I care as much about how an interaction feels as how the system is built—if you're hiring for real-time AI or want to collaborate, reach out.
   location:
     city: "Seattle"
     countryCode: "US"
@@ -39,8 +41,8 @@ work:
     startDate: "2024-09-01"
     endDate: ""
     highlights:
-      - Build **M365 Copilot** for **Microsoft Teams meetings** that takes live notes, tracks agendas and decisions, and answers questions in Teams.
-      - Design the **turn-taking layer of a proactive agent**, deciding when and how the AI speaks into a live group conversation without interrupting.
+      - Build **Microsoft 365 Copilot** for **Teams meetings**, taking live notes, tracking agendas and decisions, and answering questions as the meeting unfolds.
+      - Design the **turn-taking layer** of a proactive meeting agent, deciding when and how the AI enters a live group conversation without cutting people off.
       - Contribute to **conversation orchestration**, tool calling, context management, observability, and **multimodal LLM features**.
   - company: "Microsoft"
     position: "Software Engineer II, Mixed Reality (Mesh)"
@@ -53,8 +55,8 @@ work:
     endDate: "2024-09-01"
     highlights:
       - Engineered the **shared UI framework** behind Microsoft Mesh for millions of users, defining reusable interaction patterns, input abstractions, accessibility integration, and spatial UI components **adopted by every Mesh product team**.
-      - Built avatar customization systems with weekly releases in **20+ languages**. **Satya Nadella** showed the outfit-selection flow I built at Microsoft Ignite.
-      - Key contributor to the **avatar rendering and performance pipeline** across HoloLens, Quest, web, and desktop. Profiled CPU and GPU frame budgets, using LOD switching and GPU instancing to **maintain target framerates on constrained hardware**.
+      - Built avatar customization systems shipping weekly in **20+ languages**; **Satya Nadella** showcased the outfit-selection flow I built at Microsoft Ignite.
+      - Key contributor to the **avatar rendering and performance pipeline** across HoloLens, Quest, web, and desktop—profiling CPU and GPU frame budgets and applying LOD switching and GPU instancing to **hold target framerates on constrained hardware**.
 
   - company: "Holos"
     position: "AR/VR Interaction Engineer"
@@ -64,8 +66,8 @@ work:
     startDate: "2019-02-01"
     endDate: "2022-05-01"
     highlights:
-      - Built **core AR and VR training platform** capabilities, including hand tracking, gesture recognition, multiplayer networking, and 3D model ingestion workflows.
-      - Worked with leadership on product and engineering execution, helping Holos secure a **$750K U.S. Air Force contract** and a place in **Techstars**.
+      - Built **core AR and VR training platform** capabilities, spanning hand tracking, gesture recognition, multiplayer networking, and 3D model ingestion workflows.
+      - Worked with leadership on product and engineering execution, helping Holos secure a **$750K U.S. Air Force contract** and a spot in **Techstars**.
 research:
   - company: "Georgia Institute of Technology"
     position: "HCI Researcher"
@@ -76,8 +78,8 @@ research:
     startDate: "2026-01-01"
     endDate: ""
     highlights:
-      - Built **Ground Tracker**, which separates language-model perception from deterministic grounding rules, and a **264-dialogue benchmark** showing how later confirmation can hide missing evidence at the time of an earlier action.
-      - "Authored *Preserving Action-Time Grounding Judgments in Transcript Trackers*, under consideration at **Dialogue & Discourse**."
+      - Built **Ground Tracker**, separating language-model perception from deterministic grounding rules, along with a **264-dialogue benchmark** showing how later confirmation can mask missing evidence at the time of an earlier action.
+      - "Authored *Preserving Action-Time Grounding Judgments in Transcript Trackers*, currently under consideration at **Dialogue & Discourse**."
   - company: "Kats Research Group"
     position: "XR Researcher"
     short: "Kats Group"
@@ -86,7 +88,7 @@ research:
     startDate: "2017-10-01"
     endDate: "2022-05-01"
     highlights:
-      - Developed a **computer vision model** that simulates color vision deficiency in hyperspectral images with **90% accuracy**, and ran it in a color-calibrated Oculus Rift demo. Co-authored an arXiv publication.
+      - Developed a **computer vision model** simulating color vision deficiency in hyperspectral images with **90% accuracy**, paired with a color-calibrated Oculus Rift demo; co-authored an arXiv publication.
   - company: "UW Graphics Group"
     position: "Graphics Researcher"
     short: "UW Graphics"
@@ -95,7 +97,7 @@ research:
     startDate: "2020-09-01"
     endDate: "2022-05-01"
     highlights:
-      - Built a **real-time VR control loop** mapping hand gestures to remote robotic-arm manipulation, plus a Unity UI for replaying arm motion from **15+ lab-experiment datasets**.
+      - Built a **real-time VR control loop** mapping hand gestures to remote robotic-arm manipulation, plus a Unity tool for replaying arm motion across **15+ lab-experiment datasets**.
   - company: "UW Human-Computer Interaction Group"
     position: "HCI Researcher"
     short: "UW HCI"
@@ -104,7 +106,7 @@ research:
     endDate: "2017-12-01"
     highlights:
       - Added **speech recognition and NLP-driven interaction** to children's reading-companion robots.
-      - Designed and built a **collaborative-filtering recommender system**, successfully trialed with **eight families**.
+      - Designed and built a **collaborative-filtering recommender system**, trialed with **eight families**.
 # Side projects. Not rendered as a section; the source for claims made in
 # case studies (see _projects/).
 projects:
@@ -113,7 +115,7 @@ projects:
     url: "https://fakehaul.com/"
     startDate: "2026-07-01"
     highlights:
-      - "Monthly visitors grew 18x in two months, from 828 to 14,375."
+      - "Monthly visitors grew 17.4× in two months, from 828 to 14,375."
       - "Covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*."
 
 education:
@@ -155,22 +157,22 @@ publications:
   - name: "Preserving Action-Time Grounding Judgments in Transcript Trackers"
     publisher: "Dialogue & Discourse (under review)"
     website: "/assets/files/Preserving-Action-Time-Grounding-Judgments.pdf"
-    summary: "Sole-authored study of how transcript assistants that judge an earlier action by the conversation's final state lose the evidence available when it happened, tested on a 264-dialogue benchmark built with Ground Tracker."
+    summary: "Sole-authored study showing how transcript assistants that evaluate an earlier action from a conversation's final state lose the evidence available when it happened, tested on a 264-dialogue benchmark built with Ground Tracker."
   - name: "Passive frequency conversion of ultraviolet images into the visible using perovskite nanocrystals"
     publisher: "Journal of Optics (IOP Publishing)"
     releaseDate: "2021-04-08"
     website: "https://doi.org/10.1088/2040-8986/abf171"
-    summary: "Co-authored a peer-reviewed paper on a passive system that converts ultraviolet images into visible light using perovskite nanocrystals."
+    summary: "Co-authored peer-reviewed paper on a passive optical system that converts ultraviolet images into visible light using perovskite nanocrystals."
   - name: "Breaking Binocular Redundancy Through Virtual Reality"
     publisher: "UW–Madison technical report"
     releaseDate: "2021-05-31"
     website: "/assets/files/Breaking%20Binocular%20Redundancy.pdf"
-    summary: "Wrote a technical report and released an open-source VR demo that simulates static and dynamic binocular rivalry."
+    summary: "Technical report and open-source VR demo simulating static and dynamic binocular rivalry in a consumer headset."
   - name: "Effective Leaders: Four Attributes That Underpin The Core Characteristics of Effective Leadership"
     publisher: "Strategically Yours"
     releaseDate: "2021-10-29"
     website: "https://www.amazon.com/dp/0645300802"
-    summary: "Contributed the article \"Critical Conversation\" to Mike Cameron's collected volume."
+    summary: "Contributed the essay \"Critical Conversation\" to Mike Cameron's collected volume on leadership."
 skills:
   - name: "AI & Agent Systems"
     keywords:

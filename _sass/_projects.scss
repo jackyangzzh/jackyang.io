@@ -65,7 +65,7 @@
 .prow__desc { display: none; }
 
 @include up($lg) {
-  .plist.is-hovering .prow__link:not(.is-active) .prow__title { color: var(--muted); }
+  @include hover { .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); } }
   .prow__link.is-active {
     .prow__title { transform: translateX(phi(-1)); }
     .prow__no { color: var(--signal-text); }

@@ -9,10 +9,6 @@ function toc() {
   if (headings.length < 2) return;
   const list = $("[data-toc-list]", box);
   list.innerHTML = headings.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("");
-  const line = document.createElement("span");
-  line.className = "toc__line";
-  line.setAttribute("aria-hidden", "true");
-  list.append(line);
   box.hidden = false;
   const links = $$("a", list);
   const toggle = $(".toc__toggle", box);
@@ -54,23 +50,17 @@ function toc() {
     if (i === last) return;
     last = i;
     links.forEach((a, j) => {
-      a.classList.toggle("is-active", i === j);
       if (i === j) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
     });
     const a = links[i];
     count.textContent = a ? `${i + 1} / ${links.length}` : "";
     title.textContent = a ? a.textContent : "On this page";
-    if (a) {
-      line.style.transform = `translateY(${a.offsetTop}px) scaleY(${a.offsetHeight})`;
-      line.classList.add("is-on");
-    } else line.classList.remove("is-on");
   };
   // On a short screen, a fragment can land below the usual reading line.
   let anchorTop;
   function measure() {
     anchorTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
       + parseFloat(getComputedStyle(headings[0]).scrollMarginTop);
-    last = undefined;
     onScroll();
   }
   let ticking = false;
@@ -87,7 +77,6 @@ function toc() {
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", measure);
-  new ResizeObserver(measure).observe(list);
   measure();
 }
 

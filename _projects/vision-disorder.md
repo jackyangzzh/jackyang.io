@@ -1,11 +1,12 @@
 ---
 weight: 5
 title: 'Optics Research in VR'
+seo_title: 'Optics Research in VR — Color & Rivalry'
 highlight:
   text: Co-authored a Journal of Optics paper
   target: journal-paper
 description: >
-  Per-eye rendering in Unity and SteamVR, built to explore color perception and binocular rivalry.
+  Per-eye rendering in Unity and SteamVR at UW–Madison, built to explore color perception and binocular rivalry.
 date: '2020-01-01'
 category: research
 image: 
@@ -27,19 +28,19 @@ links:
     url: https://github.com/jackyangzzh/Monocular-Vision-VR-demo
 
 ---
-At the Kats Research Group, I built VR prototypes to explore color perception and **what happens when each eye receives different information**. Unity and SteamVR let me create static-image and moving-object comparisons in a consumer headset.
+At UW–Madison's Kats Research Group, I built VR prototypes to study color perception and **what happens when each eye receives different visual information**. Unity and SteamVR made it possible to run both static-image and moving-object comparisons inside a consumer headset instead of custom optical bench hardware.
 
 This work contributed to the research behind my co-authored [Journal of Optics paper](https://doi.org/10.1088/2040-8986/abf171) on converting ultraviolet images into visible light, published in 2021.
 {: #journal-paper}
 
 ## Two views, one scene
 
-I used a shared camera prefab with **separate layers, culling masks, and stereo targets** for each eye. Both eyes see the same room, but chosen images or objects reach only one of them. All three settings have to agree. In fact, the project history has exactly that mistake: `LeftEyeCanvas` sat on layer 9, the right eye's layer, until it was moved to layer 8.
+I used a shared camera prefab with **separate layers, culling masks, and stereo targets** for each eye. Both eyes see the same room, but chosen images or objects reach only one of them. All three settings have to agree. The project history even has that exact mistake: `LeftEyeCanvas` sat on layer 9, the right eye's layer, until it was moved to layer 8.
 
 <figure>
   <div class="eye-comparison">
     <div class="eye-comparison__labels"><span>Left Eye</span><span>Right Eye</span></div>
-  <video src="/assets/img/projects/staticRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video data-autoplay="true" aria-label="Original static-image comparison showing the left and right eye views"></video>
+  <video src="/assets/img/projects/staticRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video aria-label="Original static-image comparison showing the left and right eye views"></video>
   </div>
   <figcaption>Original static comparison. Keyboard controls select among eleven prepared images independently for each eye.</figcaption>
 </figure>
@@ -61,7 +62,7 @@ For the dynamic demo, I gave each eye its own cube and let the operator select a
 <figure>
   <div class="eye-comparison">
     <div class="eye-comparison__labels"><span>Left Eye</span><span>Right Eye</span></div>
-  <video src="/assets/img/projects/dynamicRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video data-autoplay="true" aria-label="Original moving-cube comparison showing different trajectories in the left and right eye views"></video>
+  <video src="/assets/img/projects/dynamicRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video aria-label="Original moving-cube comparison showing different trajectories in the left and right eye views"></video>
   </div>
   <figcaption>Original dynamic comparison. The two eye views share a scene while their cubes move on separately selected axes.</figcaption>
 </figure>
@@ -76,7 +77,7 @@ For the dynamic demo, I gave each eye its own cube and let the operator select a
   caption="Paths calculated from the motion code, starting at a common origin. They show where the cubes move in the scene; nothing here was measured from a participant."
 %}
 
-One thing I learned here is that **position and phase need separate controls**. Pressing Space recenters the cubes for a single update, but the motion picks up again from the shared clock, so you can't really restart a trial. A repeatable experiment needs explicit start, pause, and reset.
+One practical takeaway: **position and phase need separate controls**. Pressing Space recenters the cubes for a single frame, but the motion resumes from the shared clock—making it impossible to cleanly restart a trial. A repeatable experiment needs explicit start, pause, and reset state.
 
 ## Color perception and the research connection
 
@@ -85,6 +86,6 @@ One thing I learned here is that **position and phase need separate controls**. 
 <figcaption>Reference and transformed images from the color vision deficiency prototype.</figcaption>
 </figure>
 
-Alongside the rivalry demo, I explored color vision deficiency by comparing reference and transformed images. The journal paper is about a physical optical system, and one idea it discusses is sending the converted spectral information to only one eye, so it stays distinguishable from ordinary visible content. Per-eye control gave me a way to try that idea in a consumer headset.
+Alongside the rivalry demo, I explored color vision deficiency by comparing reference and transformed imagery. The journal paper describes a physical optical system, and one idea it raises is routing converted spectral information to a single eye so it stays distinguishable from ordinary visible light. Per-eye control in VR gave us a fast way to test that interaction in software.
 
-The prototype controls **which stimulus each eye receives**. In other words, it decides what each eye is shown, but it doesn't measure what the person actually perceives. That would need calibrated displays, recorded responses, and a proper study protocol, and those are what I would build next.
+The prototype controls **which stimulus each eye receives**, not what the participant actually perceives. Turning it into a formal human-subjects study would require calibrated displays, recorded responses, and a repeatable trial protocol—the next layer I would build.

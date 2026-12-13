@@ -1,10 +1,11 @@
 ---
 layout: writing
 title: Writing
+seo_title: "Writing on AI Agents, Spatial Computing & Books"
 permalink: /writing/
 description: >
-  Notes on AI agents, spatial computing, things I'm building, and
-  whatever book I've just finished. Most of my writing lives on
+  Essays and notes on AI agents, spatial computing, projects I'm building, and
+  books I've finished. Most of my writing lives on
   [Medium](https://medium.com/@jackyangzzh){:target="_blank" rel="noopener noreferrer"}.
 image:
   path: /assets/img/og-card.png

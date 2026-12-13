@@ -3,7 +3,6 @@ layout: base
 ---
 {%- assign r = site.data.resume -%}
 {%- assign projects = site.projects | sort: "weight" -%}
-{%- assign summary = r.basics.summary | markdownify | replace: "<br /><br />", "</p><p>" | replace: "<br><br>", "</p><p>" -%}
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero__in">
@@ -15,7 +14,7 @@ layout: base
       {%- endfor %}
     </h1>
 
-    <div class="hero__foot intro" style="--d: 4">
+    <div class="hero__foot">
       <p class="hero__intro">
         <span class="hero__face"><img src="{{ '/assets/img/profile128.webp' | relative_url }}" srcset="{{ '/assets/img/profile128.webp' | relative_url }} 128w, {{ '/assets/img/profile256.webp' | relative_url }} 256w" sizes="2.5rem" alt="" width="128" height="128"></span>
         {% include smart.html text=page.intro %}
@@ -48,7 +47,7 @@ layout: base
   </div>
 
   {%- if page.signal %}
-  <figure class="signal wrap intro" style="--d: 5" data-signal data-signal-schedule="{{ site.contact.schedule }}" aria-label="{{ page.signal.label | escape }}">
+  <figure class="signal wrap" data-signal data-signal-schedule="{{ site.contact.schedule }}" aria-label="{{ page.signal.label | escape }}">
     <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="{{ page.signal.title | escape }}" aria-describedby="signal-hint">
       <div class="signal__head" data-signal-head><span class="signal__time mono" data-signal-time>00:00.0</span></div>
     </div>
@@ -57,7 +56,7 @@ layout: base
         <span class="signal__title">{{ page.signal.title | escape }}</span>
         <span id="signal-hint"><span aria-hidden="true">Fig. 1 · </span>Drag to explore<span class="sr-only"> or use the arrow keys to step through the conversation</span></span>
       </span>
-      <span class="signal__text" data-signal-text data-default="{{ page.signal.caption | escape }}" aria-hidden="true">{{ page.signal.caption }}</span>
+      <span class="signal__captions" data-signal-text><span class="signal__text is-current">{{ page.signal.caption | escape }}</span></span>
       <button type="button" class="signal__btn" data-signal-play hidden></button>
     </figcaption>
     <script type="application/json" data-signal-data>{{ page.signal.turns | jsonify }}</script>
@@ -83,7 +82,7 @@ layout: base
         </ul>
       </div>
       <div class="about__body">
-        {{ summary }}
+        {{ r.basics.summary | markdownify }}
       </div>
     </div>
   </div>
@@ -195,7 +194,7 @@ layout: base
     {% include sec-head.html no="06" title="Writing" id="writing-title" aux="All writing" aux_url="/writing/" %}
     <ol class="posts">
       {%- for post in site.data.medium_posts limit: 5 %}
-      {% include post-row.html post=post excerpt=true thumb=true %}
+      {% include post-row.html post=post %}
       {%- endfor %}
     </ol>
   </div>

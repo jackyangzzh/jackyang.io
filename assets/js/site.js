@@ -55,7 +55,10 @@ function toggleTheme(origin) {
 function theme() {
   syncThemeUI();
   osDark.addEventListener("change", syncThemeUI);
-  $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", (e) => toggleTheme(e.detail ? b : null)));
+  $$("[data-theme-toggle]").forEach(b => {
+    b.addEventListener("click", e => toggleTheme(e.detail ? b : null));
+    b.hidden = false;
+  });
 }
 
 function header() {
@@ -72,35 +75,31 @@ function menu() {
   if (!btn || !panel) return;
   const background = $$("main, footer, .skip");
   let previousInert = [];
-  btn.checked = false;
-  panel.inert = true;
-  const isOpen = () => btn.getAttribute("aria-expanded") === "true";
-  const set = (open) => {
-    if (open === isOpen()) return;
-    btn.checked = open;
-    btn.setAttribute("aria-expanded", String(open));
-    root.classList.toggle("menu-open", open);
-    if (open) {
-      previousInert = background.map((element) => element.inert);
-      background.forEach((element) => { element.inert = true; });
+  const sync = () => {
+    btn.setAttribute("aria-expanded", String(btn.checked));
+    if (btn.checked) {
       panel.inert = false;
-      panel.hidden = false;
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (isOpen()) panel.classList.add("is-open"); }));
+      previousInert = background.map(element => element.inert);
+      background.forEach((element) => { element.inert = true; });
     } else {
-      background.forEach((element, index) => { element.inert = previousInert[index]; });
+      previousInert.forEach((inert, index) => { background[index].inert = inert; });
       if (panel.contains(document.activeElement) || document.activeElement === btn) {
         (btn.getClientRects().length ? btn : $(".hd__mark")).focus();
       }
       panel.inert = true;
-      panel.classList.remove("is-open");
-      setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 200);
     }
   };
-  btn.addEventListener("change", () => set(btn.checked));
-  panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  const close = () => {
+    if (!btn.checked) return;
+    btn.checked = false;
+    sync();
+  };
+  sync();
+  btn.addEventListener("change", sync);
+  panel.addEventListener("click", e => { if (e.target.closest("a")) close(); });
   document.addEventListener("keydown", (e) => {
-    if (!isOpen() || $("dialog[open]")) return;
-    if (e.key === "Escape") { set(false); btn.focus(); }
+    if (!btn.checked || $("dialog[open]")) return;
+    if (e.key === "Escape") { close(); btn.focus(); }
     else if (e.key === "Tab") {
       const controls = $$("[data-hd] a[href], [data-hd] button, [data-menu-toggle], [data-menu] a[href]")
         .filter((element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length && !element.closest("[inert]"));
@@ -113,56 +112,8 @@ function menu() {
       }
     }
   });
-  matchMedia("(min-width: 56em)").addEventListener("change", (e) => { if (e.matches && isOpen()) set(false); });
-  return () => set(false);
-}
-
-// One 2px line under the current option that glides to whatever is hovered
-// or focused: the leading edge moves first, the trailing edge 140ms later.
-function tracks() {
-  $$("[data-track]").forEach((track) => {
-    const line = document.createElement("span");
-    line.className = "track__line";
-    line.setAttribute("aria-hidden", "true");
-    track.append(line);
-    track.classList.add("has-line");
-
-    const options = $$(":scope > li > a, :scope > li > button", track);
-    const current = () => options.find(a => a.matches('[aria-current], [aria-pressed="true"]'));
-    let shown = null;
-    let pointerIn = false;
-
-    const place = (el, instant) => {
-      if (!el || !el.offsetWidth) { line.classList.remove("is-on"); shown = null; return; }
-      const tr = track.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      const prev = shown && shown.isConnected ? shown.getBoundingClientRect() : null;
-      const dir = prev ? Math.sign(r.left - prev.left) : 0;
-      line.style.setProperty("--lag-l", dir > 0 ? ".14s" : "0s");
-      line.style.setProperty("--lag-r", dir < 0 ? ".14s" : "0s");
-      const jump = instant || !shown;
-      if (jump) line.classList.add("is-instant");
-      line.style.left = `${r.left - tr.left}px`;
-      line.style.right = `${tr.right - r.right}px`;
-      if (jump) { void line.offsetWidth; line.classList.remove("is-instant"); }
-      line.classList.add("is-on");
-      shown = el;
-    };
-    const rest = () => place(current());
-
-    track.addEventListener("pointerover", (e) => {
-      pointerIn = true;
-      const a = e.target.closest("a, button");
-      if (a && track.contains(a)) place(a);
-    });
-    track.addEventListener("pointerleave", () => { pointerIn = false; rest(); });
-    // Keyboard focus places the line at once; only the pointer makes it glide.
-    track.addEventListener("focusin", (e) => place(e.target.closest("a, button"), e.target.matches(":focus-visible")));
-    track.addEventListener("focusout", () => setTimeout(() => { if (!track.contains(document.activeElement)) rest(); }, 0));
-    track.addEventListener("track:update", () => { if (!pointerIn && !track.querySelector(":focus-visible")) rest(); });
-    new ResizeObserver(() => place(current(), true)).observe(track);
-    document.fonts.ready.then(() => place(current(), true));
-  });
+  matchMedia("(min-width: 56em)").addEventListener("change", (e) => { if (e.matches) close(); });
+  return close;
 }
 
 // The image you click travels into the case-study hero. Only one element
@@ -249,6 +200,5 @@ cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu });
 
 afterPaint(() => {
   header();
-  tracks();
   turn();
 });

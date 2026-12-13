@@ -30,7 +30,7 @@ Jack is a software engineer who connects low-latency systems with generative mod
 
 - Built as a static Jekyll site (`_config.yml`, `_layouts`, `_includes`, `_sass`) with a `projects` collection (`_projects/*.md`). It deploys on Netlify (`netlify.toml`).
 - Résumé data lives in `_data/resume.yml`, using the JSON Resume schema. It feeds the site and the Person structured data.
-- Writing comes mostly from Medium, through a cached feed (`_data/medium_posts_cache.json`), and a monthly GitHub Action rebuilds the site.
+- Writing builds from `_data/medium_posts_cache.json`. Run `npm run refresh:writing` after publishing on Medium, review the new entries and commit the archive. Existing entries keep their edited excerpts. The monthly GitHub Action rebuilds date-dependent content.
 - Sections: About/home, Experience, Projects (professional, research, personal), and Writing.
 - **Claim discipline (binding):** every claim about Jack comes from `_data/resume.yml` at the level stated there ("works on", "key contributor", "under review"/"under consideration"). Do not add invented praise, metrics, testimonials, or upgraded claim levels.
 - Not established as product requirements: a specific performance budget, a WCAG level, and print parity with the résumé PDF. The repo has Lighthouse scripts and `_print.scss`, but the user has not made either one binding.
@@ -45,7 +45,7 @@ Jack is a software engineer who connects low-latency systems with generative mod
 - Résumé: `assets/Jack_Yang_Resume.pdf`. Structured data: `_data/resume.yml`.
 - Papers: `assets/files/Breaking Binocular Redundancy.pdf`, `assets/files/too-late-to-rely.pdf`.
 - Case studies: FakeHaul, Holos, Microsoft Mesh, Robot Control Through VR, Project Virtualso, and Optics Research in VR (`_projects/`).
-- Press, as stated in the résumé: FakeHaul was covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*, and its monthly visitors grew 18x in two months (828 to 14,375); see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
+- Press, as stated in the résumé: FakeHaul was covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*, and its monthly visitors grew 17.4× in two months (828 to 14,375); see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
 - Images: project imagery in `assets/img/projects/`, the portrait in `assets/img/profile*.webp`, and the link-preview card in `assets/img/og-card.png`.
 - Absent, and not to be fabricated: testimonials, quotes from colleagues, and usage metrics beyond those in the résumé.
 

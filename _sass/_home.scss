@@ -220,7 +220,9 @@
   color: var(--ink);
   text-wrap: balance;
 }
-.signal__text {
+.signal__captions {
+  display: grid;
+  min-width: 0;
   flex: 1;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -307,6 +309,9 @@
 .signal.is-agent .signal__time { background: var(--signal); color: var(--on-signal); }
 
 .signal__text {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  &.is-current { visibility: visible; }
   b {
     font-weight: 500;
     margin-right: phi(-1, 1em);
@@ -325,8 +330,7 @@
   @include hover { &:hover { color: var(--signal-text); text-decoration-thickness: 2px; } }
 }
 .signal__text.is-live .signal__cta:not(:has(.is-said)) {
-  text-decoration-color: transparent;
-  pointer-events: none;
+  visibility: hidden;
 }
 .signal__btn {
   display: inline-flex;
@@ -360,20 +364,20 @@
 }
 .signal__text.is-over { color: var(--ink-2); }
 // Playing: the meter trails the line, shown only while the room is quiet.
-.signal__text.is-live .signal__meter {
+.signal__text:not(.is-gap) .signal__meter {
   margin: -2px 0 0 phi(-.5, 1em);
   opacity: 0;
   transition: opacity .2s;
 }
 .signal__text.is-wait .signal__meter { opacity: 1; }
-.signal__text .w { opacity: 0; transition: opacity .14s; }
-.signal__text .w.is-said { opacity: 1; }
+.signal__text.is-live .w { opacity: 0; }
+.signal__text.is-live .w.is-said { opacity: 1; transition: opacity .14s; }
 // Phones: Fig. 1 and the controls share the first row, the line gets its own.
 .signal__cap { align-items: center; padding-top: phi(-2); }
 @include down($md) {
   .signal__cap { flex-wrap: wrap; gap: phi(-3) phi(-1.5); }
   .signal__fig { flex: 1; }
-  .signal__text { order: 3; flex-basis: 100%; }
+  .signal__captions { order: 3; flex-basis: 100%; }
 }
 
 // Section scaffolding
@@ -717,10 +721,9 @@
     &:focus-visible, &.is-active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--signal); }
     @include hover { &:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--signal); } }
   }
-  &.is-tight .tl__label { opacity: 0; }
 }
 
-.tl__label { position: relative; z-index: 1; }
+.tl__label { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; }
 .tl__future {
   position: absolute;
   top: 0;

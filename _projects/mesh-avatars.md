@@ -1,6 +1,7 @@
 ---
 weight: 0
 title: 'Microsoft Mesh'
+seo_title: 'Microsoft Mesh — Shared UI & Avatar Pipeline'
 highlight:
   text: Satya Nadella showed my outfit picker at Ignite
   target: ignite-demo
@@ -30,7 +31,7 @@ links:
     url: https://support.microsoft.com/en-us/office/customize-your-avatar-in-microsoft-teams-be6a9703-f03d-4eb5-9908-995fdc5c91a8
 
 ---
-I worked on Microsoft Mesh from June 2022 to September 2024, across the **full Avatars stack and shared UI on mobile, desktop, and AR/VR devices**. That covered how people create their avatar, how it looks and moves once they're in a meeting, and the interface around it.
+I worked on Microsoft Mesh from June 2022 to September 2024, spanning the **full Avatars stack and shared UI across mobile, desktop, and AR/VR devices**. That covered how people customize an avatar, how it looks and moves in a live meeting, and the interface around it.
 
 Mesh has since become **[Teams Immersive](https://www.microsoft.com/en-us/microsoft-teams/immersive)**. Everything here is about the earlier Mesh generation I worked on; the diagrams borrow Microsoft's current product imagery to illustrate it.
 
@@ -38,19 +39,19 @@ Mesh has since become **[Teams Immersive](https://www.microsoft.com/en-us/micros
 
 ## One avatar, several runtimes
 
-We wanted to bring more body language and a sense of shared space into meetings, and you should be able to recognize the same person whether they show up in a Teams meeting tile, a desktop immersive event, or VR.
+The goal was to bring body language and a sense of shared space into meetings—and make sure the same person stays recognizable whether they appear in a Teams meeting tile, a desktop immersive event, or a VR headset.
 
-The difficulty is that those experiences have very **different performance budgets and input models**. A meeting tile is mostly about the face. A crowded 3D event has many moving characters, and a headset adds stereo rendering. Therefore, the avatar had to adapt to each surface without turning into a different person. My mobile work sat inside that same Avatars and shared UI scope, though the features available varied by client.
+The hard part is that each surface comes with a **different performance budget and input model**. A meeting tile is mostly a close-up of the face. A crowded 3D event puts dozens of moving characters on screen at once, and a headset doubles the rendering load for stereo. The avatar had to adapt to every surface without turning into a different person. My mobile work lived inside that same Avatars and shared UI scope, though available features varied by client.
 
 {% include project-video.html id="Pk5BVxlKL5w" title="Avatars in Microsoft Teams" %}
 
 ## An editor with a responsive preview
 
-I built the **main editor for bodies, faces, hair, outfits, and accessories**, working with design and art teams. We needed enough choice for people to represent themselves without making the first visit overwhelming. I also tuned loading and asset swaps to **keep the live preview responsive** within the memory limits of lower-end hardware.
+I built the **main customization editor for bodies, faces, hair, outfits, and accessories**, working closely with design and art teams. The balance was offering enough range for people to represent themselves without making a first visit feel overwhelming. I also tuned asset loading and swaps to **keep the live preview responsive** inside the memory limits of lower-end hardware.
 
-The preview is where the UI meets the avatar pipeline. Say someone clicks through three outfits quickly. The clicks arrive in order, but the asset loads may not finish in order, so the latest choice has to win even when an earlier load lands after it. Meanwhile, the old and new assets sit in memory together for a moment.
+The preview is where UI engineering meets the rendering pipeline. If someone clicks through three outfits in a second, the clicks arrive in order—but the asset loads may not. The latest choice has to win even when an earlier load finishes after it, while old and new assets briefly share memory at the same time.
 
-The catalog also keeps changing after launch, and a saved avatar has to still make sense when assets and colors change underneath it. Microsoft's [May 2024 release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md), for example, describe a wardrobe refresh that changed some clothing colors.
+The catalog also keeps changing after launch, and a saved avatar still has to make sense when assets and colors change underneath it. Microsoft's [May 2024 release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md), for example, describe a wardrobe refresh that changed some clothing colors.
 
 <figure id="ignite-demo">
 <img src="/assets/img/projects/mesh-avatars-outfit-selection.webp" srcset="/assets/img/projects/mesh-avatars-outfit-selection-480.webp 480w, /assets/img/projects/mesh-avatars-outfit-selection-720.webp 720w, /assets/img/projects/mesh-avatars-outfit-selection-960.webp 960w, /assets/img/projects/mesh-avatars-outfit-selection-1440.webp 1440w, /assets/img/projects/mesh-avatars-outfit-selection.webp 1694w" sizes="(min-width: 86em) 52rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, 100vw" alt="Microsoft Teams avatar builder showing the Choose an outfit step on a large screen behind Satya Nadella during a Microsoft presentation" loading="lazy" decoding="async" width="1694" height="948">
@@ -81,7 +82,7 @@ I engineered **UXTools, the shared UI framework** behind Microsoft Mesh, and it 
 
 Choosing an outfit should mean the same thing whether someone taps it, clicks it, or reaches for it in 3D. So the part we shared across devices was the action and its state: what's selected, what has focus, whether the action is available, and what feedback comes after. The device only decides how someone gets there.
 
-The differences show up in the details. A mouse can hover before clicking, but a finger can't, so touch targets have to work without hover. A keyboard user needs a predictable focus order, and a hand or controller in VR needs targets and feedback that stay readable in space. A shared control has to carry all of that through selection, disabled states, and focus changes. In my experience, that is most of the work; making a button look the same everywhere is the easy part.
+The real differences show up in the details. A mouse can hover before clicking, while a finger can't—so touch targets have to communicate affordance without hover. Keyboard users need a predictable focus order, and hand or controller interaction in VR needs targets and feedback that stay legible in 3D space. A shared control has to carry all of that cleanly through selection, disabled states, and focus changes. In practice, that is most of the work; making a button look the same everywhere is the easy part.
 
 {% include diagram.html
   src="/assets/img/projects/mesh/02-shared-interaction.svg"
@@ -113,8 +114,8 @@ Level of detail has its own catch. Dropping detail on distant avatars saves time
 
 ## Shipping every week
 
-I supported **weekly avatar and editor releases in more than 20 languages** for millions of users. With a shared toolkit, one component change can reach several clients, input methods, themes, and translated layouts in the same release. Accessibility is part of that same contract: people need to reach a control, understand its state, and operate it with whatever input they have. Microsoft's [June 2024 release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md) include a keyboard-navigation fix for the avatar customization sliders, and a slider you can't reach by keyboard makes part of the editor unusable for someone who relies on one.
+I supported **weekly avatar and editor releases in more than 20 languages** for millions of users. With a shared toolkit, a single component change reaches multiple clients, input modalities, themes, and localized layouts in the same ship cycle. Accessibility is part of that contract: people need to reach a control, understand its state, and operate it with whatever input they use. Microsoft's [June 2024 release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md) highlight a keyboard-navigation fix for the customization sliders—because a slider you can't reach by keyboard locks keyboard users out of part of the editor.
 
 ## What stayed with me
 
-I came to Mesh interested in graphics, and I left with much more respect for the things people only notice when they break: **input routing, asset budgets, localization, and accessibility**. In a crowded event, every small cost gets multiplied by the number of people in the room. That attention to reliability still shapes the AI systems I work on today.
+I joined Mesh interested in graphics, and left with deep respect for the systems people only notice when they break: **input routing, asset budgets, localization, and accessibility**. In a crowded room, every small cost multiplies by the number of people in it. That discipline around reliability still shapes the real-time AI systems I build today.

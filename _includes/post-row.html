@@ -1,4 +1,4 @@
-{%- comment -%}One Medium post. Params: post, excerpt (bool), thumb (bool){%- endcomment -%}
+{%- comment -%}One Medium post. Param: post{%- endcomment -%}
 {%- assign post = include.post -%}
 {%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | truncatewords: 28, "…" | strip -%}
 <li class="post">
@@ -12,11 +12,11 @@
     </span>
     <span class="post__main">
       <span class="post__title">{{ post.title | escape }}</span>
-      {%- if include.excerpt and excerpt != "" %}
+      {%- if excerpt != "" %}
       <span class="post__excerpt">{{ excerpt | escape }}</span>
       {%- endif %}
     </span>
-    {%- if include.thumb and post.thumbnail %}
+    {%- if post.thumbnail %}
     <span class="post__thumb"><img src="{{ post.thumbnail | escape }}" alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
     {%- endif %}
   </a>

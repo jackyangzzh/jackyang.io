@@ -1,7 +1,7 @@
 name: Monthly rebuild
 
 # The site stamps build-time dates: the timeline's "Now" marker and current-role
-# bars, the footer year, and the Medium posts on Writing. Rebuilding Netlify
+# bars and the footer year. Rebuilding Netlify
 # once a month keeps them current when nothing else has been pushed.
 # Setup: Netlify → Site configuration → Build & deploy → Build hooks → add a
 # hook, then save its URL as the repository secret NETLIFY_BUILD_HOOK.

@@ -1,6 +1,7 @@
 ---
 weight: 2
 title: 'Holos'
+seo_title: 'Holos — AR/VR Training Platform'
 highlight:
   text: Helped secure a $750K U.S. Air Force contract
   target: outcomes
@@ -32,37 +33,37 @@ links:
     url: https://github.com/holosinc/primitivefitting
 
 ---
-I was an AR/VR Interaction Engineer at Holos in Madison, Wisconsin, from February 2019 to May 2022. Over those three years, we **turned one-off XR demos into a reusable training platform**. My work centered on interaction, multiplayer sessions, and getting customer models into usable training scenes.
+I was an AR/VR Interaction Engineer at Holos in Madison, Wisconsin, from February 2019 to May 2022. Over those three years, we **turned one-off XR demos into a reusable training platform**. My work centered on hand interaction, multiplayer sessions, and turning raw customer 3D models into reliable training scenes.
 
 {% include project-video.html id="s3_ax616TCo" title="Holos AR/VR training platform demonstration" %}
 
 ## Capturing what a manual leaves out
 
-An instructor can point to a spot on a component or demonstrate a hand motion that's hard to explain in a manual. We wanted to **capture those details in spatial training**.
+An instructor can point to an exact seam on a component or demonstrate a wrist motion that no flat manual can convey. We wanted to **capture that tacit detail directly in spatial training**.
 
-Building a custom VR app for each procedure took too long and depended on outside developers. Holos combined **3D models and animation with text, images, audio, and video** in spatial lessons. Instructors could arrange those materials around the task they were teaching, **without having to become engineers**.
+Building a custom VR app for every procedure was too slow and depended on outside engineers. Holos combined **3D models and animation with text, images, audio, and video** inside spatial lessons, letting instructors arrange materials right around the task they were teaching—**without writing code**.
 
 Holos's 2017 trailer, from two years before I joined, shows the kind of hand interaction the company was going for:
 
 <figure class="tutorial-demo">
-  <video src="/assets/video/holos/trailer-card-browser.webm" poster="/assets/video/holos/trailer-card-browser-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video data-autoplay="true" aria-label="Holos's 2017 trailer showing a tracked hand operating a floating card browser and hand-based interface."></video>
+  <video src="/assets/video/holos/trailer-card-browser.webm" poster="/assets/video/holos/trailer-card-browser-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Holos's 2017 trailer showing a tracked hand operating a floating card browser and hand-based interface."></video>
   <figcaption>A tracked hand browsing floating cards. From the 2017 trailer.</figcaption>
 </figure>
 
 <figure class="tutorial-demo">
-  <video src="/assets/video/holos/trailer-spatial-interaction.webm" poster="/assets/video/holos/trailer-spatial-interaction-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video data-autoplay="true" aria-label="Holos's 2017 trailer showing tracked hands interacting with floating content and objects in a virtual room."></video>
+  <video src="/assets/video/holos/trailer-spatial-interaction.webm" poster="/assets/video/holos/trailer-spatial-interaction-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Holos's 2017 trailer showing tracked hands interacting with floating content and objects in a virtual room."></video>
   <figcaption>Tracked hands working with content in a virtual room. From the 2017 trailer.</figcaption>
 </figure>
 
 ## What I built
 
-I worked on the **shared simulation layer and networking** for instructor and trainee sessions. Procedures change, so editing a scene and running it needed to be closely connected.
+I worked on the **shared simulation layer and networking** behind instructor and trainee sessions. Because procedures evolve, editing a lesson and running it had to live in the same loop.
 
-- Developed the **multiplayer backend** to synchronize virtual objects across connected headsets.
-- Built **hand interaction in Unity with Leap Motion**, including gesture recognition for grabbing, placing, rotating, and operating training objects.
-- Implemented **object constraints and physics** for assembly and handoffs between users.
-- Created **import workflows** to clean up model scale, pivots, colliders, and interaction settings.
-- Connected authoring to the simulation runtime so **new training content didn't require a separate app**.
+- Built the **multiplayer backend** to synchronize virtual objects and interactions across connected headsets.
+- Engineered **hand interaction in Unity with Leap Motion**, including gesture recognition for grabbing, placing, rotating, and operating training objects.
+- Implemented **object constraints and physics** for multi-step assembly and handoffs between users.
+- Created **3D import workflows** to normalize model scale, pivots, colliders, and interaction metadata.
+- Connected authoring directly to the simulation runtime so **new training modules didn't require a separate app**.
 
 ## Simplifying geometry for interaction
 
@@ -87,19 +88,19 @@ In 2021, I wrote [**Unity and Leap Motion tutorials**](https://github.com/holosi
 I created these **hand-interaction demos** for the tutorial:
 
 <figure class="tutorial-demo">
-  <video src="/assets/video/holos/interaction_objects.webm" poster="/assets/video/holos/interaction_objects-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video data-autoplay="true" aria-label="Hand-interaction demo I created in Unity: tracked hands manipulating virtual objects."></video>
+  <video src="/assets/video/holos/interaction_objects.webm" poster="/assets/video/holos/interaction_objects-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Hand-interaction demo I created in Unity: tracked hands manipulating virtual objects."></video>
   <figcaption><strong>Interaction Objects.</strong> My demo of tracked hands manipulating objects in Unity. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/interaction_objects.gif">Original tutorial GIF ↗</a></figcaption>
 </figure>
 
 <figure class="tutorial-demo">
-  <video src="/assets/video/holos/dynamic_ui.webm" poster="/assets/video/holos/dynamic_ui-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video data-autoplay="true" aria-label="Dynamic UI demo I created in Unity: direct hand interaction with a movable interface."></video>
+  <video src="/assets/video/holos/dynamic_ui.webm" poster="/assets/video/holos/dynamic_ui-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Dynamic UI demo I created in Unity: direct hand interaction with a movable interface."></video>
   <figcaption><strong>Dynamic UI.</strong> My demo of direct hand interaction with a movable interface. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/dynamic_ui.gif">Original tutorial GIF ↗</a></figcaption>
 </figure>
 
 ## Outcomes
 
-I helped turn the early prototypes into a platform used for networked training with **enterprise and government customers**. I also worked with leadership on the product and engineering work that helped Holos secure an approximately [**$750K U.S. Air Force SBIR Phase II contract**](https://www.sbir.gov/awards/180960) in 2019 and a place in the [**2020 Techstars Space Accelerator**](https://www.holos.io/team).
+I helped turn the early prototypes into a platform used for networked training with **enterprise and government customers**. I also worked with leadership on the product and engineering work that helped Holos secure a [**$750K U.S. Air Force SBIR Phase II contract**](https://www.sbir.gov/awards/180960) in 2019 and a place in the [**2020 Techstars Space Accelerator**](https://www.holos.io/team).
 
 The contract's [announced scope](https://www.holos.io/announcements/holos-awarded-750-000-sbir-phase-ii-contract-from-u-s-air-force) included **F-35 maintenance and repair training** with Edwards Air Force Base's 412th Test Wing.
 
-Even though the headset gets most of the attention in XR, at Holos the difference between a convincing demo and a tool someone could train with came down to **asset cleanup, network state, and reliable input**.
+Headsets get most of the attention in XR, but at Holos the gap between an impressive demo and a tool people could actually train with came down to **asset cleanup, network state, and reliable input**.

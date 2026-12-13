@@ -159,7 +159,10 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
 
   // The header button; its hint names the shortcut this platform uses.
   const mac = /mac|iphone|ipad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "");
-  $$("[data-cmdk-open]").forEach((b) => b.addEventListener("click", open));
+  $$("[data-cmdk-open]").forEach(b => {
+    b.addEventListener("click", open);
+    b.hidden = false;
+  });
   if (!mac) $$("[data-cmdk-keys]").forEach((k) => { k.textContent = "Ctrl K"; });
 
   document.addEventListener("keydown", (e) => {

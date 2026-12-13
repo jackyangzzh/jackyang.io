@@ -1,86 +1,93 @@
 [
   {
+    "title": "How I built FakeHaul",
+    "url": "https://jackyangzzh.medium.com/how-i-built-fakehaul-473b2171d634",
+    "date": "2026-11-01",
+    "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*STnNE0Cbl17ATNStCyyy8g.png",
+    "description": "How I built a fake store with 1,800 fictional products and $0.00 checkouts using coding agents and an offline content pipeline—growing monthly visitors 18x in two months with coverage from Fast Company, BBC, and TODAY."
+  },
+  {
     "title": "I leave AI models constantly. I have never once left the platform.",
     "url": "https://jackyangzzh.medium.com/i-leave-ai-models-constantly-i-have-never-once-left-the-platform-2bd1f0b857eb",
     "date": "2026-08-03",
     "thumbnail": "https://cdn-images-1.medium.com/max/636/0*sPOh1uC23l2J4YKt.jpg",
-    "description": "Last week I was using GPT-5.6 Sol to write some code. Too verbose, and the latency was spiking. I killed the session, selected Opus 5 from the dropdown, and asked the exact same question. The whole thing took ten seconds."
+    "description": "Switching models takes ten seconds in a dropdown; leaving the workflow around them is much harder. Why durable advantage in AI lives in the platform and tooling, not any single checkpoint."
   },
   {
     "title": "I built a fake shopping app. Nothing ships. It might be the most useful thing I’ve made.",
     "url": "https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce",
     "date": "2026-07-14",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*EVR7sbPPIbIh4MVvefMDaw.png",
-    "description": "Somewhere around 1am, everyone has almost bought a vegetable chopper. You know the loop. The lightning deal, the countdown timer, the “only 6 left” badge, the coupon you clip like you’ve outsmarted someone. You slide to checkout and feel a little spark. Then a box shows up four days later and it’s the most boring part of the whole experience. Half the time you don’t even remember wanting the thing."
+    "description": "The origin story of FakeHaul: why the dopamine spike of late-night online shopping peaks at checkout—and what happens when you let the ritual finish without the charge or the box."
   },
   {
     "title": "My Top 5 Books of 2025",
     "url": "https://jackyangzzh.medium.com/mt-top-5-books-of-2025-cffeffe6078b",
     "date": "2025-12-13",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*qlt7zewWYlDd0CBiRVe3Pg.jpeg",
-    "description": "Welcome back to my annual reading reflection. As 2025 comes to a close, I am sharing the five books and honorable mentions that most shaped my thinking across history, meaning, leadership, and modern society."
+    "description": "Five books (plus honorable mentions) that shaped how I thought about history, meaning, leadership, and modern society in 2025."
   },
   {
     "title": "Making a Comeback",
     "url": "https://medium.com/antaeus-ar/making-a-comeback-a0fee67d9b2a",
     "date": "2025-05-22",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/0*c5Sk1rmSqKIXXOAP.jpg",
-    "description": "Google I/O 2025 made XR feel relevant again by pairing Android XR with Gemini, turning headsets and glasses into context-aware assistants instead of another short-lived demo cycle."
+    "description": "Why Google I/O 2025 made XR feel relevant again: pairing Android XR with Gemini turns headsets and glasses into context-aware assistants instead of another short-lived demo cycle."
   },
   {
     "title": "My Top 5 Books of 2024",
     "url": "https://jackyangzzh.medium.com/my-top-5-books-of-2024-fec79743f1e6",
     "date": "2025-05-13",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*cHse4EznzDEFA4WgIfLDhg.png",
-    "description": "My 2024 reading list spans memoir, technology, history, and psychology, with each pick offering a different lens on leadership, learning, and how the modern world works."
+    "description": "My 2024 picks across memoir, technology, history, and psychology—each offering a sharper lens on leadership, learning, and how the modern world works."
   },
   {
     "title": "The Spatial Computing Killer App is Finally Here",
     "url": "https://medium.com/antaeus-ar/the-spatial-computing-killer-app-is-finally-here-171b745820e5",
     "date": "2024-05-14",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/0*HTUXSQ65rdHwA6QX",
-    "description": "GPT-4o makes the case that multimodal, low-latency AI could be the first truly compelling everyday use case for AR and VR devices built around world-facing cameras."
+    "description": "How GPT-4o makes the case for multimodal, low-latency AI as the first everyday use case for AR and VR devices built around world-facing cameras."
   },
   {
     "title": "A Week with Vision Pro: Insights and Impressions",
     "url": "https://medium.com/antaeus-ar/a-week-with-vision-pro-insights-and-impressions-8ee86547eed5",
     "date": "2024-02-17",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*lcx4zmfWyC8lJy0lxjhUEA.jpeg",
-    "description": "After a week with Vision Pro, I break down what Apple got right in hardware and spatial computing, where the product still feels early, and who should actually consider buying one."
+    "description": "After a week with Apple Vision Pro, a breakdown of what Apple nailed in hardware and spatial interaction, where the software still feels early, and who it's actually for."
   },
   {
     "title": "My Top 5 Books of 2023",
     "url": "https://jackyangzzh.medium.com/my-top-5-books-of-2023-1f1f29cf82e0",
     "date": "2024-01-03",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/0*Wu75qqMvxDlukl4X",
-    "description": "My 2023 year-end list highlights the books that most influenced how I think about investing, technology, career development, and the future shaped by AI."
+    "description": "The five books from 2023 that most influenced how I think about investing, technology, career growth, and working alongside AI."
   },
   {
     "title": "My Thoughts on XR: Apple vs. Meta",
     "url": "https://medium.com/antaeus-ar/my-thoughts-on-xr-apple-vs-meta-bae73e867c0c",
     "date": "2023-06-09",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*sGb3GVOcBs_h8kN4cRo1ow.jpeg",
-    "description": "Apple and Meta are entering XR from very different positions, and that contrast reveals how ecosystem strategy, privacy, and product focus could shape the next stage of the market."
+    "description": "Apple and Meta enter XR from opposite strengths. How ecosystem strategy, privacy, and product focus are likely to shape the next phase of spatial computing."
   },
   {
     "title": "My Initial Thoughts on Vision Pro",
     "url": "https://medium.com/antaeus-ar/my-initial-thoughts-on-vision-pro-c6b65ab7ad13",
     "date": "2023-06-06",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/0*7BEwRiAXuPA_ogLL.jpg",
-    "description": "Apple Vision Pro brings impressive hardware and renewed energy to XR, but its price, early software story, and familiar interaction model leave open questions about mainstream adoption."
+    "description": "First reactions to Apple Vision Pro: impressive hardware and renewed momentum for XR, weighed against its price, early software story, and open questions around mainstream adoption."
   },
   {
     "title": "My Top 5 Books of 2022",
     "url": "https://jackyangzzh.medium.com/my-top-5-books-of-2022-3d67174d9cae",
     "date": "2022-12-30",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/1*j9qIZ4Y0-tVZVX_zrqlxYw.jpeg",
-    "description": "My 2022 reading recap covers the books that stood out most across entrepreneurship, meaning, relationships, metaverse thinking, and leadership."
+    "description": "Five books from 2022 that stood out across entrepreneurship, meaning, relationships, metaverse thinking, and leadership."
   },
   {
     "title": "The Making of Collect",
     "url": "https://jackyangzzh.medium.com/the-making-of-collect-7b794d934cb4",
     "date": "2022-05-10",
     "thumbnail": "https://cdn-images-1.medium.com/max/1024/0*bF8mh9tnjCy6ooJM",
-    "description": "Collect started as a response to social media fatigue, with user research, storyboarding, prototyping, and testing all focused on helping people connect without endless feed addiction."
+    "description": "Designing Collect in response to social media fatigue—walking through user research, storyboarding, prototyping, and testing a calmer way to stay connected without endless feeds."
   }
 ]

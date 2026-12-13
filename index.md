@@ -1,9 +1,9 @@
 ---
 layout: home
-title: "Software Engineer, Real-Time AI & Agents"
+title: "Jack Yang — Software Engineer, Real-Time AI & Agents"
 description: >
   Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
-  agents for Microsoft 365 Copilot. Previously at Microsoft Mesh.
+  AI agents for M365 Copilot. Previously Microsoft Mesh and Holos.
 # Link-preview card (1200×630): the hero headline, role and waveform.
 image:
   path: /assets/img/og-card.png
@@ -24,8 +24,8 @@ headline_lines:
 # The introduction beside the photo under the headline.
 intro: >
   I'm Jack Yang, a software engineer at Microsoft&nbsp;Teams&nbsp;AI.
-  I work on orchestration, tool execution, context management, and multimodal
-  features that help Microsoft&nbsp;365&nbsp;Copilot keep up with live conversations.
+  I build real-time orchestration, tool execution, context management, and multimodal
+  features that help Microsoft&nbsp;365&nbsp;Copilot follow live conversations—and know when to speak.
 
 # How many projects (by weight) get a card on the home page; the rest are listed.
 featured_count: 3

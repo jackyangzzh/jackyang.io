@@ -60,7 +60,7 @@ export function signal() {
   const stage = $("[data-signal-stage]", fig);
   const head = $("[data-signal-head]", fig);
   const time = $("[data-signal-time]", fig);
-  const text = $("[data-signal-text]", fig);
+  const captions = $("[data-signal-text]", fig);
   const btn = $("[data-signal-play]", fig);
   // Illustrative only: how long a gap must last before the agent may speak.
   const TURN = 0.4;
@@ -115,125 +115,91 @@ export function signal() {
     return `${String(m).padStart(2, "0")}:${sec}`;
   };
 
-  const scheduleUrl = fig.dataset.signalSchedule || "";
-  const ctaPhrase = "book 30 minutes";
-  const linkify = (rawText) => {
-    const safe = esc(rawText);
-    if (!scheduleUrl) return safe;
-    const i = safe.toLowerCase().indexOf(ctaPhrase);
-    if (i < 0) return safe;
-    return `${safe.slice(0, i)}<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${safe.slice(i, i + ctaPhrase.length)}</a>${safe.slice(i + ctaPhrase.length)}`;
-  };
-  const said = (seg) => `<b>${esc(seg.who === "agent" ? "Agent" : seg.who)}</b>“${seg.who === "agent" ? linkify(seg.text) : esc(seg.text)}”`;
-  const METER = '<span class="signal__meter"><i></i></span>';
-  const paint = (el, seg) => {
-    if (!seg) {
-      el.className = "signal__text";
-      el.textContent = text.dataset.default;
-    } else if (seg.gap) {
-      const len = seg.end - seg.start;
-      el.className = `signal__text is-gap${len >= TURN ? " is-over" : ""}`;
-      el.innerHTML = `<span class="signal__meter" style="--p:${Math.min(1, len / TURN)}"><i></i></span>${esc(seg.text || "Pause")}`;
+  // All lines share one grid cell. The tallest reserves space at any font size.
+  const intro = $(".signal__text", captions);
+  const meter = '<span class="signal__meter"><i></i></span>';
+  const schedule = fig.dataset.signalSchedule;
+  for (const seg of segments) {
+    const el = document.createElement("span");
+    el.className = "signal__text";
+    seg.el = el;
+    if (seg.gap) {
+      const length = seg.end - seg.start;
+      seg.label = seg.text || "Pause";
+      el.classList.add("is-gap");
+      el.classList.toggle("is-over", length >= TURN);
+      el.style.setProperty("--p", Math.min(1, length / TURN));
+      el.innerHTML = meter + esc(seg.label);
     } else {
-      el.className = `signal__text${seg.who === "agent" ? " is-agent" : ""}`;
-      el.innerHTML = said(seg);
+      const agent = seg.who === "agent";
+      const speaker = agent ? "Agent" : seg.who;
+      seg.label = `${speaker}: ${seg.text}`;
+      el.classList.toggle("is-agent", agent);
+      const words = `“${seg.text}”`.split(" ");
+      const start = agent && schedule ? words.findIndex((_, i) =>
+        words.slice(i, i + 3).join(" ").toLowerCase().startsWith("book 30 minutes")) : -1;
+      const spans = words.map(word => `<span class="w">${esc(word)}</span>`);
+      if (start >= 0) {
+        spans[start] = `<a class="signal__cta" href="${esc(schedule)}" rel="noopener">` + spans[start];
+        spans[start + 2] += "</a>";
+      }
+      el.innerHTML = `<b>${esc(speaker)}</b>${spans.join(" ")}${meter}`;
+      seg.words = $$(".w", el);
     }
-  };
-  let cur = null;
-  const caption = (seg) => {
-    if (seg === cur) return;
-    cur = seg;
-    fig.classList.toggle("is-agent", seg?.who === "agent" || (seg?.gap && seg.end - seg.start >= TURN));
-    paint(text, seg);
-    stage.setAttribute("aria-valuetext", !seg ? text.dataset.default : seg.gap ? seg.text || "Pause" : `${seg.who === "agent" ? "Agent" : seg.who}: ${seg.text}`);
-  };
-  // Live caption: words stream in as the line is spoken, then the line stays
-  // through the gap after it, where a meter fills toward the turn threshold.
-  // The whole line is laid out up front (unsaid words transparent), so
-  // nothing reflows as the words arrive.
-  let liveLine = null;
-  let wordEls = [];
+    captions.append(el);
+  }
+
+  let current = intro;
   let shown = 0;
-  const liveCaption = (seg, seconds) => {
-    cur = undefined;
-    const line = seg.gap ? segments[segments.indexOf(seg) - 1] : seg;
-    if (line !== liveLine) {
-      fig.classList.toggle("is-agent", line.who === "agent");
-      liveLine = line;
-      shown = 0;
-      const ws = line.text.split(" ");
-      const last = ws.length - 1;
-      text.className = `signal__text is-live${line.who === "agent" ? " is-agent" : ""}`;
-      let ctaStart = -1;
-      let ctaEnd = -1;
-      if (line.who === "agent" && scheduleUrl) {
-        const phraseWords = ctaPhrase.split(" ");
-        for (let i = 0; i <= ws.length - phraseWords.length; i++) {
-          const match = phraseWords.every((pw, j) => ws[i + j].toLowerCase().replace(/[^a-z0-9]/g, "") === pw);
-          if (match) { ctaStart = i; ctaEnd = i + phraseWords.length - 1; break; }
-        }
+  function caption(seg, live) {
+    const playing = live !== undefined;
+    // During a pause the last speaker stays visible alongside the meter.
+    const line = playing && seg.gap ? segments[segments.indexOf(seg) - 1] : seg;
+    const el = line?.el ?? intro;
+    if (current !== el || current.classList.contains("is-live") !== playing) {
+      current.classList.remove("is-current", "is-live", "is-wait");
+      current = el;
+      el.classList.add("is-current");
+      el.classList.toggle("is-live", playing);
+      if (line?.words) {
+        el.classList.remove("is-over");
+        for (const word of line.words) word.classList.remove("is-said");
+        shown = 0;
       }
-      const rendered = ws.map((w, i) => {
-        const span = `<span class="w">${i ? "" : "“"}${esc(w)}${i === last ? "”" : ""}</span>`;
-        if (i === ctaStart && i === ctaEnd) return `<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${span}</a>`;
-        if (i === ctaStart) return `<a class="signal__cta" href="${esc(scheduleUrl)}" rel="noopener">${span}`;
-        if (i === ctaEnd) return `${span}</a>`;
-        return span;
-      }).join(" ");
-      text.innerHTML = `<b>${esc(line.who === "agent" ? "Agent" : line.who)}</b>${rendered}${METER}`;
-      wordEls = $$(".w", text);
+      fig.classList.toggle("is-agent", line?.who === "agent" || el.classList.contains("is-over"));
     }
-    // Words land across the first 70% of the line: quick, like speech.
-    const n = seg.gap ? wordEls.length : Math.ceil((wordEls.length * (seconds - seg.start)) / ((seg.end - seg.start) * 0.7));
-    for (; shown < Math.min(n, wordEls.length); shown++) wordEls[shown].classList.add("is-said");
-    if (!seg.gap) return;
-    const elapsed = seconds - seg.start;
-    text.classList.add("is-wait");
-    text.classList.toggle("is-over", elapsed >= TURN);
-    fig.classList.toggle("is-agent", elapsed >= TURN);
-    text.lastChild.style.setProperty("--p", Math.min(1, elapsed / TURN).toFixed(3));
-  };
-  // Reserve the height of the longest line at this width, so scrubbing
-  // never moves the page below the figure.
-  const fitCaption = () => {
-    // Measure all variants in one layout, including the live pause meter.
-    const captionWidth = text.getBoundingClientRect().width;
-    const probes = [];
-    for (const seg of [null, ...segments]) {
-      const probe = document.createElement("span");
-      probe.setAttribute("aria-hidden", "true");
-      probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;width:${captionWidth}px`;
-      paint(probe, seg);
-      probes.push(probe);
-      if (seg && !seg.gap) {
-        const live = probe.cloneNode(true);
-        live.classList.add("is-live");
-        live.insertAdjacentHTML("beforeend", METER);
-        probes.push(live);
-      }
+    if (!playing) return;
+    const elapsed = live - seg.start;
+    // Words land across the first 70% of the line.
+    const count = line.words.length;
+    const n = seg.gap ? count : Math.ceil(count * elapsed / ((seg.end - seg.start) * 0.7));
+    for (; shown < Math.min(n, count); shown++) line.words[shown].classList.add("is-said");
+    if (seg.gap) {
+      el.classList.add("is-wait");
+      el.classList.toggle("is-over", elapsed >= TURN);
+      fig.classList.toggle("is-agent", elapsed >= TURN);
+      el.lastChild.style.setProperty("--p", Math.min(1, elapsed / TURN).toFixed(3));
     }
-    text.parentNode.append(...probes);
-    const max = Math.max(...probes.map(el => el.getBoundingClientRect().height));
-    probes.forEach(el => el.remove());
-    text.style.minHeight = `${Math.ceil(max)}px`;
-  };
+  }
 
   // During playback (`live`) the wave and playhead are already moving as
   // animations; this then only keeps the timestamp and caption in step.
   const show = (x, live) => {
     if (!width) return;
     x = Math.max(0, Math.min(width, x));
-    if (!live) place(x);
+    if (live === undefined) place(x);
     const seconds = (x / width) * total;
     const label = stamp(seconds);
     if (time.textContent !== label) time.textContent = label;
+    const value = seconds.toFixed(1);
+    if (stage.getAttribute("aria-valuenow") !== value) stage.setAttribute("aria-valuenow", value);
     time.style.transform = x < 32 ? "translate(0, -6px)" : x > width - 32 ? "translate(-100%, -6px)" : "translate(-50%, -6px)";
-    if (live !== undefined) return liveCaption(segmentAt(live), live);
-    stage.setAttribute("aria-valuenow", seconds.toFixed(1));
-    caption(segmentAt(Math.min(seconds, total - 0.001)));
+    const seg = segmentAt(live ?? seconds);
+    if (stage.getAttribute("aria-valuetext") !== seg.label) stage.setAttribute("aria-valuetext", seg.label);
+    caption(seg, live);
   };
   const reset = () => {
-    if (state === "playing") return;
+    if (state === "playing" || captions.contains(document.activeElement)) return;
     if (state === "paused") return show(playhead / total * width);
     fig.classList.remove("is-scrub", "is-agent");
     if (width) {
@@ -241,6 +207,8 @@ export function signal() {
       time.style.transform = "translate(-100%, -6px)";
     }
     caption(null);
+    stage.setAttribute("aria-valuenow", playhead.toFixed(1));
+    stage.setAttribute("aria-valuetext", playhead ? segmentAt(playhead).label : intro.textContent);
   };
 
   /* Playback */
@@ -281,7 +249,6 @@ export function signal() {
     clearTimeout(doneTimer);
     halt();
     if (state === "ended") playhead = 0;
-    liveLine = null;
     fig.classList.add("is-scrub");
     from = playhead;
     const timing = { duration: (total - playhead) * 1000, easing: "linear", fill: "forwards" };
@@ -299,6 +266,7 @@ export function signal() {
   };
   const finish = () => {
     stop("ended");
+    show(width);
     // Rest on the last line a moment, then hand the figure back (unless the
     // visitor is hovering the figure, e.g. to click "book 30 minutes").
     doneTimer = setTimeout(() => {
@@ -367,8 +335,6 @@ export function signal() {
   setBtn();
   build();
   reset();
-  fitCaption();
-  if (document.fonts.status === "loading") document.fonts.ready.then(fitCaption);
   let rt = 0;
   // The observer reports once on observe(); the stage was just built at that size.
   new ResizeObserver(([en]) => {
@@ -380,7 +346,6 @@ export function signal() {
       if (on) stop("held");
       build();
       if (on) play(); else reset();
-      fitCaption();
     });
   }).observe(stage);
 

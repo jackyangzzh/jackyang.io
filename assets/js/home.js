@@ -3,12 +3,11 @@ import { signal } from "./lib/signal.js";
 import { bindAnimation } from "./lib/playback.js";
 import { timeline } from "./lib/timeline.js";
 
-// The travelling line follows the home sections. Projects and Writing
+// The current navigation link follows the home sections. Projects and Writing
 // still open their full indexes.
 function sectionSpy() {
   const links = $$("a[data-section]");
-  const track = $(".hd__nav [data-track]");
-  const sections = $$("[data-section]", track).map(a => document.getElementById(a.dataset.section)).filter(Boolean);
+  const sections = $$(".hd__nav [data-section]").map(a => document.getElementById(a.dataset.section)).filter(Boolean);
   let active;
   const setHere = (id) => {
     if (id === active) return;
@@ -17,10 +16,8 @@ function sectionSpy() {
       if (a.dataset.section === id) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
     });
-    track.dispatchEvent(new Event("track:update"));
   };
-  // While a click's smooth scroll is in flight, the clicked item keeps the
-  // line instead of the line tracking every section scrolled past.
+  // While a click's smooth scroll is in flight, keep the clicked link active.
   let locked = false;
   let lockTimer = 0;
   const unlock = () => { clearTimeout(lockTimer); locked = false; update(); };

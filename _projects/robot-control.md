@@ -1,6 +1,7 @@
 ---
 weight: 6
 title: 'Robot Control Through VR'
+seo_title: 'Robot Control Through VR — UR5 Teleoperation & ROS'
 highlight:
   text: Watch a lab experiment replayed in VR
   target: lab-replay
@@ -26,15 +27,15 @@ links:
     url: https://www.youtube.com/watch?v=LLw-ksfGENA
 
 ---
-I was a graphics researcher in the UW Graphics Group from September 2020 to May 2022. There, I built a **real-time VR control loop** that maps hand movements to a UR5 robotic arm. When the pandemic interrupted lab access, I also built a Unity tool for **replaying arm motion from 15+ lab-experiment datasets**. Starting from an existing desktop demo, I integrated **Vive input, ROS communication, RelaxedIK, and Unity motion playback**.
+I was a graphics researcher in UW–Madison's Graphics Group from September 2020 to May 2022. I built a **real-time VR control loop** mapping hand movements to a UR5 robotic arm, and when the pandemic cut off lab access, I added a Unity playback tool for **replaying arm motion from 15+ lab-experiment datasets**. Building on an existing desktop demo, I integrated **Vive input, ROS communication, RelaxedIK, and Unity motion playback**.
 
 {% include project-video.html id="vwSFuWbTOUY" title="VR Robot Control Demonstration" %}
 
 ## From hand movement to joint motion
 
-When the operator moves the Vive controller, Unity on Windows sends a position goal through **ROS# and rosbridge** to RelaxedIK on Linux. The joint angles come back the same way and animate the arm model. Replay takes a second path: recorded joint values drive local animation clips, so it doesn't need the solver at all.
+When the operator moves the Vive controller, Unity on Windows sends a position goal over **ROS# and rosbridge** to RelaxedIK on Linux; the solved joint angles return along the same bridge to animate the arm model. Replay bypasses the solver altogether, driving local animation clips straight from recorded joint values.
 
-I didn't write the inverse kinematics. **RelaxedIK supplied the solver**, which relaxes pose accuracy when it competes with smooth, continuous, collision-free joint motion. My work was connecting it to the VR interaction and the visualization.
+I didn't write the inverse kinematics—**RelaxedIK supplied the solver**, trading exact pose matching for smooth, continuous, collision-free joint motion. My job was bridging it to real-time VR interaction and 3D visualization.
 
 {% include diagram.html
   src="/assets/img/projects/robot-control/01-system-architecture.svg"
@@ -60,6 +61,6 @@ A clutch switches between following the controller and holding the target, so th
 
 After lab access stopped, I shifted to inspecting earlier experiments in VR. The importer maps six recorded arm angles and a gripper value onto the UR5 model and builds Unity animation curves from them, with restart and slider-seek controls.
 
-It reconstructs the motion, but not the timing. The importer spreads the rows evenly across about ten seconds instead of using the recorded timestamps, so **the original timing is lost**, and the arm and gripper don't play back fully in sync. If I picked this up again, the first thing I would add is one clock, based on the recorded time, for both.
+It reconstructs the path, but not the original timing. The importer distributes rows evenly across roughly ten seconds instead of reading recorded timestamps, so **the true tempo is lost** and the arm and gripper can drift out of sync. If I revisited the tool, my first fix would be a single shared clock driven by the recorded timestamps.
 
 {% include project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" anchor=page.highlight.target %}

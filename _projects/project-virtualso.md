@@ -1,6 +1,7 @@
 ---
 weight: 4
 title: 'Project Virtualso'
+seo_title: 'Project Virtualso — Voice AI in AR/VR'
 highlight:
   text: Watch the virtual interview demo
   target: interview-demo
@@ -26,17 +27,15 @@ links:
   - title: Presentation demo
     url: https://www.youtube.com/watch?v=3KgdJZlMepo
 ---
-I started Virtualso in 2020 while studying Communication and building in Unity. I wanted to bring those interests together through **interview and presentation practice in AR/VR**. Rehearsing an answer is one thing; saying it while an interviewer waits, or a room of people watches, adds a different kind of pressure.
+I started Virtualso in 2020 while double-majoring in Computer Science and Communication and building in Unity. I wanted to combine both interests in **interview and presentation practice in AR/VR**. Rehearsing an answer to a wall is easy; delivering it while an interviewer waits—or a room watches—changes the pressure completely.
 
-Getting a character to speak was only part of the work. I also needed to coordinate the microphone, cloud requests, audio playback, and animation so the person could tell **when to speak and when to wait**.
+Getting a character to speak was only half the problem. The harder work was coordinating the microphone, cloud requests, audio playback, and animation so the person always knew **when to speak and when to wait**.
 
 {% include project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" anchor=page.highlight.target %}
 
 ## Keeping Unity and speech in sync
 
-I connected **IBM Watson Speech to Text → Assistant → Text to Speech** in Unity 2020.3, with the reply playing through the character's `AudioSource`. Unity updates the scene every frame, while those service calls complete asynchronously. The conversation has to work across both.
-
-The recognizer streams audio, but only a **final transcript** goes to the dialogue service. `SimpleBot` sends it to a Watson Assistant session and passes the reply into the synthesis queue. I connected these stages through Unity `InputField` listeners, so part of the wiring lives in the scene rather than the C# code. The conversation itself is configured in Watson Assistant, and Unity handles the audio and the character.
+I connected **IBM Watson Speech to Text, Assistant, and Text to Speech** in Unity 2020.3, playing replies through the character's `AudioSource`. Unity updates every frame while cloud calls finish asynchronously, so the pipeline only forwards a **final transcript** to Watson Assistant (`SimpleBot`) and queues the response for synthesis—bridging scene-wired `InputField` listeners with Unity's audio and character animation.
 
 {% include diagram.html
   src="/assets/img/projects/virtualso/01-runtime.svg"
@@ -50,11 +49,11 @@ The recognizer streams audio, but only a **final transcript** goes to the dialog
 
 ## A turn is longer than an audio clip
 
-I used `BotControl` to pause recognition while Assistant is processing or TTS still has work to do. Otherwise, the interviewer can hear its own reply and treat it as a new answer. (Pausing recognition doesn't stop Unity's microphone capture.)
+`BotControl` pauses recognition while Assistant or TTS is busy so the interviewer doesn't hear its own reply and treat it as a new answer.
 
-However, this version has a bug. Synthesis removes the last text item **before** its audio arrives, so for a moment both queues are empty and nothing is playing. `IsFinished()` checks exactly those three conditions and misses the synthesis request still in flight, which means recognition can reopen too early.
+This version has a subtle bug: synthesis dequeues the last text item **before** its audio arrives, leaving both queues empty and nothing playing. `IsFinished()` checks only those three conditions, misses the in-flight synthesis request, and can reopen recognition too early.
 
-I would fix that by tracking **dialogue pending, synthesis pending, queued speech, and playback** under one turn controller. A turn is complete only when all four are idle. Giving each turn an ID would also let me discard a late callback after the user cancels or restarts.
+The fix is a single turn controller tracking **dialogue pending, synthesis pending, queued speech, and playback**, treating a turn as complete only when all four are idle—with per-turn IDs to discard late callbacks after a cancel or restart.
 
 {% include diagram.html
   src="/assets/img/projects/virtualso/02-turn-lifecycle.svg"
@@ -68,15 +67,11 @@ I would fix that by tracking **dialogue pending, synthesis pending, queued speec
 
 ## Measuring the wait
 
-The capture loop reads a one-second, **22,050 Hz** microphone buffer in alternating halves, sending approximately **0.5 seconds of audio per block**. That's only the first step, though. After it, the person still waits for recognition to finalize, Assistant to respond, speech to be synthesized, and playback to begin.
-
-The delay I care about is **from the user's last word to the character's first audible reply**. To measure it, I would timestamp each stage and look at the slow turns as well as the typical ones. Frame rate is a separate question, since the character can animate smoothly and still take too long to answer. While it does wait, I want its body language to make the delay understandable.
+The capture loop reads a one-second, **22,050 Hz** buffer in alternating halves (~**0.5 s** per block), followed by recognition finalization, Assistant inference, synthesis, and playback. The latency that actually matters is **from the user's last word to the character's first audible reply**—measuring every stage and tracking tail turns, not just the median. Frame rate is a separate axis: a character can animate at 90 fps and still feel sluggish if its reply arrives late, so body language has to make the pause legible.
 
 ## Connecting speech to character behavior
 
-I tied the interviewer's animation to the conversation state. The custom `CharacterController` maps `AudioSource.isPlaying` to `isTalking`; when playback stops, `isListening` follows the recognizer's active state. This gives the person a visible cue about what the system is doing.
-
-For presentation practice, I used a different approach. Twelve audience randomizers choose among authored animation states on repeating timers, each sampling its interval once at startup between five and ten seconds. In other words, the audience looks alive, but it isn't reacting to anything the speaker says. I used a desktop texture to show presentation content on a monitor inside the scene.
+The interviewer's `CharacterController` maps `AudioSource.isPlaying` to `isTalking` and ties `isListening` to the recognizer once playback ends, giving the speaker a visible cue of system state. Presentation practice takes a simpler route: twelve audience characters cycle through authored animations on 5–10 second random timers while a desktop texture displays slides on an in-scene monitor—alive-looking, though not reactive to speech.
 
 {% include diagram.html
   src="/assets/img/projects/virtualso/03-animation.svg"
@@ -92,8 +87,6 @@ For presentation practice, I used a different approach. Twelve audience randomiz
 
 ## What I learned about embodied conversation
 
-The main lesson for me is that **voice and body need to follow the same turn state**. If I add interruption, it needs to cancel pending synthesis, queued clips, and playback together. Leaving the exercise needs to release capture and service state. A failed request also needs a visible way to retry; otherwise, the person is left waiting for a character that has nothing to say.
+**Voice and body need to follow the same turn state.** Supporting interruption means canceling pending synthesis, queued clips, and playback together; failed requests need a visible retry so the user isn't left waiting on a silent character; and positioned 3D audio (`spatialBlend`) has to be tested alongside headset mic routing to avoid acoustic feedback.
 
-Audio placement is another part I would improve in Virtualso. The synthesis helper sets `spatialBlend = 0`, so playback is 2D even though the `AudioSource` belongs to the character. I would test positioned voice, headset microphone routing, and acoustic feedback together, because what sounds correct in the editor still needs to work in the headset.
-
-Personally, this is the part of the project I find most interesting now. A queue that empties too early changes when the character seems to listen, and a slow reply changes how long someone waits before speaking again. In brief, **whether the character feels attentive comes down to those transitions.**
+This is the part of the project that aged best for me. A queue that empties too early changes when the character appears to listen, and a slow reply changes how long a person hesitates before speaking again. **Whether an agent feels attentive comes down to those transitions**—the same turn-taking problem I now work on in live meetings.

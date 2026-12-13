@@ -43,7 +43,7 @@ export function bindLoop(video, button, sync) {
   }
   observePlayback(video, allowed => {
     if (!allowed && !video.paused) video.pause();
-    if (allowed && !held && video.paused && video.dataset.autoplay === "true") play();
+    if (allowed && !held && video.paused) play();
   });
   video.addEventListener("click", toggle);
   button.addEventListener("click", toggle);

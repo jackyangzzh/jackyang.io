@@ -22,10 +22,6 @@ feed = <<~XML
   </channel></rss>
 XML
 
-Jekyll::MediumPostsGenerator.prepend(Module.new do
-  define_method(:fetch_feed) { |_url| feed || raise("offline feed fixture") }
-end)
-
 def verify_archive(site, expected_urls, title: nil)
   writing = Nokogiri::HTML5(File.read(File.join(site, "writing/index.html")))
   rows = writing.css(".post__link")
@@ -47,19 +43,40 @@ def verify_archive(site, expected_urls, title: nil)
   rows
 end
 
-cache_urls = JSON.parse(File.read("_data/medium_posts_cache.json")).map { |post| post.fetch("url") }
+archive = "_data/medium_posts_cache.json"
+cache_urls = JSON.parse(File.read(archive)).map { |post| post.fetch("url") }
 Dir.mktmpdir("portfolio-writing-") do |destination|
-  build = -> { Jekyll::Site.new(Jekyll.configuration("destination" => destination, "quiet" => true)).process }
-  build.call
-  rows = verify_archive(destination, [url] + cache_urls, title: title)
+  path = File.join(destination, "archive.json")
+  FileUtils.cp(archive, path)
+  importer = Jekyll::MediumPostsGenerator.new
+  importer.define_singleton_method(:fetch_feed) { |_url| feed || raise("offline feed fixture") }
+  importer.refresh(path, "example")
+  feed = feed.sub(url, "#{url}-new")
+  importer.refresh(path, "example")
+  saved = File.read(path)
+  feed = nil
+  begin
+    importer.refresh(path, "example")
+    raise "Offline refresh unexpectedly succeeded"
+  rescue RuntimeError => e
+    raise unless e.message == "offline feed fixture"
+  end
+  raise "Failed refresh changed the archive" unless File.read(path) == saved
+
+  site = Jekyll::Site.new(Jekyll.configuration("destination" => destination, "quiet" => true))
+  site.read
+  site.data["medium_posts_cache"] = JSON.parse(saved)
+  site.generate
+  site.render
+  site.write
+  rows = verify_archive(destination, [url, "#{url}-new"] + cache_urls, title: title)
   post = rows.find { |row| row["href"] == url }
   raise "Post title changed when rendered as text" unless post.at_css(".post__title").text == title
   raise "Post excerpt lost text or spacing" unless post.at_css(".post__excerpt").text == "R&D notes. Next line."
   raise "Insecure thumbnail was rendered" if post.at_css("img")
 
-  feed = nil
-  build.call
+  Jekyll::Site.new(Jekyll.configuration("destination" => destination, "quiet" => true)).process
   verify_archive(destination, cache_urls)
 end
 
-puts "Writing archive, both search indexes, and offline feed fallback passed."
+puts "Writing archive, both search indexes, and offline refresh protection passed."

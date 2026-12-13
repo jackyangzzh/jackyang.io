@@ -35,8 +35,9 @@ Fig. 1 already hold while a page is hidden.
 {% if page.layout == "home" or page.layout == "project" or page.layout == "projects" %}
 <script type="module" src="{{ '/assets/js/' | append: page.layout | append: '.js' | relative_url }}?v={{ v }}"></script>
 {% endif %}
-{%- comment -%}The home page leads its <title> with the name, the query a personal site most needs to answer.{%- endcomment %}
-{% if page.layout == "home" %}<title>{{ site.title | escape }} | {{ page.title | escape }}</title>
+{%- comment -%}Home sets a full <title> (so og:title and twitter:title also lead with the name). Other pages can set seo_title for a descriptive <title> without changing their visible <h1>.{%- endcomment %}
+{% if page.layout == "home" %}<title>{{ page.title | escape }}</title>
+{% seo title=false %}{% elsif page.seo_title %}<title>{{ page.seo_title | escape }} | {{ site.title | escape }}</title>
 {% seo title=false %}{% else %}{% seo %}{% endif %}
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="{{ site.theme_color.light }}" data-scheme="light">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="{{ site.theme_color.dark }}" data-scheme="dark">
@@ -49,6 +50,41 @@ Fig. 1 already hold while a page is hidden.
 {%- endif %}
 {%- if page.layout == "home" %}
 {% include json-ld.html %}
+{%- elsif page.layout == "projects" %}
+{%- assign sorted_projects = site.projects | sort: "weight" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ '/' | absolute_url | jsonify }} },
+    { "@type": "ListItem", "position": 2, "name": "Projects", "item": {{ '/projects/' | absolute_url | jsonify }} }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Projects by {{ site.title }}",
+  "itemListElement": [
+    {%- for proj in sorted_projects %}
+    { "@type": "ListItem", "position": {{ forloop.index }}, "name": {{ proj.title | jsonify }}, "description": {{ proj.description | strip | jsonify }}, "url": {{ proj.url | absolute_url | jsonify }} }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>
+{%- elsif page.layout == "writing" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ '/' | absolute_url | jsonify }} },
+    { "@type": "ListItem", "position": 2, "name": "Writing", "item": {{ '/writing/' | absolute_url | jsonify }} }
+  ]
+}
+</script>
 {%- elsif page.layout == "project" %}
 <script type="application/ld+json">
 {

@@ -1,4 +1,4 @@
-import { $, $$, root, reduced, afterPaint } from "./lib/dom.js";
+import { $, $$, root } from "./lib/dom.js";
 
 function projectsIndex() {
   const list = $("[data-plist]");
@@ -32,17 +32,15 @@ function projectsIndex() {
 
   list.addEventListener("pointerover", (e) => {
     const a = e.target.closest(".prow__link");
-    if (a) { activate(a); list.classList.add("is-hovering"); }
+    if (a && a !== active) activate(a);
   });
-  list.addEventListener("pointerleave", () => list.classList.remove("is-hovering"));
   list.addEventListener("focusin", (e) => activate(e.target.closest(".prow__link")));
 
   const nav = $("[data-filters]");
   const buttons = $$("[data-filter]", nav);
-  const track = $("[data-track]", nav);
   const rows = $$(".prow", list);
 
-  function apply(category, animate = true, previous) {
+  function apply(category, previous) {
     root.dataset.projects = category;
     buttons.forEach(button => button.setAttribute("aria-pressed", button.dataset.filter === category));
     const visible = rows.filter(row => category === "all" || row.dataset.cat === category);
@@ -52,16 +50,6 @@ function projectsIndex() {
     });
     activate(links.find(link => link.href === previous) || links[0]);
     total.textContent = "/ " + String(visible.length).padStart(2, "0");
-
-    if (animate && !reduced.matches) {
-      // Restart the stagger with one layout read for the entire list.
-      visible.forEach(row => { row.style.animation = "none"; });
-      void list.offsetWidth;
-      visible.forEach((row, index) => {
-        row.style.animation = `rise .4s var(--ease) ${index * 35}ms both`;
-      });
-    }
-    track.dispatchEvent(new Event("track:update"));
   }
 
   function fromHash() {
@@ -78,7 +66,7 @@ function projectsIndex() {
   const initial = fromHash();
   const activation = window.navigation?.activation;
   const previous = activation?.navigationType === "traverse" ? activation.from?.url : null;
-  apply(initial || "all", Boolean(initial) && !previous, previous);
+  apply(initial || "all", previous);
 }
 
-afterPaint(projectsIndex);
+projectsIndex();

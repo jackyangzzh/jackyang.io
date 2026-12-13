@@ -142,22 +142,9 @@
     @include small;
     color: var(--muted);
     transition: color .25s;
-    &.is-active { color: var(--ink); }
+    &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--signal); }
     @include hover { &:hover { color: var(--ink); } }
   }
-}
-.toc__line {
-  position: absolute;
-  left: -1px;
-  top: 0;
-  width: 2px;
-  // One pixel tall, scaled to the current item by project.js.
-  height: 1px;
-  transform-origin: 0 0;
-  background: var(--signal);
-  transition: transform .35s var(--ease), opacity .2s;
-  opacity: 0;
-  &.is-on { opacity: 1; }
 }
 @include down($lg) {
   .cs__body {
@@ -223,10 +210,9 @@
       padding: phi(-1) var(--gutter);
       color: var(--ink-2);
       &:focus-visible { outline-offset: -3px; }
-      &.is-active { box-shadow: inset 3px 0 var(--signal); }
+      &[aria-current] { box-shadow: inset 3px 0 var(--signal); }
     }
   }
-  .toc__line { display: none; }
 }
 .cs__body .prose {
   @include up($lg) { grid-column: 2 / span 3; }

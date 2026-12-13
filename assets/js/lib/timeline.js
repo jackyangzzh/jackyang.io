@@ -26,41 +26,6 @@ export function timeline() {
     });
   }
 
-  // A name too long for its bar widens the bar just enough to hold it, when
-  // the row has free space before the next bar; otherwise the name hides.
-  // The template emits each track in date order. Group once so a bar's
-  // next neighbour is known without scanning the whole chart on resize.
-  const rows = [];
-  for (const track of $$(".tl__track", tl)) {
-    const lanes = new Map();
-    for (const bar of $$(".tl__bar", track)) {
-      const row = bar.style.getPropertyValue("--row");
-      if (!lanes.has(row)) lanes.set(row, []);
-      lanes.get(row).push(bar);
-    }
-    rows.push(...lanes.values());
-  }
-
-  function fit() {
-    bars.forEach(bar => { bar.style.width = ""; });
-    const sizes = [];
-    for (const row of rows) {
-      row.forEach((bar, i) => {
-        const need = $(".tl__label", bar).offsetWidth + 16;
-        const next = row[i + 1]?.offsetLeft ?? bar.parentElement.clientWidth;
-        const short = need > bar.clientWidth;
-        const tight = short && bar.offsetLeft + need + 4 > next;
-        sizes.push({ bar, tight, width: short && !tight ? `${need}px` : "" });
-      });
-    }
-    for (const { bar, tight, width } of sizes) {
-      bar.style.width = width;
-      bar.classList.toggle("is-tight", tight);
-    }
-  }
-  new ResizeObserver(fit).observe(tl);
-  if (document.fonts.status === "loading") document.fonts.ready.then(fit);
-
   // On narrow screens the chart scrolls; start at "now".
   requestAnimationFrame(() => { if (scroller.scrollWidth > scroller.clientWidth + 4) scroller.scrollLeft = scroller.scrollWidth; });
 
