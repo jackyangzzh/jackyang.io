@@ -52,13 +52,13 @@
   color: var(--muted);
   transition: color .3s;
 }
-.prow__main { min-width: 0; }
+.prow__main { min-width: 0; transition: transform .25s var(--ease); }
 .prow__title {
   display: block;
   @include display;
   font-size: clamp(phi(1.5), 3.5vw, phi(2.5));
   line-height: 1;
-  transition: transform .25s var(--ease), color .25s;
+  transition: color .25s;
 }
 .prow__main .eyebrow { margin-top: phi(-1.5); }
 .prow__media,
@@ -67,7 +67,7 @@
 @include up($lg) {
   @include hover { .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); } }
   .prow__link.is-active {
-    .prow__title { transform: translateX(phi(-1)); }
+    .prow__main { transform: translateX(phi(-1)); }
     .prow__no { color: var(--signal-text); }
   }
 }
@@ -80,6 +80,7 @@
     border: 0;
   }
   .prow__media {
+    position: relative;
     display: block;
     grid-column: 1 / -1;
     grid-row: 1;
@@ -87,6 +88,13 @@
     overflow: hidden;
     background: var(--bg-2);
     margin-bottom: phi(0);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px var(--line);
+      pointer-events: none;
+    }
     img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--ease); }
   }
   .prow__desc {

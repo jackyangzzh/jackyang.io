@@ -89,7 +89,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: phi(0);
-  .qlink { color: var(--ink-2); }
 }
 .addr {
   display: inline-flex;
@@ -129,6 +128,7 @@
       color: var(--ink);
       .addr__text { background-image: linear-gradient(var(--ink), var(--ink)); }
       .addr__icon { color: var(--ink); }
+      .addr__copy { transform: scale(1.08); }
     }
   }
   &.is-done {
@@ -181,9 +181,15 @@
     letter-spacing: -.025em;
     transition: color .2s;
     .i { transition: transform .25s var(--ease), color .2s; }
-    &:focus-visible, &:hover {
+    &:focus-visible {
       color: var(--ink);
       .i { color: var(--signal); transform: translateX(3px); }
+    }
+    @include hover {
+      &:hover {
+        color: var(--ink);
+        .i { color: var(--signal); transform: translateX(3px); }
+      }
     }
   }
   @include down($md) {
@@ -201,10 +207,10 @@
 
 .signal__cap {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: phi(0);
   margin-top: phi(0);
-  padding-top: phi(-.5);
+  padding-top: phi(-2);
   border-top: 1px solid var(--line);
   @include small;
   color: var(--muted);
@@ -229,9 +235,17 @@
 }
 .signal__btn {
   flex: none;
+  display: inline-flex;
+  min-height: phi(2);
+  align-items: center;
+  justify-content: flex-end;
+  gap: phi(-2);
+  // Wide enough for its longest label (Resume), so the caption never reflows.
+  min-width: phi(3.5);
   @include caps;
   color: var(--ink-2);
   transition: color .2s;
+  .i { align-self: center; transform: translateY(-.5px); }
   @include hover { &:hover { color: var(--ink); } }
 }
 
@@ -332,16 +346,6 @@
 .signal__text.is-live .signal__cta:not(:has(.is-said)) {
   visibility: hidden;
 }
-.signal__btn {
-  display: inline-flex;
-  min-height: phi(2);
-  align-items: center;
-  justify-content: flex-end;
-  gap: phi(-2);
-  // Wide enough for its longest label (Resume), so the caption never reflows.
-  min-width: phi(3.5);
-  .i { align-self: center; transform: translateY(-.5px); }
-}
 // A gap's pause meter: full width is the turn threshold; crossing it lights it.
 .signal__meter {
   display: inline-block;
@@ -373,7 +377,6 @@
 .signal__text.is-live .w { opacity: 0; }
 .signal__text.is-live .w.is-said { opacity: 1; transition: opacity .14s; }
 // Phones: Fig. 1 and the controls share the first row, the line gets its own.
-.signal__cap { align-items: center; padding-top: phi(-2); }
 @include down($md) {
   .signal__cap { flex-wrap: wrap; gap: phi(-3) phi(-1.5); }
   .signal__fig { flex: 1; }
@@ -438,6 +441,7 @@
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--line);
   // The hero just above already shows the portrait on small screens.
   @include down($md) { display: none; }
 }
@@ -475,8 +479,9 @@
     height: phi(2);
     border-radius: 50%;
     color: var(--ink-2);
-    transition: color .2s, background-color .2s;
-    @include hover { &:hover { color: var(--ink); background: var(--bg-2); } }
+    transition: color .2s, background-color .2s, transform .18s var(--ease);
+    @include hover { &:hover { color: var(--ink); background: var(--bg-2); transform: translateY(-1px); } }
+    @include press(.94);
   }
 }
 
@@ -486,8 +491,7 @@
     color: var(--ink-2);
     text-wrap: pretty;
   }
-  // The first paragraph is a lead-in; the next two sit side by side, 1 : φ,
-  // the shorter one in the narrow column so both end near the same line.
+  // The first paragraph is a lead-in; the next two sit side by side in balanced columns.
   p:first-child {
     font-weight: 500;
     font-size: clamp(phi(.5), 2.05vw, phi(1));
@@ -500,7 +504,7 @@
   }
   @include up($lg) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, #{$phi}fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--gap);
     p:first-child { grid-column: 1 / -1; }
   }
@@ -539,6 +543,7 @@
     inset: 0;
     box-shadow: inset 0 0 0 1px var(--line);
     pointer-events: none;
+    transition: box-shadow .25s var(--ease);
   }
 }
 .card__img {
@@ -547,7 +552,16 @@
   object-fit: cover;
   transition: transform .28s var(--ease);
 }
-@include hover { .card:hover .card__img { transform: scale(1.04) translate(.6%, -.6%); } }
+@include hover {
+  .card:hover {
+    .card__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+    .card__img { transform: scale(1.04) translate(.6%, -.6%); }
+  }
+}
+.card:focus-visible {
+  .card__img { transform: scale(1.04) translate(.6%, -.6%); }
+  .card__title span { background-size: 100% 1px; }
+}
 
 .card__body { padding-top: phi(0); }
 .card__meta { margin-bottom: phi(-1); }
@@ -641,6 +655,15 @@
     background: var(--signal);
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .tl__now::after {
+    animation: now-breath 3.4s ease-in-out infinite;
+  }
+}
+@keyframes now-breath {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.28); opacity: .72; }
+}
 // The tooltip for a bar near "now" lands on this label; step aside for it.
 .tl:has(.tl__tip:not([hidden])) .tl__now-label { opacity: 0; }
 .tl__now-label {
@@ -651,6 +674,7 @@
   @include caps;
   color: var(--signal-text);
   white-space: nowrap;
+  transition: opacity .18s var(--ease);
 }
 
 .tl__lane {
@@ -697,16 +721,17 @@
   top: calc(10px + var(--row) * var(--pitch));
   left: var(--l);
   width: calc(var(--w) - 2px);
+  min-width: max-content;
   height: var(--bar);
   display: flex;
   align-items: center;
-  padding: 0 phi(-1.5);
+  padding: 0 phi(-2);
   overflow: hidden;
   background: var(--bg-3);
   color: var(--ink);
   @include small;
   white-space: nowrap;
-  transition: background-color .2s, color .2s, box-shadow .2s;
+  transition: background-color .2s, color .2s, box-shadow .2s, opacity .2s var(--ease), transform .18s var(--ease);
   &:focus-visible,
   &.is-active {
     background: var(--ink);
@@ -722,6 +747,11 @@
     @include hover { &:hover { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--signal); } }
   }
 }
+@include hover {
+  .tl:has(.tl__bar:hover) .tl__bar:not(:hover) { opacity: .45; }
+}
+.tl:has(.tl__bar:focus-visible) .tl__bar:not(:focus-visible),
+.tl:has(.tl__bar.is-active) .tl__bar:not(.is-active) { opacity: .45; }
 
 .tl__label { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; }
 .tl__future {
@@ -927,6 +957,14 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 .pub__title {
   margin-top: phi(-.5);
   @include title;
+  transition: transform .24s var(--ease);
+  a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color .22s var(--ease);
+  }
   a::after { content: ""; position: absolute; inset: 0; }
 }
 .pub__sum {
@@ -945,8 +983,12 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 @include hover {
   .pub:hover {
     .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
-    .pub__title a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; text-decoration-color: var(--line-2); }
+    .pub__title { transform: translateX(3px); a { text-decoration-color: var(--line-2); } }
   }
+}
+.pub:has(a:focus-visible) {
+  .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
+  .pub__title { transform: translateX(3px); a { text-decoration-color: var(--line-2); } }
 }
 
 // Certifications
@@ -961,13 +1003,23 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   gap: phi(-3) phi(0);
   padding: phi(0) 0;
   border-bottom: 1px solid var(--line);
-  &__name { font-weight: 500; color: var(--ink); }
+  &__name {
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color .22s var(--ease), transform .24s var(--ease);
+  }
   &__pub { grid-row: 2; @include small; color: var(--muted); }
   &__go { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); transition: color .2s, transform .25s var(--ease); }
   @include hover {
     &:hover &__go { color: var(--ink); transform: translate(2px, -2px); }
-    &:hover &__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--line-2); }
+    &:hover &__name { text-decoration-color: var(--line-2); transform: translateX(3px); }
   }
+  &:focus-visible &__go { color: var(--ink); transform: translate(2px, -2px); }
+  &:focus-visible &__name { text-decoration-color: var(--line-2); transform: translateX(3px); }
 }
 
 // Phones: tighten the hero so Fig. 1's caption is read in the first screen.

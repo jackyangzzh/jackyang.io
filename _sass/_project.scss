@@ -141,9 +141,10 @@
     padding: phi(-2.5) 0 phi(-2.5) phi(0);
     @include small;
     color: var(--muted);
-    transition: color .25s;
+    transition: color .25s, box-shadow .22s var(--ease), transform .2s var(--ease);
     &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--signal); }
-    @include hover { &:hover { color: var(--ink); } }
+    @include hover { &:hover { color: var(--ink); transform: translateX(2px); } }
+    &:focus-visible { color: var(--ink); transform: translateX(2px); }
   }
 }
 @include down($lg) {
@@ -192,7 +193,7 @@
       text-transform: none;
       font-size: phi(0);
     }
-    .i { transform: rotate(90deg); }
+    .i { transform: rotate(90deg); transition: transform .22s var(--ease); }
     &[aria-expanded="true"] .i { transform: rotate(-90deg); }
     &[aria-expanded="false"] + .toc__list { display: none; }
   }
@@ -216,6 +217,13 @@
 }
 .cs__body .prose {
   @include up($lg) { grid-column: 2 / span 3; }
+  > :is(h2, h3)[id]:target {
+    animation: target-flash 1.2s var(--ease);
+  }
+}
+@keyframes target-flash {
+  0% { color: var(--signal-text); }
+  100% { color: var(--ink); }
 }
 
 // Next project
@@ -227,6 +235,7 @@
   padding-top: phi(.5);
   border-top: 1px solid var(--line-2);
   align-items: end;
+  transition: border-top-color .25s var(--ease);
   @include up($md) { @include golden; }
 }
 .next__text { @include up($md) { grid-column: 1 / span 3; } }
@@ -237,19 +246,37 @@
   font-size: clamp(phi(2), 7.5vw, phi(4));
   line-height: .92;
   text-wrap: balance;
+  transition: transform .25s var(--ease);
 }
 .next__media {
+  position: relative;
   display: block;
   aspect-ratio: $phi;
   overflow: hidden;
   background: var(--bg-2);
   @include up($md) { grid-column: 4 / -1; }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    pointer-events: none;
+    transition: box-shadow .25s var(--ease);
+  }
   img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease); }
 }
 @include hover {
   .next__link:hover {
+    border-top-color: var(--ink);
+    .next__title { transform: translateX(4px); }
+    .next__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
     .next__media img { transform: scale(1.04) translate(.6%, -.6%); }
   }
+}
+.next__link:focus-visible {
+  border-top-color: var(--ink);
+  .next__title { transform: translateX(4px); }
+  .next__media img { transform: scale(1.04) translate(.6%, -.6%); }
 }
 
 @import "prose";
@@ -272,17 +299,20 @@
   bottom: phi(-1);
   padding: phi(-2.5) phi(-1);
   background: rgba(14, 14, 13, .7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: #fff;
   @include small;
   opacity: 0;
-  transition: opacity .2s var(--ease), background-color .2s, transform .16s var(--ease);
+  transform: scale(.92);
+  transition: opacity .2s var(--ease), background-color .2s, transform .2s var(--ease);
   @include hover { &:hover { background: rgba(14, 14, 13, .9); } }
   @include press;
 }
 .loop:hover .loop__btn,
 .loop.is-paused .loop__btn,
-.loop__btn:focus-visible { opacity: 1; }
-@media (hover: none) { .loop__btn { opacity: 1; } }
+.loop__btn:focus-visible { opacity: 1; transform: none; }
+@media (hover: none) { .loop__btn { opacity: 1; transform: none; } }
 
 // Keep eye labels aligned with the two halves without covering the footage.
 .eye-comparison {
@@ -398,7 +428,20 @@
   color: var(--ink-2);
   text-decoration: none;
   transition: border-color .25s, transform .25s var(--ease), background-color .25s;
-  @include hover { &:hover { border-color: var(--ink); transform: translateY(-3px); background: var(--bg-2); } }
+  @include hover {
+    &:hover {
+      border-color: var(--ink);
+      transform: translateY(-3px);
+      background: var(--bg-2);
+      .press-link-label { color: var(--ink); transform: translateX(3px); }
+    }
+  }
+  &:focus-visible {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+    background: var(--bg-2);
+    .press-link-label { color: var(--ink); transform: translateX(3px); }
+  }
 }
 .press-source {
   font-weight: 600;
@@ -411,4 +454,5 @@
 .press-link-label {
   @include small;
   color: var(--muted);
+  transition: color .2s, transform .22s var(--ease);
 }

@@ -211,8 +211,8 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   const actions = await page.$$eval('.hero__btns a', links => links.map(link => link.href));
   assert.deepEqual(actions, await page.$$eval('.ft a', links => {
     const resume = links.find(link => link.pathname.endsWith('.pdf'));
-    const booking = links.find(link => link.hostname === 'calendly.com');
-    return [resume.href, booking.href];
+    const linkedin = links.find(link => link.hostname.endsWith('linkedin.com'));
+    return [resume.href, linkedin.href];
   }));
   assert.ok(await page.$eval('.signal__btn', button => button.offsetHeight >= 44));
   const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');

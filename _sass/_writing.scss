@@ -6,8 +6,7 @@
 .writing { padding-top: clamp(phi(0), 3vw, phi(1.5)); }
 .year + .year { margin-top: clamp(phi(2), 6vw, phi(3)); }
 .year__label {
-  @include small;
-  color: var(--ink-2);
+  @include label;
   margin-bottom: phi(0);
 }
 .writing__empty { color: var(--ink-2); }

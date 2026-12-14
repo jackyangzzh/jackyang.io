@@ -14,12 +14,15 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background: rgba(14, 14, 13, .7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     color: #fff;
-    transition: opacity .2s var(--ease), transform .16s var(--ease);
+    transition: opacity .2s var(--ease), background-color .2s, transform .2s var(--ease);
     &::before { content: ""; position: absolute; inset: -6px; }
+    @include hover { &:hover { background: rgba(14, 14, 13, .9); } }
     @include press;
   }
   @include hover {
-    &:not(:hover) button:not(:focus-visible):not(.is-paused) { opacity: 0; }
+    &:not(:hover) button:not(:focus-visible):not(.is-paused) { opacity: 0; transform: scale(.92); }
   }
 }

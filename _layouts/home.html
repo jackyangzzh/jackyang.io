@@ -23,16 +23,15 @@ layout: base
       <div class="hero__actions">
         <div class="hero__btns">
           <a class="btn" href="{{ site.contact.resume | relative_url }}">Open résumé {% include icon.html name="arrow-ur" %}</a>
-          <a class="btn btn--line" href="{{ site.contact.schedule }}" rel="noopener">Book a call {% include icon.html name="arrow-ur" %}</a>
+          {%- if linkedin %}
+          <a class="btn btn--line" href="{{ linkedin.url }}" rel="me noopener">LinkedIn {% include icon.html name="arrow-ur" %}</a>
+          {%- endif %}
         </div>
         {%- comment -%}
         The address copies itself on click: friendlier than mailto: for anyone
         on webmail. Without JavaScript (or a clipboard) it's a plain email link.
         {%- endcomment %}
         <div class="hero__more">
-          {%- if linkedin %}
-          <a class="qlink" href="{{ linkedin.url }}" rel="me noopener">LinkedIn {% include icon.html name="arrow-ur" %}</a>
-          {%- endif %}
           <button type="button" class="addr" data-copy="{{ site.contact.email }}" title="Copy email address" hidden>
             <span class="addr__text">{{ site.contact.email }}</span>
             <span class="addr__icon" aria-hidden="true"><span class="addr__copy">{% include icon.html name="copy" px="14" %}</span><span class="addr__check">{% include icon.html name="check" px="14" %}</span></span>

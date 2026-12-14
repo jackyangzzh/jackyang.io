@@ -216,12 +216,14 @@ kbd { font-family: var(--f-code); }
   @include hover {
     &:hover {
       background: color-mix(in srgb, var(--ink) 86%, var(--signal));
+      transform: translateY(-1px);
       .i { transform: translate(2px, -2px); }
     }
   }
+  &:focus-visible .i { transform: translate(2px, -2px); }
   @include press;
 }
-// Secondary actions that still need to be found at a glance (Book a call).
+// Secondary actions that still need to be found at a glance (LinkedIn).
 .btn--line {
   background: transparent;
   color: var(--ink);
@@ -266,6 +268,11 @@ kbd { font-family: var(--f-code); }
   .qlink:hover .i--arrow-r { transform: translateX(3px); }
   .qlink:hover .i--arrow-l { transform: translateX(-3px); }
 }
+.qlink:focus-visible {
+  .i--arrow-r { transform: translateX(3px); }
+  .i--arrow-l { transform: translateX(-3px); }
+  .i--arrow-ur { transform: translate(2px, -2px); }
+}
 
 
 // Motion: first-screen entrance only (CSS); content below the fold never waits.
@@ -302,11 +309,11 @@ kbd { font-family: var(--f-code); }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: .38s;
+  animation-duration: .22s;
   animation-timing-function: var(--ease);
 }
 ::view-transition-group(hero-media) {
-  animation-duration: .65s;
+  animation-duration: .42s;
   animation-timing-function: var(--ease);
 }
 ::view-transition-old(hero-media),

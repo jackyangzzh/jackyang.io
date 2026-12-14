@@ -34,7 +34,11 @@
   display: block;
   overflow-wrap: anywhere;
   @include title;
-  transition: color .2s;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .14em;
+  text-decoration-color: transparent;
+  transition: color .2s, text-decoration-color .22s var(--ease), transform .24s var(--ease);
 }
 .post__excerpt {
   display: -webkit-box;
@@ -47,19 +51,34 @@
 .post__thumb {
   display: none;
   @include up($md) {
+    position: relative;
     display: block;
     grid-column: 5;
     aspect-ratio: $phi;
     overflow: hidden;
     background: var(--bg-2);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px var(--line);
+      pointer-events: none;
+      transition: box-shadow .25s var(--ease);
+    }
     img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease), filter .25s; filter: saturate(.9); }
   }
 }
 @include hover {
   .post__link:hover {
-    .post__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; text-decoration-color: var(--line-2); }
+    .post__title { text-decoration-color: var(--line-2); transform: translateX(3px); }
     .post__src { color: var(--ink); }
     .post__src .i { transform: translate(3px, -3px); }
+    .post__thumb::after { box-shadow: inset 0 0 0 1px var(--line-2); }
     .post__thumb img { transform: scale(1.04) translate(.6%, -.6%); filter: none; }
   }
+}
+.post__link:focus-visible {
+  .post__title { text-decoration-color: var(--line-2); transform: translateX(3px); }
+  .post__src { color: var(--ink); }
+  .post__src .i { transform: translate(3px, -3px); }
 }
