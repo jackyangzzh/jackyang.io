@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" role="img" aria-labelledby="title desc">
+  <title id="title">The five layers of my software factory</title>
+  <desc id="desc">I use code, lint rules, and CI tests for repeatable work. I save examples for decisions that need judgment and have an agent try the store overnight. The lower layers cost more time and tokens.</desc>
+  <style>
+    svg {
+      --bg: #f1efe9; --panel: #e8e5dd; --ink: #151413; --body: #45433f;
+      --green: #0f6b48; --blue: #2456b0; --violet: #5e42ae; --amber: #8a5300; --red: #b53017;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --bg: #0e0e0d; --panel: #181816; --ink: #edebe5; --body: #bebbb3;
+        --green: #2aaa79; --blue: #6e97f5; --violet: #a693ec; --amber: #d08a2a; --red: #ff6e4f;
+      }
+    }
+    text { font: 32px "Instrument Sans", -apple-system, "Segoe UI", Arial, sans-serif; fill: var(--body) }
+    .heading { font: 46px "Instrument Serif", Georgia, serif; fill: var(--ink) }
+    .label { font-weight: 600; fill: currentColor }
+    .index { font: 26px ui-monospace, monospace; fill: currentColor }
+    g rect { fill: var(--panel); rx: 6px }
+    g path { stroke: currentColor; stroke-width: 6 }
+  </style>
+  <rect width="1000" height="720" fill="var(--bg)"/>
+  <text class="heading" x="40" y="72">The five layers of my software factory</text>
+  <g transform="translate(40 116)" color="var(--green)">
+    <rect width="920" height="100"/>
+    <path d="M0 0v100"/>
+    <text class="index" x="26" y="59">01</text>
+    <text class="label" x="92" y="61">Code</text>
+    <text x="340" y="61">Generate a batch of listings.</text>
+  </g>
+  <g transform="translate(64 232)" color="var(--blue)">
+    <rect width="896" height="100"/>
+    <path d="M0 0v100"/>
+    <text class="index" x="26" y="59">02</text>
+    <text class="label" x="92" y="61">Lint</text>
+    <text x="316" y="61">Drop reviews naming real brands.</text>
+  </g>
+  <g transform="translate(88 348)" color="var(--violet)">
+    <rect width="872" height="100"/>
+    <path d="M0 0v100"/>
+    <text class="index" x="26" y="59">03</text>
+    <text class="label" x="92" y="61">CI tests</text>
+    <text x="292" y="61">Check the math on each receipt.</text>
+  </g>
+  <g transform="translate(112 464)" color="var(--amber)">
+    <rect width="848" height="100"/>
+    <path d="M0 0v100"/>
+    <text class="index" x="26" y="59">04</text>
+    <text class="label" x="92" y="61">Memory</text>
+    <text x="268" y="61">Save examples of wrong photos.</text>
+  </g>
+  <g transform="translate(136 580)" color="var(--red)">
+    <rect width="824" height="100"/>
+    <path d="M0 0v100"/>
+    <text class="index" x="26" y="59">05</text>
+    <text class="label" x="92" y="61">Agent QA</text>
+    <text x="244" y="61">Shop overnight and report bugs.</text>
+  </g>
+</svg>

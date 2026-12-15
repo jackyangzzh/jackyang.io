@@ -175,8 +175,8 @@ layout: base
       {%- if pub.website contains ".pdf" -%}{%- assign kind = "PDF" -%}{%- elsif pub.website contains "doi.org" -%}{%- assign kind = "DOI" -%}{%- elsif pub.website contains "amazon." -%}{%- assign kind = "Book" -%}{%- else -%}{%- assign kind = "Link" -%}{%- endif %}
       <li class="pub">
         <div class="pub__meta">
-          {%- if pub.releaseDate %}<time datetime="{{ pub.releaseDate }}">{{ pub.releaseDate | date: "%Y" }}</time>{% else %}<span class="tag tag--now"><i aria-hidden="true"></i>Under review</span>{% endif %}
-          <span class="pub__venue">{% if pub.releaseDate %}{{ pub.publisher }}{% else %}{{ pub.publisher | remove: " (under review)" }}{% endif %}</span>
+          {%- if pub.releaseDate %}<time datetime="{{ pub.releaseDate }}">{{ pub.releaseDate | date: "%Y" }}</time>{% else %}<span class="tag tag--now"><i aria-hidden="true"></i>{{ pub.status }}</span>{% endif %}
+          <span class="pub__venue">{{ pub.publisher }}</span>
           <span class="pub__kind" aria-hidden="true">{{ kind }} {% include icon.html name="arrow-ur" px="14" %}</span>
         </div>
         <h3 class="pub__title"><a href="{{ pub.website | relative_url }}" rel="noopener">{% include smart.html text=pub.name %}</a></h3>

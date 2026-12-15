@@ -8,7 +8,7 @@ highlight:
 card_summary: >
   *The New York Times* featured my $0.00 store. Monthly visitors grew 17.4× in two months.
 description: >
-  I built a store where every checkout ends at $0.00. Coding agents made it cheap enough to try an idea before I'd decided whether I liked it.
+  I built a store where every checkout ends at $0.00. While I sleep, an AI agent shops there and sends me screenshots of what went wrong.
 date: '2026-07-01'
 category: personal
 demo:
@@ -36,10 +36,10 @@ links:
 
 ---
 - **What:** 2,026 fictional products from 84 sellers. Nothing ships and nobody pays.
-- **My role:** solo builder, from product and design to engineering and launch
+- **My role:** I designed, built, and launched FakeHaul on my own.
 - **Stack:** Next.js, React, Zustand, Sharp, FLUX.2-pro, Railway, Cloudflare
-- **Results:** monthly visitors grew from 828 in July 2026 to 14,375 in September (17.4×), with coverage from The New York Times, BBC, Fast Company, and TODAY
-- **Cost:** about $200 over the first two months ($100 for tools, $70 for images, $30 for hosting). Hosting now costs $5–10 a month.
+- **Results:** monthly visitors grew 17.4×, from 828 in July 2026 to 14,375 in September.
+- **Cost:** $205 in two months ($120 for subscriptions including Vercel, $70 for images, and $15 for the domain).
 {:.note title="At a glance"}
 
 I built a live delivery map for a store that doesn't deliver anything. I deleted it an hour later.
@@ -48,114 +48,99 @@ I built a live delivery map for a store that doesn't deliver anything. I deleted
 
 ## Why a $0.00 store
 
-I started FakeHaul on weekends for someone close to me who struggled with impulse buying ([origin story](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce)). I wanted them to enjoy finding a deal and placing the order without having to pay for it. You still get shipping updates and a virtual unboxing.
+I [started FakeHaul](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce) on weekends for someone close to me who struggled with impulse buying. My first attempt, Cart Blanche, had 135 bags and shoes from 14 fashion houses. I wasn't comfortable publishing other people's photos, so I made up everything down to the person who gave a bag three stars.
+
+I wanted them to enjoy finding a deal and placing the order. Showing how much they'd saved in the cart spoiled the whole thing, so I gave the cart discounts and a shipping charge and saved the $0.00 for checkout.
 
 <figure>
   <img src="/assets/img/projects/fakehaul/app-experience.webp" srcset="/assets/img/projects/fakehaul/app-experience-720.webp 720w, /assets/img/projects/fakehaul/app-experience-1040.webp 1040w, /assets/img/projects/fakehaul/app-experience.webp 1370w" sizes="(min-width: 86em) 59rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, calc(100vw - 2.75rem)" alt="Browsing, a product page, and the zero-charge result." width="1370" height="1090" loading="lazy" decoding="async">
   <figcaption>Live-site captures from October 22, 2026.</figcaption>
 </figure>
 
-My first cart told you how much you'd saved before you checked out. It spoiled the whole thing. I gave the cart discounts and a shipping charge and saved the $0.00 for the end.
+## What survives a fresh chat? {#three-feedback-loops}
 
-## How I found out it was in the news
+I used to spend Saturday getting an agent to write one good listing. On Sunday I'd open a new chat and have to explain it all over again. Eventually I asked the agent to build a listing generator instead.
 
-The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed to say FakeHaul had outgrown my plan. The usage dashboard showed traffic pouring in from news sites: first [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction), then [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/), the [BBC](https://www.bbc.com/news/articles/cwn741v5rdpxo), and [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753).
-
-<figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.webp" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
-  <figcaption>Monthly visitors on Vercel, July to September 2026.</figcaption>
-</figure>
-
-<figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/press-headlines.webp" srcset="/assets/img/projects/fakehaul/press-headlines-720.webp 720w, /assets/img/projects/fakehaul/press-headlines.webp 1000w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="Publisher logos, original headlines, and a TODAY excerpt." width="1000" height="1143" loading="lazy" decoding="async">
-  <figcaption>Coverage from Fast Company, Digital Trends, BBC, and TODAY.</figcaption>
-</figure>
-
-## Three feedback loops
-
-I used to spend Saturday getting an agent to write one good listing. On Sunday I'd open a new chat and have to explain it all over again. Eventually I asked the agent to build a listing generator instead. When I didn't like the result, I could change the generator and run it again.
-
-That's how my software factory started. I ended up with three feedback loops: **try a change, teach the tools what I missed, and ask people what I should build next.**
+That's how my **software factory** started. Whenever I caught myself repeating an instruction, I'd see if I could turn it into code. If I already knew which brands I didn't want in a review, why pay a model to look for them every time?
 
 {% include diagram.html
-  src="/assets/img/projects/fakehaul/08-hermes-coordination.svg"
-  title="Hermes coordinates across applications"
-  height="670"
-  alt="Hermes routes bounded work to VS Code, Claude and Codex, OpenChamber, and the browser and shell, then brings evidence back for my decision."
-  caption="I give Hermes a specific task and review the diff, tests, or screenshots before I push."
+  src="/assets/img/projects/fakehaul/08-software-factory.svg"
+  title="The five layers of my software factory"
+  height="720"
+  alt="Code generates listings, lint rejects real brands, and CI tests check receipt totals. Saved examples guide photo reviews. An agent shops overnight and reports bugs."
+  caption="I use the first option that works. Further down, I spend more time and tokens on less predictable results."
 %}
-
-## Trying an idea before I get attached
-
-I thought watching a driver on a map would make delivery feel real. Then I placed a few orders. Apparently, every seller in my store lived down the street from me.
-
-I deleted all 306 lines 63 minutes after I checked them in. If I'd spent a week on that map, I'd probably have spent another week trying to save it.
-
-{% include diagram.html
-  src="/assets/img/projects/fakehaul/09-automation-human-gates.svg"
-  title="Automate the execution, keep the decisions"
-  height="570"
-  alt="Execution loops and the decisions around them."
-  caption="I can approve a prototype without approving a release."
-%}
-
-An agent also suggested dropping the fake urgency. I kept the low-stock warnings because they're part of the parody. I'm less sure about that decision. I made up the inventory, but the pressure someone feels could be real.
 
 ## Teaching the tools what I missed
 
-A shopper could save an item, wait for the price to drop, and check out at the lower price. Download the receipt, though, and the price went right back up. The image pulled each item's price from the catalog and the subtotal from the order. Even the imaginary money didn't add up.
+My receipts used catalog prices for sale items but the discounted subtotal from checkout. Even the imaginary money didn't add up. I switched to the order prices and added a regression test that checks whether two discounted keyboards and a pair of earbuds add up to the subtotal.
 
-I changed the receipt to use the order price. Now the next agent to touch that code has a regression test: put two discounted keyboards and a pair of earbuds on the receipt and make sure the lines add up to the checkout subtotal.
+I asked for a denim chore coat and got a neatly folded polo. For a pet nail trim kit, I got a bowl. My retry code mistook a rate limit for a content filter rejection and stripped the product name from the prompt. My test only checked whether the image loaded.
 
-I can't write a check like that for every mistake. In December I added 226 products. While looking through the photos, I found a guinea pig on a hamster wheel. I threw out the shot. Now when I sample a batch, I check that the photos, listing, and reviews all describe the same thing.
+The bowl loaded just fine.
+
+I saved both examples and my reasoning in `lessons.md`. Now an agent compares each photo with the listing and flags mismatches for me to review.
+
+I gave DeepSeek the night shift. While I sleep, it shops on FakeHaul all the way through checkout. Since the home page got about twice the traffic of the Categories page, I had it start there twice as often. I matched the device mix, too: 55% desktop, 43% mobile, and 2% tablet. In the morning I use its screenshots and steps to reproduce the bugs myself.
+
+## Trying an idea before I get attached
+
+I thought watching a driver on a map would make delivery feel real. After a few orders, it looked like every seller lived down the street from me.
+
+I deleted all 306 lines 63 minutes after I checked them in. If I'd spent a week on that map, I'd probably have spent another week trying to save it.
+
+I kept the tracking history. Your driver might stop to pet a dog or reroute around a suspicious pigeon.
+
+With checkout and receipts covered by tests, I spent a ridiculous amount of time opening the same box. I tried at least ten variations, down to how soon the confetti came out after the flaps opened.
+
+<figure>
+  <img src="/assets/img/projects/fakehaul/unboxing.webp" alt="A hand-drawn gift with a red bow, a smiling pixel art shopping bag, and a cardboard box with a slider to rip the tape." width="1428" height="720" loading="lazy" decoding="async">
+  <figcaption>Pull the ribbon, shake the bag, or rip the tape. I went with the tape.</figcaption>
+</figure>
+
+An agent suggested dropping the low-stock warnings. I kept them for the parody, though I'm still torn. I made up the inventory, but the pressure someone feels could be real.
 
 ## The AI runs before anyone visits
 
-I generate the catalog offline. Scripts check the listings, and I review samples before publishing. For the original photos I used FLUX.2-pro to make one hero shot, then edited it for the other angles. It cost less and kept the product from changing every time I turned it around.
+I generate the catalog and all 21,018 fictional reviews offline. For the original photos I used FLUX.2-pro to make one hero shot, then edited it for the other angles. It cost less and kept the product from changing every time I turned it around.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/13-product-factory.svg"
   title="The product factory"
   height="1170"
   alt="The full product-content factory: models, builders, stored artifacts, and runtime templates."
-  caption="The catalog, photos, and reviews come together before deploy."
+  caption="I spot-check each batch before publishing."
 %}
 
-Six workers generate reviews with up to five attempts per product. A sanitizer clamps ratings and rejects real brand names. The store has 21,018 fictional reviews: 17,518 in 64 server-only shards and 3,500 in individual product profiles. For listings without their own Q&A, the product ID seeds a repeatable thread.
-
-{% include diagram.html
-  src="/assets/img/projects/fakehaul/07-reviews-qa.svg"
-  title="Reviews and Q&A take different paths"
-  height="745"
-  alt="64 shards hold 17,518 reviews for 1,676 products. Another 350 profiles each store ten reviews and four Q&A entries. The browser assembles the remaining Q&A from seeded templates."
-  caption="Reloading a listing never calls a model."
-%}
-
-Carts and orders stay in the browser's localStorage. They don't sync across devices, but I don't need a database of what people bought. I get cookieless visit counts. There are no accounts or ads.
+Carts and orders stay in your browser's `localStorage`. They don't sync across devices, but I don't need a database of what you bought. There are no accounts or ads.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/01-runtime-architecture.svg"
   title="Offline generation, server rendering, and local state"
   height="905"
   alt="Offline generation, server rendering, and browser-owned shopping state."
-  caption="The server renders the page. Your browser keeps the cart."
+  caption="Loading a listing never calls a model."
 %}
 
-## Moving to Railway to keep it free
+## How I found out it was in the news
 
-I was the only person spending money on FakeHaul. When Vercel reached about $40 a month, I had Codex set up a Railway preview. I wanted the same domain so carts would survive, Sharp and fonts bundled for receipts, and a way back to Vercel. I kept DNS and billing changes separate. Railway brought hosting down to $5–10 a month.
+The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed to say I'd outgrown my plan. That's how I found out [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction) had covered FakeHaul.
 
-{% include diagram.html
-  src="/assets/img/projects/fakehaul/05-production-routing.svg"
-  title="Production routing on Railway and Cloudflare"
-  height="815"
-  alt="Production routing after the migration."
-  caption="Production routing on Railway and Cloudflare."
-%}
+<figure>
+  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.webp" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
+  <figcaption>Monthly visitors on Vercel, July to September 2026.</figcaption>
+</figure>
+
+I was the only person spending money on FakeHaul. Moving from Vercel to Railway cut my monthly bill from about $40 to between $5 and $10. I kept the same domain so nobody lost their cart.
+{:#moving-to-railway-to-keep-it-free}
 
 ## What a caregiver asked me to build
 
-An agent helps me keep up with Reddit and press coverage. In September I [asked a caregiver on r/dementia](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3) what would make FakeHaul easier to use. They wanted bigger buttons and a vintage section with things someone might recognize. That same day I got to write back and tell them both were ready to try.
+Vercel could tell me how many people visited FakeHaul. I had to go to Reddit to find out why.
+
+I [asked a caregiver on r/dementia](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3) what would make FakeHaul easier to use. They wanted bigger buttons and a vintage section with things someone might recognize.
+
+I used the listing generator to stock the vintage section and added a setting for larger buttons and text. I shipped both in under two hours and wrote back that day.
 
 <figure>
   <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
@@ -165,23 +150,21 @@ An agent helps me keep up with Reddit and press coverage. In September I [asked 
 FakeHaul isn't a care tool. I haven't tested it with people living with dementia, and I don't know whether a fake checkout helps an urge pass or keeps the habit going. If people tell me it's making things worse, I'll take it down.
 {:.note title="What I don't know yet"}
 
-I could've added a thousand more products and still missed the bigger buttons. My software factory let me ship them the same day. They weren't on my list until I asked.
+I could've added a thousand more products and still missed the bigger buttons.
 
-*[Try FakeHaul](https://fakehaul.com/), and send your best fake product ideas to [@jackyang on X](https://x.com/jackyang).*
+*Of the 2,026 products on [FakeHaul](https://fakehaul.com/), I prompted exactly one myself. Search for "love" and you'll meet my dogs, the only two reviewers I can personally vouch for.*
 
 ## Press coverage
-
-Coverage started in July 2026, during a wider conversation about "dopamine sites" that simulate consumption without selling anything, and it continued into October.
 
 <div class="press-quotes-grid">
   <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">The New York Times</span>
-    <span class="press-quote">Placed FakeHaul within the trend and traced the idea back to the friend I built it for.</span>
+    <span class="press-quote">Traced FakeHaul back to the friend I built it for.</span>
     <span class="press-link-label">Read article ↗</span>
   </a>
   <a href="https://www.bbc.com/news/articles/cwn741v5rdpxo" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">BBC</span>
-    <span class="press-quote">Cited FakeHaul among the sites carrying the trend internationally and examined the psychology of anticipation versus ownership.</span>
+    <span class="press-quote">Explored the difference between anticipating a purchase and owning it.</span>
     <span class="press-link-label">Read article ↗</span>
   </a>
   <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
@@ -191,17 +174,17 @@ Coverage started in July 2026, during a wider conversation about "dopamine sites
   </a>
 </div>
 
-Additional coverage and commentary:
-
-- [MarketWatch](https://www.marketwatch.com/story/fake-shopping-sprees-and-happiness-insurance-the-latest-fintech-apps-reveal-our-financial-anxieties-77770a46) looked at simulated shopping sprees alongside new consumer finance apps shaped by spending fatigue and financial anxiety.
-- [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/) described feeling urgency from a countdown on a product that didn't exist, and questioned the impulse loops behind it.
-- [NPR's Planet Money](https://www.npr.org/sections/planet-money/2026/09/25/nx-s1-5980393/why-this-pokemon-set-is-dropping-in-value) included it in a newsletter roundup of sites that simulate online shopping, alongside FoodNeverComes and ImaginAir.
-- [Vice](https://www.vice.com/en/article/the-internet-has-invented-fake-online-shopping-and-theres-a-wild-reason-why-people-love-it/) described it as a way to "experience the thrilling ritual of buying a thing that doesn't exist."
-- [CBC Radio's The Current](https://www.cbc.ca/radio/thecurrent/fake-shopping-website-app-dopamine-9.7313588) covered it among the mock shopping sites spreading beyond South Korea.
-- [Futurism](https://futurism.com/future-society/bizarre-websites-dopamine-brain) called it a dopamine site that "convincingly imitates shopping on Temu."
-- [Money Talks News](https://www.moneytalksnews.com/the-free-fake-shopping-sites-designed-to-cure-your-spending-and-the-catch-nobody-mentions/) called it "the biggest U.S. entry" in the trend and focused on its guardrails, including my plan to shut it down if the evidence turns against it.
-- [Newser](https://www.newser.com/story/393338/site-lets-you-gleefully-shop-without-spending-money.html) focused on how completely the catalog is invented.
-- [t3n](https://t3n.de/news/fake-shop-bestellung-dopamin-1749518/) read it as a parody of online retail mechanics.
-- [Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/) explored what AI makes possible for personal projects. We also discussed my choice not to collect accounts, email addresses, or IP-based tracking data. That leaves me without retention data, a trade-off I'm comfortable with.
-- [The Cool Down](https://www.thecooldown.com/green-tech/dopamine-sites-south-korea-shopping-trend/) looked at shopping without spending, with the caveat that redirecting a habit isn't the same as resolving it.
-- [Gizbot](https://www.gizbot.com/features/dopamine-sites-fake-food-delivery-foodnevercomes-128777.html) in India and [Oti Simveni](https://otisimveni.gr/2026/07/27/fakehaul-ti-einai-to-pseftiko-temu-opou-psonizeis-choris-na-agorazeis-tipota/) in Greece wrote it up for readers abroad.
+Also covered by [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753),
+[Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/),
+[Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/),
+[MarketWatch](https://www.marketwatch.com/story/fake-shopping-sprees-and-happiness-insurance-the-latest-fintech-apps-reveal-our-financial-anxieties-77770a46),
+[NPR's Planet Money](https://www.npr.org/sections/planet-money/2026/09/25/nx-s1-5980393/why-this-pokemon-set-is-dropping-in-value),
+[Vice](https://www.vice.com/en/article/the-internet-has-invented-fake-online-shopping-and-theres-a-wild-reason-why-people-love-it/),
+[CBC Radio's The Current](https://www.cbc.ca/radio/thecurrent/fake-shopping-website-app-dopamine-9.7313588),
+[Futurism](https://futurism.com/future-society/bizarre-websites-dopamine-brain),
+[Money Talks News](https://www.moneytalksnews.com/the-free-fake-shopping-sites-designed-to-cure-your-spending-and-the-catch-nobody-mentions/),
+[Newser](https://www.newser.com/story/393338/site-lets-you-gleefully-shop-without-spending-money.html),
+[t3n](https://t3n.de/news/fake-shop-bestellung-dopamin-1749518/),
+[The Cool Down](https://www.thecooldown.com/green-tech/dopamine-sites-south-korea-shopping-trend/),
+[Gizbot](https://www.gizbot.com/features/dopamine-sites-fake-food-delivery-foodnevercomes-128777.html), and
+[Oti Simveni](https://otisimveni.gr/2026/07/27/fakehaul-ti-einai-to-pseftiko-temu-opou-psonizeis-choris-na-agorazeis-tipota/).

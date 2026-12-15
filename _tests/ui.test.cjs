@@ -313,7 +313,8 @@ test('mobile contents jumps to a section, closes, and stays available while read
   await page.waitForSelector('[data-toc-list] li:last-of-type a[aria-current="location"]');
   assert.equal(await last.evaluate(link => link.hash), new URL(page.url()).hash);
   assert.equal(await page.$eval('.toc__current', el => el.textContent), 'Press coverage');
-  assert.equal(await page.$eval('.toc__count', el => el.textContent), '9 / 9');
+  const total = await page.$$eval('[data-prose] > h2', headings => headings.length);
+  assert.equal(await page.$eval('.toc__count', el => el.textContent), `${total} / ${total}`);
 
   await page.setViewport({ width: 1280, height: 800 });
   assert.equal(await page.$eval(toggle, button => button.getClientRects().length), 0);
