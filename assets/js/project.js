@@ -6,10 +6,9 @@ function toc() {
   const prose = $("[data-prose]");
   if (!box || !prose) return;
   const headings = $$(":scope > h2[id]", prose);
-  if (headings.length < 2) return;
+  if (headings.length < 2) { box.hidden = true; return; }
   const list = $("[data-toc-list]", box);
   list.innerHTML = headings.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("");
-  box.hidden = false;
   const links = $$("a", list);
   const toggle = $(".toc__toggle", box);
   const count = $(".toc__count", toggle);

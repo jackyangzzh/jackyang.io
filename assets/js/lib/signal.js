@@ -69,7 +69,8 @@ export function signal() {
   if (!Array.isArray(turns) || !turns.length) return;
 
   const segments = buildSegments(turns);
-  const pauses = segments.filter(s => s.gap).map(s => (s.start + s.end) / 2);
+  const gaps = segments.filter(s => s.gap);
+  const pauses = gaps.map(s => (s.start + s.end) / 2);
   const total = segments[segments.length - 1].end;
   const segmentAt = (seconds) => segments.find((s) => seconds >= s.start && seconds < s.end) || segments[segments.length - 1];
 
@@ -79,12 +80,13 @@ export function signal() {
   wave.setAttribute("aria-hidden", "true");
   wave.innerHTML = '<div class="signal__mask"><svg focusable="false"></svg></div><div class="signal__mask"><svg class="w-rest" focusable="false"></svg></div>';
   stage.prepend(wave);
-  for (const pause of pauses) {
+  gaps.forEach((gap, i) => {
     const stop = document.createElement("span");
     stop.className = "signal__stop";
-    stop.style.left = `${pause / total * 100}%`;
+    stop.style.left = `${pauses[i] / total * 100}%`;
+    stop.dataset.does = gap.end - gap.start >= TURN ? "speaks" : "waits";
     stage.append(stop);
-  }
+  });
   const [maskA, maskB] = wave.children;
   const [svgA, svgB] = $$("svg", wave);
 

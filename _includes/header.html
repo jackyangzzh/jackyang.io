@@ -47,12 +47,12 @@
       <li style="--i: {{ site.menu.size }}"><a href="{{ site.contact.resume | relative_url }}"><span>0{{ site.menu.size | plus: 1 }}</span>Résumé {% include icon.html name="arrow-ur" px="28" %}</a></li>
     </ol>
   </nav>
-  <div class="mnav__foot wrap">
+  <section class="mnav__foot wrap" aria-label="Contact">
     <a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
     <ul>
       {%- for p in r.basics.profiles %}
       <li><a href="{{ p.url }}" rel="me noopener">{{ p.network }}</a></li>
       {%- endfor %}
     </ul>
-  </div>
+  </section>
 </div>

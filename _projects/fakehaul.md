@@ -127,7 +127,11 @@ Carts and orders stay in your browser's `localStorage`. They don't sync across d
 The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed to say I'd outgrown my plan. That's how I found out [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction) had covered FakeHaul.
 
 <figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/visitors-slideshow.webp" alt="Slideshow of the original Vercel screenshots: 828 Visitors in July, 5,505 in August, and 14,375 in September 2026." width="760" height="700" loading="lazy" decoding="async">
+  <dl class="visits">
+    <div style="--v: 828"><dt>July</dt><dd>828</dd></div>
+    <div style="--v: 5505"><dt>August</dt><dd>5,505</dd></div>
+    <div style="--v: 14375"><dt>September</dt><dd>14,375</dd></div>
+  </dl>
   <figcaption>Monthly visitors on Vercel, July to September 2026.</figcaption>
 </figure>
 

@@ -11,6 +11,7 @@ test('waveform resumes from the chosen pause and the agent takes its turn', asyn
   await stage.scrollIntoView();
   const stops = await page.$$('.signal__stop');
   assert.equal(stops.length, 3);
+  assert.deepEqual(await page.$$eval('.signal__stop', els => els.map(el => el.dataset.does)), ['waits', 'waits', 'speaks']);
   for (const stop of stops) {
     const { x, y, width } = await stop.boundingBox();
     await page.mouse.click(x + width / 2 + 7, y + 3);
@@ -344,4 +345,68 @@ test('Back returns to the same featured project at its original scroll position'
   await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
   await page.evaluate(() => document.fonts.ready);
   assert.ok(Math.abs(await top() - before) <= 1);
+});
+
+test('phones get the contents bar at first paint, 40px targets, and an intro in landscape', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  const phone = { width: 390, height: 844, isMobile: true, hasTouch: true };
+  await page.setViewport(phone);
+
+  // Without the scripts these still hold their place, so they can't move the page later.
+  const cold = await browser.newPage();
+  await cold.setViewport(phone);
+  await cold.setRequestInterception(true);
+  cold.on('request', request => request.resourceType() === 'script' ? request.abort() : request.continue());
+  await cold.goto(origin + '/projects/holos/', { waitUntil: 'domcontentloaded' });
+  for (const reserved of ['.toc__toggle', '.copy']) assert.ok(await cold.$eval(reserved, el => el.offsetHeight) > 0, reserved);
+
+  // A tap 19px above or below the middle of a small control still lands on it.
+  const missed = () => page.evaluate(() => {
+    const controls = '.hd__mark, .cs__back, .cs__links a, .loop__btn, .addr, .copy, .ft__email, .ft__list a, .ft__site a, .ft__top';
+    return [...document.querySelectorAll(controls)].filter(el => el.getClientRects().length).flatMap(el => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const box = el.getBoundingClientRect();
+      return [-19, 19].filter(dy => !el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2 + dy)))
+        .map(dy => `${el.className} ${el.textContent.trim()} ${dy}`);
+    });
+  });
+  for (const path of ['/', '/projects/holos/']) {
+    await page.goto(origin + path);
+    await page.waitForSelector('[data-cmdk-open]:not([hidden])');
+    assert.deepEqual(await missed(), []);
+  }
+
+  await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });
+  await page.goto(origin);
+  assert.ok(await page.$eval('.hero__intro', el => el.getBoundingClientRect().top) < 390);
+});
+
+test('the career timeline draws up to today with the scroll, and is whole without motion', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  // How far right of the track's visible part the "now" line sits, in pixels.
+  const at = async (share) => {
+    await page.$eval('.tl', (el, share) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * share, behavior: 'instant' }), share);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    return page.evaluate(() => {
+      const track = document.querySelector('.tl__track');
+      const clip = getComputedStyle(track).clipPath;
+      const hidden = clip === 'none' ? 0 : parseFloat(clip.split(' ')[1]) / 100;
+      const now = document.querySelector('.tl__now');
+      const line = now.getBoundingClientRect().x + now.offsetWidth * parseFloat(getComputedStyle(now).getPropertyValue('--l')) / 100;
+      const box = track.getBoundingClientRect();
+      return { hidden, gap: Math.abs(line - (box.right - box.width * hidden)) };
+    });
+  };
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await page.setViewport({ width, height });
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+    await page.goto(origin);
+    const drawing = await at(.7);
+    assert.ok(drawing.hidden > .1 && drawing.gap < 1, JSON.stringify(drawing));
+    assert.equal((await at(.4)).hidden, 0);
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    assert.equal((await at(.7)).hidden, 0);
+  }
 });

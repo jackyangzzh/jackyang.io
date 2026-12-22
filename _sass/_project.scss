@@ -78,6 +78,7 @@
 .cs__links {
   grid-column: 1 / -1;
   .qlink { white-space: normal; text-wrap: balance; }
+  @media (pointer: coarse) { ul { row-gap: phi(0); } }
 }
 
 .cs__hero { margin-top: clamp(phi(1.5), 4.5vw, phi(2.5)); }
@@ -124,6 +125,9 @@
   @include up($lg) { @include golden; }
 }
 .toc {
+  // The script fills it in; its bar holds its place from the first paint, so
+  // the article below never moves.
+  html:not(.js) & { display: none; }
   @include up($lg) { grid-column: 1; }
 }
 .toc__in {
@@ -308,6 +312,7 @@
   transition: opacity .2s var(--ease), background-color .2s, transform .2s var(--ease);
   @include hover { &:hover { background: rgba(14, 14, 13, .9); } }
   @include press;
+  &::before { content: ""; position: absolute; inset: -6px; }
 }
 .loop:hover .loop__btn,
 .loop.is-paused .loop__btn,
@@ -336,9 +341,43 @@
 .case-diagram__viewport {
   overflow: hidden;
   border: 1px solid var(--line-2);
-  background: #020617;
+  background: var(--bg-2);
 }
 .case-diagram figcaption a { display: inline-block; }
+
+// Monthly visitors (FakeHaul): columns to one scale, each with its number.
+
+.visits {
+  --plot: #{phi(5)};
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  max-width: phi(7);
+  > div { display: grid; }
+  dd {
+    order: -1;
+    font-size: phi(1);
+    font-weight: 600;
+    line-height: $lh-label;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    &::after {
+      content: "";
+      display: block;
+      width: phi(3);
+      height: calc(var(--v) / 14375 * var(--plot));
+      margin-top: phi(-2);
+      background: var(--ink);
+    }
+  }
+  dt {
+    padding-top: phi(-2);
+    border-top: 1px solid var(--line-2);
+    @include small;
+    color: var(--muted);
+  }
+}
 
 // YouTube poster (see _includes/project-video.html)
 

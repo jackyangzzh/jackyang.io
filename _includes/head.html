@@ -23,6 +23,9 @@ transition, or loads in a background tab (it would play when the tab is focused)
 </script>
 {%- assign v = site.time | date: "%s" -%}
 <link rel="preload" href="{{ '/assets/fonts/archivo-var-62-100.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- if page.demo %}
+<link rel="preload" href="{{ page.demo.path | relative_url }}.webp" as="image" type="image/webp" fetchpriority="high">
+{%- endif %}
 {%- comment -%}
 Chromium renders an internal page in the background once its link is hovered
 for a moment or pressed, so the navigation itself is instant. Other browsers

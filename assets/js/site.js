@@ -176,7 +176,7 @@ async function copyText(value, msg) {
 }
 
 function copy() {
-  if (!navigator.clipboard) return;
+  if (!navigator.clipboard) return $$(".copy").forEach((b) => { b.hidden = true; });
   $$("[data-copy-fallback]").forEach((el) => { el.hidden = true; });
   $$("[data-copy]").forEach((b) => {
     b.hidden = false;

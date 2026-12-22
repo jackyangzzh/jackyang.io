@@ -52,6 +52,7 @@
   @include display;
   font-size: clamp(phi(3), 16vw, phi(5.5));
   line-height: .82;
+  margin-left: -.02em;
 }
 .lost__line {
   width: 100%;

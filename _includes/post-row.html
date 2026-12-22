@@ -1,6 +1,8 @@
 {%- comment -%}One Medium post. Param: post{%- endcomment -%}
 {%- assign post = include.post -%}
 {%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | truncatewords: 28, "…" | strip -%}
+{%- comment -%}The feed links 1024px images; the slot is under 300px wide, so ask Medium for 640.{%- endcomment -%}
+{%- assign thumb = post.thumbnail | replace: "/max/1024/", "/v2/resize:fit:640/" -%}
 <li class="post">
   <a class="post__link" href="{{ post.url | escape }}" rel="noopener">
     <span class="post__meta">
@@ -17,7 +19,7 @@
       {%- endif %}
     </span>
     {%- if post.thumbnail %}
-    <span class="post__thumb"><img src="{{ post.thumbnail | escape }}" alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
+    <span class="post__thumb"><img src="{{ thumb | escape }}"{% if post.thumbnail_position %} style="object-position: {{ post.thumbnail_position | escape }}"{% endif %} alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
     {%- endif %}
   </a>
 </li>

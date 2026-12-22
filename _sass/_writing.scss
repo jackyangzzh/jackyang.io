@@ -3,6 +3,9 @@
 
 // Writing page
 
+// A W has no side bearing to pull back over the margin.
+.phead__title { margin-left: 0; }
+
 .writing { padding-top: clamp(phi(0), 3vw, phi(1.5)); }
 .year + .year { margin-top: clamp(phi(2), 6vw, phi(3)); }
 .year__label {

@@ -25,6 +25,10 @@ The primitive-fitting diagram in the Holos case study embeds
 [Public Sans](https://github.com/uswds/public-sans), also under the OFL; their license
 texts sit beside the diagram in `assets/img/projects/holos/`.
 
+The FakeHaul diagrams embed subsets of [Inter](https://github.com/rsms/inter) and
+[Nunito](https://github.com/googlefonts/nunito), the typefaces of fakehaul.com, under
+the OFL; their license texts sit beside the diagrams in `assets/img/projects/fakehaul/`.
+
 ## Icons
 
 The interface icons are inline SVG drawn for this site. The GitHub, LinkedIn,

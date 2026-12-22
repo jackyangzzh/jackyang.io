@@ -58,6 +58,8 @@
   display: flex;
   align-items: center;
   gap: phi(-3);
+  // The last icon, not its tap area, meets the page margin (as in .socials).
+  margin-right: calc((18px - #{phi(2)}) / 2);
 }
 
 .hd__btn {
@@ -359,6 +361,8 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 }
 
 .copy {
+  // In place from the first paint: on phones it wraps to a line of its own.
+  html:not(.js) & { display: none; }
   position: relative;
   display: inline-grid;
   height: phi(1);
@@ -460,17 +464,10 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
-    .sh,
-    .cs__body figure {
-      animation: soft-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 28%;
-    }
   }
 }
 @keyframes read-line { to { transform: scaleX(1); } }
 @keyframes word-rise { from { transform: translateY(45%); opacity: .4; } }
-@keyframes soft-rise { from { opacity: .35; transform: translateY(10px); } }
 
 // ⌘K command menu
 
@@ -602,12 +599,18 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 // Touch screens: small links get an invisible hit area of about 44px instead
 // of extra height, so nothing visible moves. (Icon buttons are phi(2) = 44.5px.)
 @media (pointer: coarse) {
-  .ft__list { gap: phi(0); }
-  .ft__list .qlink, .ft__top, .entry__case, .sh__aux { position: relative; }
-  .ft__list .qlink::after, .ft__top::after,
-  .entry__case::after, .sh__aux::after {
+  .ft__list { row-gap: phi(0); }
+  .ft__email-row { row-gap: phi(0); }
+  .ft__base, .ft__meta { row-gap: phi(.5); }
+  .ft__site a, .ft__top { display: block; }
+  .hd__mark, .ft__list .qlink, .ft__email, .ft__site a, .ft__top, .entry__case, .sh__aux,
+  .cs__back, .cs__links .qlink, .copy, .addr { position: relative; }
+  .hd__mark::after, .ft__list .qlink::after, .ft__email::after,
+  .entry__case::after, .sh__aux::after,
+  .cs__back::after, .cs__links .qlink::after, .copy::after, .addr::after {
     content: "";
     position: absolute;
     inset: -#{phi(-1.5)} -#{phi(-3)};
   }
+  .ft__site a::after, .ft__top::after { content: ""; position: absolute; inset: -#{phi(-1)} -#{phi(-2)}; }
 }

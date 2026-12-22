@@ -27,7 +27,9 @@
   // size keeps it inside the page with air to spare, and the height cap
   // keeps Fig. 1 in the first screen.
   font-size: clamp(phi(2), #{"min(13vw, 17svh)"}, phi(5));
-  @include down($md) { font-size: clamp(phi(1.5), 13.8vw, phi(4)); }
+  @include down($md) { font-size: clamp(phi(1.5), #{"min(13.8vw, 17svh)"}, phi(4)); }
+  // Pulls the capitals' side bearing back onto the margin.
+  margin-left: -.025em;
   line-height: .86;
   // The one coloured word: roman, in the signal colour.
   em { font-style: normal; color: var(--signal); }
@@ -220,6 +222,9 @@
   display: grid;
   color: var(--muted);
   line-height: $lh-label;
+  // The button's height, so the caption doesn't move when the button appears.
+  min-height: phi(2);
+  align-content: center;
 }
 .signal__title {
   font-weight: 600;
@@ -261,7 +266,8 @@
 }
 .signal__stage {
   position: relative;
-  height: clamp(40px, 6.5vh, 64px);
+  --stage: clamp(40px, 6.5vh, 64px);
+  height: var(--stage);
   cursor: crosshair;
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -289,6 +295,18 @@
   background: var(--muted);
   pointer-events: none;
   transition: background-color .2s, box-shadow .25s;
+  // What the agent does in this gap, on the stage's bottom edge.
+  &::after {
+    content: attr(data-does);
+    position: absolute;
+    top: calc(var(--stage) / 2 - #{phi(-2)});
+    left: 50%;
+    transform: translateX(-50%);
+    @include small;
+    line-height: 1;
+    color: var(--muted);
+  }
+  &:last-child::after { color: var(--signal-text); }
 }
 .signal.is-agent .signal__stop:last-child {
   background: var(--signal);
@@ -471,7 +489,7 @@
   gap: phi(-3);
   // Pulled left by the icon's inset in its tap area, so the glyph sits on the margin.
   margin: phi(-1) 0 0 calc((18px - #{phi(2)}) / 2);
-  @include down($md) { grid-area: socials; margin: 0; }
+  @include down($md) { grid-area: socials; margin-top: 0; }
   a {
     display: grid;
     place-items: center;
@@ -634,6 +652,7 @@
   }
 }
 .tl__now {
+  --l: var(--now);
   &::before {
     content: "";
     position: absolute;
@@ -659,7 +678,35 @@
   .tl__now::after {
     animation: now-breath 3.4s ease-in-out infinite;
   }
+  // The career draws itself as it scrolls into view: the bars grow with the
+  // line until it reaches today, then what's still expected appears.
+  @supports (animation-timeline: view()) {
+    .tl {
+      view-timeline: --career;
+      // Phones open the chart at its recent end, so the drawing starts there too.
+      --start: 0%;
+      @include down($sm) { --start: 60%; }
+    }
+    .tl__track, .tl__now, .tl__now-label {
+      animation: linear backwards;
+      animation-timeline: --career;
+      animation-range: entry 40% cover 42%;
+    }
+    .tl__track { animation-name: career; }
+    .tl__now { animation-name: career-now; }
+    .tl__now-label { animation-name: career-label; }
+  }
 }
+@keyframes career {
+  from { clip-path: inset(0 calc(100% - var(--start)) 0 0); }
+  92% { clip-path: inset(0 calc(100% - var(--now)) 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes career-now {
+  from { transform: translateX(calc(var(--start) - var(--now))); }
+  92%, to { transform: none; }
+}
+@keyframes career-label { from, 85% { opacity: 0; } }
 @keyframes now-breath {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.28); opacity: .72; }
@@ -726,7 +773,8 @@
   display: flex;
   align-items: center;
   padding: 0 phi(-2);
-  overflow: hidden;
+  // Clip, not hidden: a scroll container here would trap the sticky label.
+  overflow: clip;
   background: var(--bg-3);
   color: var(--ink);
   @include small;
@@ -753,7 +801,8 @@
 .tl:has(.tl__bar:focus-visible) .tl__bar:not(:focus-visible),
 .tl:has(.tl__bar.is-active) .tl__bar:not(.is-active) { opacity: .45; }
 
-.tl__label { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; }
+// On small screens the chart scrolls; a bar cut off by the lane labels keeps its name.
+.tl__label { position: sticky; left: calc(var(--lab) + #{phi(-2)}); z-index: 1; }
 .tl__future {
   position: absolute;
   top: 0;

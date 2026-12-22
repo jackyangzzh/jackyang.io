@@ -14,8 +14,8 @@ export function timeline() {
   const nowEl = $(".tl__now", tl);
   const pct = (el, prop) => parseFloat(el.style.getPropertyValue(prop));
   const now = ((Date.now() / 1000 - t0) / span) * 100;
-  if (nowEl && span && now > pct(nowEl, "--l") && now <= 100) {
-    nowEl.style.setProperty("--l", `${now.toFixed(3)}%`);
+  if (nowEl && span && now > pct(tl, "--now") && now <= 100) {
+    tl.style.setProperty("--now", `${now.toFixed(3)}%`);
     const month = $("[data-tl-month]", nowEl);
     if (month) month.textContent = new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" });
     bars.forEach((b) => {

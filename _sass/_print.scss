@@ -10,8 +10,12 @@
   .hero__title { font-size: 34pt; }
   .sec { padding-top: 18pt; }
   .sh { margin-bottom: 10pt; }
+  // Selected work and Writing don't print, so the numbers would skip.
+  .sh__no { display: none; }
+  .sh, .block__label { break-after: avoid; }
   .sh__title { font-size: 20pt; }
   .entry, .pub { padding: 8pt 0; break-inside: avoid; }
+  #publications { break-inside: avoid; }
   .spread, .pubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14pt 24pt; margin-top: 10pt; }
   .entry__org { font-size: 14pt; }
   .js .intro { animation: none !important; }
