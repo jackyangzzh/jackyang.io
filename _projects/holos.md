@@ -13,8 +13,8 @@ date: '2019-02-01'
 end_date: '2022-05-01'
 category: professional
 cover:
-  src: /assets/video/holos/interaction_objects-poster.webp
-  alt: Tracked hands reaching for objects in a Holos training demo
+  src: /assets/img/projects/holos-logo.png
+  alt: Holos logo over a blurred cockpit training scene
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.

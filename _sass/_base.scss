@@ -149,7 +149,17 @@ kbd { font-family: var(--f-code); }
 .still { aspect-ratio: 2 / 1; }
 .still--mesh-avatars img { object-position: 50% 70%; }
 .still--fakehaul img { object-position: 50% 38%; }
-.still--holos img { object-position: 50% 100%; }
+.still--holos {
+  container-type: inline-size;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4%;
+    background: url("/assets/img/projects/holos-480.webp") center / cover;
+    filter: blur(.9cqw) brightness(.6);
+  }
+  img { scale: .46; }
+}
 .still--project-virtualso img { object-position: 50% 0; }
 .still--vision-disorder img { scale: 1.38; }
 .still--robot-control img { scale: 1.15; transform-origin: 72% 42%; }
