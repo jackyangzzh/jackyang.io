@@ -12,3 +12,37 @@
 }
 
 @import "prose";
+
+// The color key is also the poster for the colophon.
+.palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: phi(1.5);
+  dt {
+    position: relative;
+    font-weight: 600;
+    color: var(--ink);
+    &::before {
+      content: "";
+      display: block;
+      aspect-ratio: 1.3;
+      background: var(--swatch);
+      box-shadow: inset 0 0 0 1px var(--line-2);
+      margin-bottom: phi(-1);
+    }
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: phi(-2);
+    // Include the swatch in the link but leave the hex value selectable.
+    &::after { content: ""; position: absolute; inset: 0; }
+  }
+  dd { @include small; font-variant-numeric: tabular-nums; }
+  @include down(30em) {
+    grid-template-columns: 1fr;
+    > div { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    dt { display: flex; align-items: center; gap: phi(-.5); }
+    dt::before { width: phi(2.5); aspect-ratio: 1; margin: 0; }
+  }
+}

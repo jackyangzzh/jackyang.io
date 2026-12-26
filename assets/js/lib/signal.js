@@ -1,21 +1,22 @@
-import { $, $$, esc } from "./dom.js";
+import { $, $$, reduced } from "./dom.js";
 import { playbackIcons, observePlayback } from "./playback.js";
 
-function buildSegments(turns) {
-  // Six seconds in all. Pauses play in real time, so their
-  // labels stay true; the speech is compressed to fit what's left.
-  const LENGTH = 6;
-  const raw = (turn) => Number(turn.pause ?? turn.dur) || 1;
-  const paused = turns.filter((x) => x.pause != null).reduce((a, x) => a + raw(x), 0);
-  const spoken = turns.filter((x) => x.pause == null).reduce((a, x) => a + raw(x), 0);
-  const squeeze = Math.min(1, Math.max(0.1, LENGTH - paused) / spoken);
+function buildSegments(captions) {
+  // Keep pauses in real time so their labels stay true. Compress only speech.
+  const turns = $$("[data-duration]", captions).map(el => ({
+    el, gap: el.classList.contains("is-gap"), agent: el.classList.contains("is-agent"),
+    duration: Number(el.dataset.duration),
+  }));
+  const paused = turns.filter(t => t.gap).reduce((sum, t) => sum + t.duration, 0);
+  const spoken = turns.filter(t => !t.gap).reduce((sum, t) => sum + t.duration, 0);
+  const squeeze = Math.min(1, Math.max(0.1, 12 - paused) / spoken);
   let elapsed = 0;
-  return turns.map((x) => {
-    const gap = x.pause != null;
-    const dur = gap ? raw(x) : raw(x) * squeeze;
+  return turns.map(({ el, gap, agent, duration }) => {
+    const dur = gap ? duration : duration * squeeze;
     const start = elapsed;
     elapsed += dur;
-    return { who: x.who, text: x.text, gap, start, end: elapsed };
+    const label = gap ? el.textContent : `${$("b", el).textContent}: ${$("q", el).textContent}`;
+    return { el, gap, agent, label, words: gap ? null : $$(".w", el), dur, start, end: elapsed };
   });
 }
 
@@ -35,15 +36,15 @@ function waveform(width, height, total, segmentAt) {
       const syllable = 0.5 + 0.5 * Math.abs(Math.sin(seconds * 4.6 + seg.start * 3));
       const phrase = 0.72 + 0.28 * Math.sin(seconds * 1.3 + seg.start);
       amp = edge * syllable * phrase * (0.42 + 0.58 * rnd());
-      if (seg.who === "agent") amp *= 0.92;
+      if (seg.agent) amp *= 0.92;
     }
     // One path per colour. Round caps add half the stroke at each end.
     const length = Math.max(0, amp * height - barWidth);
     const x = (i + 0.5) * pitch;
-    const group = seg.gap ? "gap" : seg.who === "agent" ? "agent" : "human";
+    const group = seg.gap ? "gap" : seg.agent ? "agent" : "human";
     bars[group] += `M${x} ${((height - length) / 2).toFixed(2)}v${length.toFixed(2)}`;
   }
-  return `<g fill="none" stroke="var(--ink)" stroke-width="${barWidth}" stroke-linecap="round">
+  return `<g id="signal-bars" fill="none" stroke="var(--ink)" stroke-width="${barWidth}" stroke-linecap="round">
     <path d="${bars.human}" opacity=".72"/>
     <path d="${bars.gap}" opacity=".38"/>
     <path d="${bars.agent}" stroke="var(--signal)"/>
@@ -64,11 +65,8 @@ export function signal() {
   const btn = $("[data-signal-play]", fig);
   // Illustrative only: how long a gap must last before the agent may speak.
   const TURN = 0.4;
-  let turns;
-  try { turns = JSON.parse($("[data-signal-data]", fig).textContent); } catch { return; }
-  if (!Array.isArray(turns) || !turns.length) return;
-
-  const segments = buildSegments(turns);
+  const segments = buildSegments(captions);
+  if (!segments.length) return;
   const gaps = segments.filter(s => s.gap);
   const pauses = gaps.map(s => (s.start + s.end) / 2);
   const total = segments[segments.length - 1].end;
@@ -78,17 +76,25 @@ export function signal() {
   const wave = document.createElement("div");
   wave.className = "signal__wave";
   wave.setAttribute("aria-hidden", "true");
-  wave.innerHTML = '<div class="signal__mask"><svg focusable="false"></svg></div><div class="signal__mask"><svg class="w-rest" focusable="false"></svg></div>';
+  wave.innerHTML = `
+    <div class="signal__mask"><svg focusable="false"></svg></div>
+    <div class="signal__mask"><svg class="w-rest" focusable="false"><use href="#signal-bars"/></svg></div>
+    <svg class="signal__lens" focusable="false"><use href="#signal-bars"/></svg>`;
   stage.prepend(wave);
   gaps.forEach((gap, i) => {
+    const speaks = gap.dur >= TURN;
+    gap.el.classList.toggle("is-over", speaks);
+    gap.el.style.setProperty("--p", Math.min(1, gap.dur / TURN));
     const stop = document.createElement("span");
     stop.className = "signal__stop";
     stop.style.left = `${pauses[i] / total * 100}%`;
-    stop.dataset.does = gap.end - gap.start >= TURN ? "speaks" : "waits";
+    stop.dataset.duration = gap.dur;
+    stop.dataset.seconds = pauses[i];
+    stop.dataset.does = speaks ? "speaks" : "waits";
     stage.append(stop);
   });
   const [maskA, maskB] = wave.children;
-  const [svgA, svgB] = $$("svg", wave);
+  const [svgA, svgB, lens] = $$("svg", wave);
 
   let width = 0;
   let height = 0;
@@ -105,10 +111,8 @@ export function signal() {
     height = Math.round(r.height);
     if (!width || !height) return;
     const bars = waveform(width, height, total, segmentAt);
-    for (const svg of [svgA, svgB]) {
-      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      svg.innerHTML = bars;
-    }
+    for (const svg of [svgA, svgB, lens]) svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svgA.innerHTML = bars;
   };
 
   const stamp = (s) => {
@@ -117,40 +121,7 @@ export function signal() {
     return `${String(m).padStart(2, "0")}:${sec}`;
   };
 
-  // All lines share one grid cell. The tallest reserves space at any font size.
-  const intro = $(".signal__text", captions);
-  const meter = '<span class="signal__meter"><i></i></span>';
-  const schedule = fig.dataset.signalSchedule;
-  for (const seg of segments) {
-    const el = document.createElement("span");
-    el.className = "signal__text";
-    seg.el = el;
-    if (seg.gap) {
-      const length = seg.end - seg.start;
-      seg.label = seg.text || "Pause";
-      el.classList.add("is-gap");
-      el.classList.toggle("is-over", length >= TURN);
-      el.style.setProperty("--p", Math.min(1, length / TURN));
-      el.innerHTML = meter + esc(seg.label);
-    } else {
-      const agent = seg.who === "agent";
-      const speaker = agent ? "Agent" : seg.who;
-      seg.label = `${speaker}: ${seg.text}`;
-      el.classList.toggle("is-agent", agent);
-      const words = `“${seg.text}”`.split(" ");
-      const start = agent && schedule ? words.findIndex((_, i) =>
-        words.slice(i, i + 3).join(" ").toLowerCase().startsWith("book 30 minutes")) : -1;
-      const spans = words.map(word => `<span class="w">${esc(word)}</span>`);
-      if (start >= 0) {
-        spans[start] = `<a class="signal__cta" href="${esc(schedule)}" rel="noopener">` + spans[start];
-        spans[start + 2] += "</a>";
-      }
-      el.innerHTML = `<b>${esc(speaker)}</b>${spans.join(" ")}${meter}`;
-      seg.words = $$(".w", el);
-    }
-    captions.append(el);
-  }
-
+  const intro = $(".signal__intro", captions);
   let current = intro;
   let shown = 0;
   function caption(seg, live) {
@@ -168,13 +139,13 @@ export function signal() {
         for (const word of line.words) word.classList.remove("is-said");
         shown = 0;
       }
-      fig.classList.toggle("is-agent", line?.who === "agent" || el.classList.contains("is-over"));
+      fig.classList.toggle("is-agent", line?.agent || el.classList.contains("is-over"));
     }
     if (!playing) return;
     const elapsed = live - seg.start;
     // Words land across the first 70% of the line.
     const count = line.words.length;
-    const n = seg.gap ? count : Math.ceil(count * elapsed / ((seg.end - seg.start) * 0.7));
+    const n = seg.gap ? count : Math.ceil(count * elapsed / (seg.dur * 0.7));
     for (; shown < Math.min(n, count); shown++) line.words[shown].classList.add("is-said");
     if (seg.gap) {
       el.classList.add("is-wait");
@@ -201,8 +172,8 @@ export function signal() {
     caption(seg, live);
   };
   const reset = () => {
-    if (state === "playing" || captions.contains(document.activeElement)) return;
-    if (state === "paused") return show(playhead / total * width);
+    if (state === "playing" || captions.matches(":focus-within")) return;
+    if (state === "paused" || state === "ended") return show(playhead / total * width);
     fig.classList.remove("is-scrub", "is-agent");
     if (width) {
       place(width);
@@ -224,11 +195,10 @@ export function signal() {
   let from = 0;
   let animations = [];
   let playbackFrame = 0;
-  let doneTimer = 0;
   const setBtn = () => {
     const [k, label] = state === "playing" ? ["pause", "Pause"] : state === "ended" ? ["replay", "Replay"] : ["play", playhead > 0 ? "Resume" : "Play"];
     btn.innerHTML = `${playbackIcons[k]}<span>${label}</span>`;
-    btn.setAttribute("aria-label", `${label} the illustrated conversation`);
+    btn.setAttribute("aria-label", `${label} the illustrated hiring conversation`);
   };
   // The animations are the clock: they run off the main thread, and each
   // frame here reads how far they have got.
@@ -248,7 +218,6 @@ export function signal() {
     animations = [];
   };
   const play = () => {
-    clearTimeout(doneTimer);
     halt();
     if (state === "ended") playhead = 0;
     fig.classList.add("is-scrub");
@@ -269,20 +238,11 @@ export function signal() {
   const finish = () => {
     stop("ended");
     show(width);
-    // Rest on the last line a moment, then hand the figure back (unless the
-    // visitor is hovering the figure, e.g. to click "book 30 minutes").
-    doneTimer = setTimeout(() => {
-      if (state !== "playing" && !stage.matches(":focus-visible") && !fig.matches(":hover")) reset();
-    }, 3200);
   };
-  fig.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse" && state === "ended" && !stage.matches(":focus-visible")) reset();
-  });
-  // Any direct handling of the figure takes over from playback.
-  const takeOver = () => { clearTimeout(doneTimer); if (state === "playing" || state === "held") stop("paused"); };
 
+  // Any direct handling of the figure takes over from playback.
   const seek = (seconds) => {
-    takeOver();
+    if (state === "playing" || state === "held") stop("paused");
     const atStart = playhead === 0;
     playhead = Math.max(0, Math.min(seconds, total));
     const next = playhead === total ? "ended" : "paused";
@@ -292,12 +252,16 @@ export function signal() {
   };
   const move = (e) => {
     const x = e.clientX - stage.getBoundingClientRect().left;
-    const seconds = x / width * total;
+    const seconds = Number(e.target.dataset.seconds) || x / width * total;
     const radius = e.pointerType === "mouse" ? 8 : 14;
-    const snapped = pauses.find(pause => Math.abs(pause - seconds) * width / total <= radius) ?? seconds;
+    const near = pauses.reduce((a, b) => Math.abs(a - seconds) < Math.abs(b - seconds) ? a : b, Infinity);
+    // Ease into the snap zone without jumping at its edge.
+    const distance = Math.abs(near - seconds) * width / total;
+    const snapped = distance >= 2 * radius ? seconds : near + (seconds - near) * Math.max(0, distance / radius - 1);
+    if (!reduced.matches && e.pointerType === "mouse") lens.style.setProperty("--x", snapped / total * width + "px");
     if (stage.hasPointerCapture(e.pointerId)) {
       seek(snapped);
-    } else if (e.pointerType === "mouse" && state !== "playing" && !stage.matches(":focus-visible")) {
+    } else if (e.pointerType === "mouse" && state !== "playing" && !stage.matches(":focus-visible") && !captions.matches(":focus-within")) {
       fig.classList.add("is-scrub");
       show(snapped / total * width);
     }
@@ -330,10 +294,15 @@ export function signal() {
     else return;
     e.preventDefault();
   });
-  stage.addEventListener("focus", () => { if (stage.matches(":focus-visible")) seek(playhead); });
+  stage.addEventListener("focus", () => {
+    if (!stage.matches(":focus-visible")) return;
+    // Keep the opening link in the tab order until the visitor seeks or plays.
+    if (state === "idle") reset();
+    else seek(playhead);
+  });
   stage.addEventListener("blur", reset);
 
-  btn.hidden = false;
+  btn.disabled = false;
   setBtn();
   build();
   reset();
@@ -351,7 +320,10 @@ export function signal() {
     });
   }).observe(stage);
 
-  btn.addEventListener("click", () => { if (state === "playing") stop("paused"); else play(); });
+  btn.addEventListener("click", () => {
+    if (state === "playing") stop("paused");
+    else play();
+  });
   // Plays by itself once, when on screen; never under reduced motion.
   // Leaving the screen or hiding the tab holds it; coming back resumes.
   let startTimer;
@@ -364,8 +336,8 @@ export function signal() {
       // If the visitor scrolled past or switched tabs during the delay, hold
       // the first play for their return instead of playing it unseen.
       startTimer = setTimeout(() => {
-        if (state === "idle" && !fig.matches(":hover") && document.activeElement !== stage) play();
-      }, 900);
+        if (state === "idle" && !fig.matches(":hover, :focus-within")) play();
+      }, 2500);
     }
   }, 0.6);
 }

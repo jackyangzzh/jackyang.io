@@ -10,10 +10,10 @@ The script is inline, right after the markup it fills in, so the exchange is
 complete before the first paint: nothing is added to the page afterwards.
 {%- endcomment -%}
 <section class="lost wrap">
-  <h1 class="lost__title">Signal lost.</h1>
+  <h1 class="lost__title">Signal lost<span>.</span></h1>
   <svg class="lost__line" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d="M0 60 H520 l14 -34 l16 68 l14 -52 l10 18 H1200" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
-    <path class="lost__scan" pathLength="1" d="M0 60 H520 l14 -34 l16 68 l14 -52 l10 18 H1200" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0 60H1200" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+    <path class="lost__pulse" d="M500 60h46l10 -8 9 16 12 -29 10 44 12 -69 14 92 10 -69 10 41 10 -26 8 8h49" fill="none" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
   </svg>
   <p class="label lost__code"><span class="live__dot live__dot--off" aria-hidden="true"></span>Error 404</p>
 
@@ -35,7 +35,8 @@ complete before the first paint: nothing is added to the page afterwards.
   </ol>
 
   {%- capture pages -%}
-  [{ "t": "About me", "u": {{ '/' | relative_url | jsonify }}, "k": "about home jack yang" },
+  [{ "t": "home", "u": {{ '/' | relative_url | jsonify }}, "k": "home" },
+   { "t": "About me", "u": {{ '/#about' | relative_url | jsonify }}, "k": "about jack yang" },
    { "t": "Experience", "u": {{ '/#experience' | relative_url | jsonify }}, "k": "experience work career timeline" },
    { "t": "Projects", "u": {{ '/projects/' | relative_url | jsonify }}, "k": "projects portfolio work" },
    { "t": "Writing", "u": {{ '/writing/' | relative_url | jsonify }}, "k": "writing blog blogs posts articles" },
@@ -47,7 +48,19 @@ complete before the first paint: nothing is added to the page afterwards.
   <script>
   (function () {
     var d = document, el = d.querySelector("[data-lost]");
-    if (!el || /\/404(\.html)?$/.test(location.pathname)) return;
+    var line = d.querySelector(".lost__line");
+    var pulse = line.querySelector(".lost__pulse");
+    function wake() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      pulse.animate([
+        { transform: "scaleY(0)" },
+        { transform: "scaleY(1)", offset: .32 },
+        { transform: "scaleY(0)" }
+      ], { duration: 280, easing: "ease-out" });
+    }
+    line.addEventListener("pointerenter", wake);
+    el.addEventListener("focusin", wake);
+    if (/\/404(\.html)?$/.test(location.pathname)) return;
     var $ = function (s) { return el.querySelector(s); };
     var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
     // Words a path or title shares with others are noise: section names, ids, years.

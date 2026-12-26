@@ -1,12 +1,12 @@
 {%- comment -%}
 A project image from front matter (`image.src`, else `image.path`, which is
 also the link-preview card; `image.srcset` as
-[width, url] pairs, `image.alt`). The wrapper sets the shape (16:9 unless the
-page says `image.ratio`), so nothing shifts while it loads.
-Params: image, sizes, class (optional), eager (first screen), vt (view-transition name),
+[width, url] pairs, `image.alt`). The wrapper sets the shape (2:1 for covers,
+16:9 or `image.ratio` for the case study) so nothing shifts while it loads.
+Params: image or project (cover still), sizes, class (optional), eager (first screen), vt (view-transition name),
 alt (override; "" for decorative)
 {%- endcomment -%}
-{%- assign im = include.image -%}
+{%- assign im = include.image | default: include.project.cover | default: include.project.image -%}
 {%- assign src = im.src | default: im.path | default: im -%}
 {%- if include.alt -%}{%- assign alt = include.alt -%}{%- else -%}{%- assign alt = im.alt -%}{%- endif -%}
 <img{% if include.class %} class="{{ include.class }}"{% endif %} src="{{ src | relative_url }}"

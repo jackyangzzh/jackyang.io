@@ -8,13 +8,24 @@ highlight:
 card_summary: >
   I built the shared UI framework that every Microsoft Mesh product team adopted.
 description: >
-  The shared UI framework every Mesh product team adopted, plus avatar editing and rendering across mobile, desktop, and AR/VR.
+  Every Mesh product team adopted the UI framework I built. I also worked on avatar editing and rendering across mobile, desktop, AR and VR.
 date: '2022-06-01'
 end_date: '2024-09-01'
 category: professional
+cover:
+  src: /assets/img/projects/mesh-avatars-outfit-selection.webp
+  srcset:
+    - [480, /assets/img/projects/mesh-avatars-outfit-selection-480.webp]
+    - [720, /assets/img/projects/mesh-avatars-outfit-selection-720.webp]
+    - [960, /assets/img/projects/mesh-avatars-outfit-selection-960.webp]
+    - [1440, /assets/img/projects/mesh-avatars-outfit-selection-1440.webp]
+    - [1694, /assets/img/projects/mesh-avatars-outfit-selection.webp]
+  alt: Satya Nadella presenting the avatar outfit picker at Microsoft Ignite
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.
+  width: 1200
+  height: 675
   path: /assets/img/projects/mesh-avatars-card.jpg
   src: /assets/img/projects/mesh-avatars.webp
   srcset:
@@ -54,8 +65,8 @@ The preview is where UI engineering meets the rendering pipeline. If someone cli
 The catalog also keeps changing after launch, and a saved avatar still has to make sense when assets and colors change underneath it. Microsoft's [May 2024 release notes](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/Resources/avatars-release-notes.md), for example, describe a wardrobe refresh that changed some clothing colors.
 
 <figure id="ignite-demo">
-<img src="/assets/img/projects/mesh-avatars-outfit-selection.webp" srcset="/assets/img/projects/mesh-avatars-outfit-selection-480.webp 480w, /assets/img/projects/mesh-avatars-outfit-selection-720.webp 720w, /assets/img/projects/mesh-avatars-outfit-selection-960.webp 960w, /assets/img/projects/mesh-avatars-outfit-selection-1440.webp 1440w, /assets/img/projects/mesh-avatars-outfit-selection.webp 1694w" sizes="(min-width: 86em) 52rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, 100vw" alt="Microsoft Teams avatar builder showing the Choose an outfit step on a large screen behind Satya Nadella during a Microsoft presentation" loading="lazy" decoding="async" width="1694" height="948">
-<figcaption class="figcaption">The outfit-selection page I built for Teams avatar customization, shown by Satya Nadella (Microsoft CEO) at Ignite. <a href="https://youtu.be/FZhbJZEgKQ4?si=-ymHCWmR4zGCshEm&amp;t=2703">Watch the segment at 45:03</a>.</figcaption>
+{% include media.html image=page.cover sizes="(min-width: 86em) 52rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, 100vw" %}
+<figcaption class="figcaption">Satya Nadella demonstrated the Teams avatar outfit picker I built at Microsoft Ignite. <a href="https://youtu.be/FZhbJZEgKQ4?si=-ymHCWmR4zGCshEm&amp;t=2703">Watch the segment at 45:03</a>.</figcaption>
 </figure>
 
 ## Three kinds of avatar state

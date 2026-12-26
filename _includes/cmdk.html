@@ -8,6 +8,8 @@ Cached: it's the same on every page, so it's rendered once per build.
 {%- capture commands -%}
 {
   "pages": [{% for item in site.menu %}{ "label": {{ item.title | jsonify }}, "url": {{ item.url | relative_url | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],
+  "colophon": {{ '/colophon/' | relative_url | jsonify }},
+  "conversation": {{ '/#conversation' | relative_url | jsonify }},
   "showreel": {{ '/#work' | relative_url | jsonify }},
   "projects": [{% for p in projects %}{% capture yrs %}{% include years.html project=p %}{% endcapture %}{% capture meta %}{{ p.category | capitalize }}, {{ yrs | strip }}{% endcapture %}
     { "label": {{ p.title | jsonify }}, "url": {{ p.url | relative_url | jsonify }}, "meta": {{ meta | jsonify }},

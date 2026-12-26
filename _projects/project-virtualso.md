@@ -6,19 +6,21 @@ highlight:
   text: Watch the virtual interview demo
   target: interview-demo
 description: >
-  Real-time conversation in AR/VR: connecting Unity, cloud speech, and character animation for interview and presentation practice.
+  I connected Unity, cloud speech and character animation so people could practice interviews and presentations in AR and VR.
 date: '2020-01-01'
 category: personal
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.
+  width: 854
+  height: 480
   path: /assets/img/projects/virtualso-card.jpg
   src: /assets/img/projects/virtualso.webp
   srcset:
     - [480, /assets/img/projects/virtualso-480.webp]
     - [720, /assets/img/projects/virtualso-720.webp]
     - [854, /assets/img/projects/virtualso.webp]
-  alt: Project Virtualso interview simulation with a virtual interviewer in an office
+  alt: A virtual interviewer wearing glasses and a tie in an office
 links:
   - title: GitHub
     url: https://github.com/jackyangzzh/Project-Virtualso
@@ -31,7 +33,7 @@ I started Virtualso in 2020 while double-majoring in Computer Science and Commun
 
 Getting a character to speak was only half the problem. The harder work was coordinating the microphone, cloud requests, audio playback, and animation so the person always knew **when to speak and when to wait**.
 
-{% include project-video.html id="I1RIFirZeaQ" title="Virtualso — virtual interview demonstration" anchor=page.highlight.target %}
+{% include project-video.html id="I1RIFirZeaQ" title="Virtualso interview demo" anchor=page.highlight.target %}
 
 ## Keeping Unity and speech in sync
 
@@ -80,10 +82,10 @@ The interviewer's `CharacterController` maps `AudioSource.isPlaying` to `isTalki
   mobile_height="1580"
   title="What drives the animation"
   alt="The interviewer sets talking and listening Animator flags from playback and recognizer state. Twelve presentation audience components independently update randomValue to zero, one, or two on a repeating schedule."
-  caption="Conversation state drives the interviewer; timers drive the audience. The object icons represent components, not a reconstructed scene layout."
+  caption="Conversation state drives the interviewer. Timers drive the audience. The icons identify components and do not indicate their positions in the scene."
 %}
 
-{% include project-video.html id="3KgdJZlMepo" title="Virtualso — presentation practice demonstration" %}
+{% include project-video.html id="3KgdJZlMepo" title="Virtualso presentation demo" %}
 
 ## What I learned about embodied conversation
 

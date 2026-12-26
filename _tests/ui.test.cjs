@@ -10,7 +10,8 @@ test('waveform resumes from the chosen pause and the agent takes its turn', asyn
   const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
   await stage.scrollIntoView();
   const stops = await page.$$('.signal__stop');
-  assert.equal(stops.length, 3);
+  assert.equal(await stage.evaluate(el => el.getAttribute('aria-valuemax')), '12.0');
+  assert.deepEqual(await page.$$eval('.signal__stop', els => els.map(el => el.dataset.duration)), ['0.2', '0.3', '0.75']);
   assert.deepEqual(await page.$$eval('.signal__stop', els => els.map(el => el.dataset.does)), ['waits', 'waits', 'speaks']);
   for (const stop of stops) {
     const { x, y, width } = await stop.boundingBox();
@@ -23,7 +24,7 @@ test('waveform resumes from the chosen pause and the agent takes its turn', asyn
   await page.keyboard.press('ArrowLeft');
   const time = () => page.$eval('[data-signal-time]', el => Number(el.textContent.split(':')[1]));
   const pause = await time();
-  assert.ok(pause > 4 && pause < 4.5);
+  assert.equal(pause, 8.4);
   await page.click('[data-signal-play]');
   await page.waitForSelector('[data-signal][data-state="playing"]');
   await page.waitForFunction(() => document.querySelector('.signal__text.is-live'));
@@ -31,6 +32,103 @@ test('waveform resumes from the chosen pause and the agent takes its turn', asyn
   await page.waitForSelector('.signal__text.is-live.is-agent', { timeout: 1800 });
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
   assert.ok(await stage.evaluate(el => Number(el.getAttribute('aria-valuenow'))) > pause);
+});
+
+test('the waveform reserves its full height before scripts start', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  let block;
+  await page.setRequestInterception(true);
+  page.on('request', req => block && req.resourceType() === 'script' ? req.abort() : req.continue());
+  const height = () => page.$eval('.signal__cap', el => el.offsetHeight);
+  for (const width of [320, 390, 480]) {
+    await page.setViewport({ width, height: 844 });
+    block = true;
+    await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.$$eval('.signal__intro a, .hero__email [data-copy]', controls =>
+      controls.length === 2 && controls.every(el => getComputedStyle(el).visibility === 'hidden')));
+    const initial = await height();
+    block = false;
+    await page.reload();
+    await page.waitForSelector('.signal__wave');
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await height(), initial, width + 'px');
+  }
+});
+
+test('the hiring conversation links to Jack’s product work in About', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  await page.waitForSelector('[data-signal-play]', { visible: true });
+  assert.deepEqual(await page.$$eval('#conversation button', buttons => buttons.map(b => b.textContent.trim())), ['Play']);
+  assert.equal(await page.$eval('.signal__cta', link => getComputedStyle(link).visibility), 'hidden');
+  assert.equal(await page.$eval('.signal__cta', link => link.href), await page.$eval('.ft__list a', link => link.href));
+  assert.equal(await page.$eval('#conversation a', a => a.innerText), 'What I build');
+  await page.focus('[data-signal-stage]');
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches('#conversation a')));
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#about:target');
+});
+
+test('the hiring waveform pauses, resumes and ends with a booking link', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  const button = await page.waitForSelector('[data-signal-play]', { visible: true });
+  await button.click();
+  assert.equal(await button.evaluate(el => el.textContent), 'Pause');
+  await page.waitForFunction(() => document.querySelector('[data-signal-stage]').ariaValueNow > 0);
+  await button.click();
+  assert.equal(await button.evaluate(el => el.textContent), 'Resume');
+  assert.ok(await page.$('.signal__text.is-current'));
+  await button.click();
+  // Advance the playback clock to the end of the conversation.
+  await page.evaluate(() => {
+    for (const animation of document.querySelector('.signal__mask').getAnimations()) animation.finish();
+  });
+  await page.waitForSelector('[data-signal][data-state="ended"]');
+  assert.equal(await button.evaluate(el => el.textContent), 'Replay');
+  const link = await page.waitForSelector('.signal__cta', { visible: true });
+  assert.match(await link.evaluate(el => el.textContent), /book 30 minutes/);
+  assert.equal(await link.evaluate(el => el.href), await page.$eval('.ft__list a', el => el.href));
+  await button.click();
+  await page.waitForSelector('[data-signal][data-state="playing"] .signal__cta', { hidden: true });
+  assert.match(await page.$eval('.signal__text.is-current', el => el.textContent), /Hiring manager/);
+});
+
+test('selecting a pause label seeks to that decision on a phone and desktop', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const width of [320, 390, 1280]) {
+    const touch = width < 600;
+    await page.setViewport({ width, height: 844, isMobile: touch, hasTouch: touch });
+    await page.goto(origin);
+    await page.waitForSelector('.signal__stop');
+    await page.evaluate(() => document.fonts.ready);
+    const labels = await page.$$eval('.signal__stop', stops => stops.map(stop => {
+      const label = getComputedStyle(stop, '::after');
+      const rect = stop.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 + parseFloat(label.width) / 2 - 2,
+        y: rect.top + parseFloat(label.top) + parseFloat(label.height) / 2,
+      };
+    }));
+    const expected = ['0.2 s gap', '0.3 s gap', '0.75 s pause'];
+    assert.equal(labels.length, expected.length);
+    for (const [i, { x, y }] of labels.entries()) {
+      if (touch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      assert.equal(await page.$eval('[data-signal]', el => el.dataset.state), 'paused');
+      const caption = await page.$eval('.signal__text.is-current', el => el.textContent);
+      assert.ok(caption.startsWith(expected[i]), width + 'px, expected ' + expected[i] + ', got ' + caption);
+    }
+  }
 });
 
 test('the waveform stops when motion preferences change, then allows manual playback', async t => {
@@ -58,6 +156,46 @@ test('search prioritizes the work visitors see on the homepage', async t => {
     const first = await page.$eval('dialog', dialog => dialog.querySelector('[aria-selected="true"]')?.textContent);
     assert.match(first || '', query === 'showreel' ? /Showreel/ : /Teams AI/, query);
     await page.keyboard.press('Escape');
+  }
+});
+
+test('search opens the colophon and conversation demo by topic', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.goto(origin + '/writing/');
+  for (const query of ['Akira', 'typography', 'Colophon', 'waveform', 'turn-taking']) {
+    await page.keyboard.down('Control');
+    await page.keyboard.press('k');
+    await page.keyboard.up('Control');
+    await page.keyboard.type(query);
+    const demo = ['waveform', 'turn-taking'].includes(query);
+    const first = await page.$eval('dialog', d => d.querySelector('[aria-selected="true"]')?.textContent);
+    assert.match(first || '', demo ? /Conversation waveform/ : /Colophon/, query);
+    if (query === 'Colophon' || query === 'waveform') {
+      await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+      assert.equal(page.url(), origin + (demo ? '/#conversation' : '/colophon/'));
+    } else await page.keyboard.press('Escape');
+  }
+});
+
+test('Copy selects the adjacent address when the clipboard is unavailable or denied', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.evaluateOnNewDocument(() => {
+    if (innerWidth < 600) Object.defineProperty(navigator, 'clipboard', { value: undefined });
+    else navigator.clipboard.writeText = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  });
+  for (const width of [390, 1280]) {
+    await page.setViewport({ width, height: 844 });
+    await page.goto(origin);
+    for (const row of ['.hero__email', '.ft__email-row']) {
+      await page.click(row + ' [data-copy]');
+      assert.ok(await page.$eval(row + ' a', link => {
+        const selection = getSelection();
+        return link.contains(selection.anchorNode) && selection.toString() === link.textContent;
+      }));
+    }
   }
 });
 
@@ -152,6 +290,12 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   await cold.waitForSelector('.mnav', { visible: true, timeout: 1000 });
   assert.equal(await cold.$$eval('[data-cmdk-open], [data-theme-toggle]', buttons =>
     buttons.some(button => button.offsetWidth)), false);
+  await cold.goto(origin);
+  assert.ok(await cold.$eval('#signal-hint', el => !el.checkVisibility({ visibilityProperty: true })));
+  assert.equal(await cold.$('#about [data-copy], #about a[href^="mailto:"]'), null);
+  for (const selector of ['.hero__email a', '.ft__email']) {
+    assert.ok(await cold.$eval(selector, el => el.protocol === 'mailto:' && el.getClientRects().length > 0));
+  }
   await cold.close();
 
   await page.goto(`${origin}/projects/`, { waitUntil: 'load' });
@@ -194,7 +338,7 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.equal(noScriptState.opacity, '1');
   assert.equal(noScriptState.visibility, 'visible');
   const footerLinks = await nojs.$$eval('.ft__site a', links => links.map(link => link.getAttribute('href')));
-  assert.deepEqual(footerLinks, ['/', '/projects/', '/#experience', '/writing/']);
+  assert.deepEqual(footerLinks, ['/#about', '/projects/', '/#experience', '/writing/']);
   await nojs.close();
 
   // The time label is hidden at rest but still begins within the 320px
@@ -209,32 +353,59 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.ok(label.left >= 0);
   assert.ok(label.right <= label.viewport);
 
-  const actions = await page.$$eval('.hero__btns a', links => links.map(link => link.href));
+  const actions = await page.$$eval('.hero__links a, .hero__email a', links => links.map(link => link.href));
   assert.deepEqual(actions, await page.$$eval('.ft a', links => {
     const resume = links.find(link => link.pathname.endsWith('.pdf'));
     const linkedin = links.find(link => link.hostname.endsWith('linkedin.com'));
-    return [resume.href, linkedin.href];
+    const email = links.find(link => link.protocol === 'mailto:');
+    return [email.href, resume.href, linkedin.href];
   }));
+  assert.equal(await page.$eval('#about a[aria-label="LinkedIn"]', link => link.href), actions[2]);
+  assert.ok(await page.$$eval('.hero__links a, .hero__email a, .hero__email button', links => links.every(link =>
+    link.offsetWidth >= 44 && link.offsetHeight >= 44 && link.getBoundingClientRect().bottom <= innerHeight)));
+  const email = await page.$eval('.hero__email a', link => link.textContent);
+  assert.equal(actions[0], 'mailto:' + email);
+  await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copied = text; }; });
+  await page.click('.hero__email button');
+  assert.equal(await page.evaluate(() => window.copied), email);
+  assert.ok(await page.$('.hero__email .copy.is-done'));
+  await page.waitForFunction(() => document.querySelector('body > [aria-live]').textContent === 'Email address copied');
   assert.ok(await page.$eval('.signal__btn', button => button.offsetHeight >= 44));
   const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
   await stage.focus();
   const captionHeight = () => page.$eval('.signal__cap', el => el.offsetHeight);
   const initialHeight = await captionHeight();
   assert.equal(await page.$eval('.signal__cta', link => getComputedStyle(link).visibility), 'hidden');
+  assert.equal(await page.$eval('.signal__cta', link => link.href), await page.$eval('.ft__list a', link => link.href));
+  assert.equal(await page.$eval('#conversation a', el => el.hash), '#about');
+  assert.match(await page.$eval('.ft__list a', link => link.href), /^https:\/\/calendly\.com\//);
   await page.keyboard.press('End');
   assert.equal(await captionHeight(), initialHeight);
   await page.keyboard.press('Tab');
   assert.ok(await page.evaluate(() => document.activeElement.matches('.signal__cta') &&
     !document.activeElement.closest('[aria-hidden="true"]')));
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches('[data-signal-play]')));
   await page.keyboard.down('Shift');
   await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate(() => document.activeElement.matches('.signal__cta')));
+  await page.keyboard.press('Tab');
   await page.keyboard.up('Shift');
+  assert.ok(await stage.evaluate(el => document.activeElement === el));
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
-  assert.equal(await page.$eval('.signal__cta', a => a.href), await page.$eval('[data-signal]', fig => fig.dataset.signalSchedule));
+  assert.match(await page.$eval('.signal__text.is-current', el => el.textContent), /Actually, it made national news[.] The New York Times, NPR, and a few others[.] Want me to book 30 minutes[?]/);
   await page.keyboard.press('ArrowLeft');
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /0.75 s pause/);
   await page.keyboard.press('Home');
-  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Hiring manager:/);
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Hiring manager: Who’s built a product from scratch[?]$/);
+  await page.keyboard.press('ArrowRight');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /0.2 s gap/);
+  await page.keyboard.press('ArrowRight');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Eng lead: Jack Yang.*Copilot for Teams.*launched FakeHaul solo[.]$/);
+  await page.keyboard.press('ArrowRight');
+  assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /0.3 s gap/);
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await stage.evaluate(el => el.getAttribute('aria-valuetext')), 'Hiring manager: Did anyone notice?');
 });
 
 test('reduced motion keeps demo clips on their posters until Play', { timeout: 15000 }, async t => {
@@ -257,6 +428,28 @@ test('reduced motion keeps demo clips on their posters until Play', { timeout: 1
   assert.ok(media.length > 0);
   await play.click();
   assert.equal(await page.$eval('.loop video', video => video.paused), true);
+});
+
+test('About goes to the section and the wordmark returns to the top', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const width of [1280, 390]) {
+    await page.setViewport({ width, height: 800 });
+    await page.goto(origin + '/#experience');
+    await page.waitForSelector('.signal__wave');
+    if (width === 390) await page.click('.hd__burger');
+    await page.click((width === 390 ? '.mnav__nav' : '.hd__nav') + ' a[data-section="about"]');
+    assert.equal(new URL(page.url()).hash, '#about');
+    assert.ok(await page.$eval('#about-title', el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= document.querySelector('.hd').getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+    }));
+    await page.click('.hd__mark');
+    assert.equal(new URL(page.url()).hash, '');
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    assert.equal(await page.$('.hd__nav [aria-current]'), null);
+  }
 });
 
 test('showreel links lead directly to each featured project', async t => {
@@ -329,22 +522,25 @@ test('mobile contents jumps to a section, closes, and stays available while read
 test('Back returns to the same featured project at its original scroll position', async t => {
   const { browser, origin } = await openSite(t);
   const page = await browser.newPage();
-  await page.setViewport({ width: 1169, height: 820 });
-  await page.goto(origin);
-  await page.waitForSelector('.signal__wave');
-  await page.evaluate(() => document.fonts.ready);
-  const card = '.card[href="/projects/fakehaul/"]';
-  await page.$eval(card, a => a.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
-  const top = () => page.$eval(card, a => a.getBoundingClientRect().top);
-  const before = await top();
-  await page.focus(card);
-  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
-  await page.waitForSelector('.cs__highlight[href="#press-coverage"]');
-  await page.goBack();
-  await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
-  await page.evaluate(() => document.fonts.ready);
-  assert.ok(Math.abs(await top() - before) <= 1);
+  for (const [width, height] of [[1169, 820], [390, 844]]) {
+    await page.setViewport({ width, height });
+    await page.goto(origin);
+    await page.waitForSelector('.signal__wave');
+    await page.evaluate(() => document.fonts.ready);
+    const card = '.card[href="/projects/fakehaul/"]';
+    await page.$eval(card, a => a.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
+    const top = () => page.$eval(card, a => a.getBoundingClientRect().top);
+    const before = await top();
+    await page.focus(card);
+    await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+    await page.waitForSelector('.cs__highlight[href="#press-coverage"]');
+    await page.goBack();
+    await page.waitForSelector('.signal__wave');
+    await page.waitForSelector('.hd__nav [data-section="work"][aria-current]');
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(Math.abs(await top() - before) <= 1);
+  }
 });
 
 test('phones get the contents bar at first paint, 40px targets, and an intro in landscape', async t => {
@@ -363,7 +559,7 @@ test('phones get the contents bar at first paint, 40px targets, and an intro in 
 
   // A tap 19px above or below the middle of a small control still lands on it.
   const missed = () => page.evaluate(() => {
-    const controls = '.hd__mark, .cs__back, .cs__links a, .loop__btn, .addr, .copy, .ft__email, .ft__list a, .ft__site a, .ft__top';
+    const controls = '.hd__mark, .hero__foot .qlink, .cs__back, .cs__links a, .loop__btn, .hero__email a, .copy, .ft__email, .ft__list a, .ft__site a, .ft__top';
     return [...document.querySelectorAll(controls)].filter(el => el.getClientRects().length).flatMap(el => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
       const box = el.getBoundingClientRect();
@@ -379,7 +575,7 @@ test('phones get the contents bar at first paint, 40px targets, and an intro in 
 
   await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });
   await page.goto(origin);
-  assert.ok(await page.$eval('.hero__intro', el => el.getBoundingClientRect().top) < 390);
+  assert.ok(await page.$eval('.hero__foot', el => el.getBoundingClientRect().bottom) <= 390);
 });
 
 test('the career timeline draws up to today with the scroll, and is whole without motion', async t => {
@@ -403,10 +599,137 @@ test('the career timeline draws up to today with the scroll, and is whole withou
     await page.setViewport({ width, height });
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
     await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    const years = await page.$$eval('.tl__tick span', labels => labels.map(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    }));
+    assert.ok(years.length && years.every(lines => lines === 1), 'Each year fits on one line');
+    assert.equal(await page.$eval('.tl__now', el => getComputedStyle(el, '::after').animationName), 'none');
     const drawing = await at(.7);
     assert.ok(drawing.hidden > .1 && drawing.gap < 1, JSON.stringify(drawing));
     assert.equal((await at(.4)).hidden, 0);
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     assert.equal((await at(.7)).hidden, 0);
+  }
+});
+
+test('the hero groups contacts below the role and keeps Play in view', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const [width, height] of [[320, 720], [390, 844], [1280, 720], [1440, 900]]) {
+    await page.setViewport({ width, height });
+    await page.goto(origin);
+    await page.waitForSelector('.signal__btn', { visible: true });
+    await page.evaluate(() => document.fonts.ready);
+    const layout = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const role = box('.hero__identity p');
+      const email = box('.hero__email');
+      const resume = box('.hero__links a:first-child');
+      const linkedin = box('.hero__links a:last-child');
+      return {
+        below: role.top > box('.hero__title').bottom && email.top >= role.bottom && email.left === role.left,
+        paired: resume.top === linkedin.top && resume.right < linkedin.left,
+        stacked: resume.top >= email.bottom && resume.left === email.left,
+        inline: resume.top === email.top && email.right < resume.left,
+        inView: linkedin.right <= innerWidth && linkedin.bottom <= innerHeight && email.bottom <= innerHeight,
+        play: box('.signal__btn').bottom <= innerHeight,
+      };
+    });
+    assert.deepEqual(layout, {
+      below: true, paired: true, stacked: width < 600, inline: width >= 600, inView: true, play: true,
+    }, `${width} × ${height}`);
+  }
+});
+
+test('Amangiri sandstone and Donda black share the same Akira red', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  const red = 'rgb(229, 41, 31)';
+  for (const [theme, background] of [['light', 'rgb(219, 211, 199)'], ['dark', 'rgb(0, 0, 0)']]) {
+    await page.emulateMediaFeatures([
+      { name: 'prefers-color-scheme', value: theme },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+    ]);
+    await page.goto(origin);
+    await page.waitForSelector('.signal__wave path[stroke]');
+    assert.deepEqual(await page.evaluate(() => ({
+      background: getComputedStyle(document.body).backgroundColor,
+      headline: getComputedStyle(document.querySelector('.hero__title em')).color,
+      agent: getComputedStyle(document.querySelector('.signal__wave path[stroke]')).stroke,
+    })), { background, headline: red, agent: red }, theme);
+  }
+});
+
+test('the waveform magnifies locally and respects reduced motion', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin);
+  const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
+  const { x, y, width } = await stage.boundingBox();
+  const lens = await page.$('.signal__lens');
+  for (const fraction of [.1, .8]) {
+    await page.mouse.move(x + width * fraction, y + 12);
+    const center = await lens.evaluate(el => parseFloat(el.style.getPropertyValue('--x')));
+    assert.ok(Math.abs(center - width * fraction) < 1);
+  }
+  assert.ok(await lens.evaluate(el => el.getBBox().width > 0 && getComputedStyle(el).maskImage !== 'none'));
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  assert.equal(await lens.evaluate(el => getComputedStyle(el).display), 'none');
+});
+
+test('the footer colophon shows the palette and links back to the waveform', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.goto(origin);
+  await page.focus('.ft__colophon');
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+  assert.equal(await page.evaluate(() => location.href), origin + '/colophon/');
+  assert.deepEqual(await page.$$eval('.palette dt', names => names.map(name =>
+    [name.textContent, getComputedStyle(name, '::before').backgroundColor])), [
+    ['Amangiri', 'rgb(219, 211, 199)'], ['Donda', 'rgb(0, 0, 0)'], ['Akira', 'rgb(229, 41, 31)'],
+  ]);
+  const references = links => links.map(link => [link.textContent, link.href]);
+  assert.deepEqual(await page.$$eval('.palette + p a', references), await page.$$eval('.palette dt a', references));
+  // The page transition temporarily covers the swatches during hit testing.
+  await page.evaluate(() => document.activeViewTransition?.finished);
+  for (const width of [390, 1280]) {
+    await page.setViewport({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    const destinations = await page.$$eval('.palette dt', swatches => swatches.map(dt => {
+      const { left, top } = dt.getBoundingClientRect();
+      const link = document.elementFromPoint(left + 12, top + 12)?.closest('a');
+      return link && link === dt.querySelector('a') ? link.href : null;
+    }));
+    assert.deepEqual(destinations, [
+      'https://www.aman.com/resorts/amangiri',
+      'https://en.wikipedia.org/wiki/Donda',
+      'https://www.imdb.com/title/tt0094625/',
+    ]);
+  }
+  await page.focus('main a[href="/#conversation"]');
+  await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+  await page.waitForSelector('#conversation:target .signal__wave', { visible: true });
+});
+
+test('the 404 pulse responds to focus, stays still with reduced motion and keeps a way home', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  for (const motion of ['no-preference', 'reduce']) {
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: motion }]);
+    await page.goto(origin + '/404.html');
+    const result = await page.evaluate(() => {
+      const pulse = document.querySelector('.lost__pulse');
+      const home = document.querySelector('[data-lost-said] a');
+      const initial = pulse.getAnimations().length;
+      home.focus();
+      return [home.pathname, initial, pulse.getAnimations().length];
+    });
+    assert.deepEqual(result, ['/', 0, motion === 'reduce' ? 0 : 1]);
   }
 });

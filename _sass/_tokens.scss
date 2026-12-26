@@ -4,8 +4,8 @@
 
 // Proportion: one ratio, φ. Type and space share a single scale where each
 // step multiplies by φ and each half step by √φ. phi(0) is the body size, so
-// phi(-.5) is small text, phi(.5) a lead, phi(1) a title, up to phi(5) for the
-// hero; the same steps set every gap and padding. Rem steps land on whole
+// phi(-.5) is small text, phi(.5) a lead, phi(1) a title. Display
+// sizes also follow the available width. Rem steps land on whole
 // pixels: … 4 5 6 8 11 13 17 22 28 35 45 57 72 92 117 148 189 240.
 $phi: 1.618034;
 @function phi($n, $base: 1.0625rem) {
@@ -35,13 +35,9 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
   --muted: #57514A;
   --line: rgba(15, 14, 13, .16);
   --line-2: rgba(15, 14, 13, .34);
-  --signal: #E5291F;
   --signal-text: #B3170F;
   --on-signal: #000000;
   --wash: rgba(229, 41, 31, .1);
-  --cat-professional: #2F6BD8;
-  --cat-personal: #B8730F;
-  --cat-research: #1E9468;
   --shadow: 0 1px 1px rgba(15, 14, 13, .05), 0 18px 40px -18px rgba(15, 14, 13, .3);
   --dots: rgba(15, 14, 13, .12);
   color-scheme: light;
@@ -56,13 +52,9 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
   --muted: #A39E95;
   --line: rgba(237, 234, 228, .16);
   --line-2: rgba(237, 234, 228, .34);
-  --signal: #E5291F;
   --signal-text: #F0372D;
   --on-signal: #000000;
   --wash: rgba(229, 41, 31, .12);
-  --cat-professional: #5A8AF5;
-  --cat-personal: #C4801F;
-  --cat-research: #2AAA79;
   --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 24px 48px -20px rgba(0, 0, 0, .7);
   --dots: rgba(237, 234, 228, .1);
   color-scheme: dark;
@@ -70,6 +62,7 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
 
 :root {
   @include light-tokens;
+  --signal: #E5291F;
 
   --f-sans: "Archivo", "Archivo Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --f-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -141,15 +134,9 @@ $xl: 80em;   // 1280
   line-height: $lh-small;
 }
 
-// Small tracked capitals for labels, dates and controls.
-@mixin caps {
-  @include small;
-  text-transform: uppercase;
-  letter-spacing: .09em;
-}
-
+// Sentence case keeps captions quiet beside the condensed display type.
 @mixin label {
-  @include caps;
+  @include small;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);

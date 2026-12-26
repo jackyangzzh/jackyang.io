@@ -8,13 +8,18 @@ highlight:
 card_summary: >
   I built AR and VR training tools and helped Holos secure a $750K U.S. Air Force contract.
 description: >
-  Hand interaction, multiplayer networking, and 3D content workflows I built for Holos's AR and VR training platform.
+  I built hand interactions, multiplayer networking and 3D content tools for the Holos AR and VR training platform.
 date: '2019-02-01'
 end_date: '2022-05-01'
 category: professional
+cover:
+  src: /assets/video/holos/interaction_objects-poster.webp
+  alt: Tracked hands reaching for objects in a Holos training demo
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.
+  width: 1200
+  height: 675
   path: /assets/img/projects/holos-card.jpg
   src: /assets/img/projects/holos.webp
   srcset:
@@ -35,7 +40,7 @@ links:
 ---
 I was an AR/VR Interaction Engineer at Holos in Madison, Wisconsin, from February 2019 to May 2022. Over those three years, we **turned one-off XR demos into a reusable training platform**. My work centered on hand interaction, multiplayer sessions, and turning raw customer 3D models into reliable training scenes.
 
-{% include project-video.html id="s3_ax616TCo" title="Holos AR/VR training platform demonstration" %}
+{% include project-video.html id="s3_ax616TCo" title="Holos AR and VR training demo" %}
 
 ## Capturing what a manual leaves out
 
@@ -47,12 +52,12 @@ Holos's 2017 trailer, from two years before I joined, shows the kind of hand int
 
 <figure class="tutorial-demo">
   <video src="/assets/video/holos/trailer-card-browser.webm" poster="/assets/video/holos/trailer-card-browser-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Holos's 2017 trailer showing a tracked hand operating a floating card browser and hand-based interface."></video>
-  <figcaption>A tracked hand browsing floating cards. From the 2017 trailer.</figcaption>
+  <figcaption>A tracked hand browses floating cards.</figcaption>
 </figure>
 
 <figure class="tutorial-demo">
   <video src="/assets/video/holos/trailer-spatial-interaction.webm" poster="/assets/video/holos/trailer-spatial-interaction-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Holos's 2017 trailer showing tracked hands interacting with floating content and objects in a virtual room."></video>
-  <figcaption>Tracked hands working with content in a virtual room. From the 2017 trailer.</figcaption>
+  <figcaption>Tracked hands move content around a virtual room.</figcaption>
 </figure>
 
 ## What I built

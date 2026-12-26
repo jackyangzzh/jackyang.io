@@ -1,6 +1,6 @@
 {%- comment -%}One Medium post. Param: post{%- endcomment -%}
 {%- assign post = include.post -%}
-{%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | truncatewords: 28, "…" | strip -%}
+{%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | strip -%}
 {%- comment -%}The feed links 1024px images; the slot is under 300px wide, so ask Medium for 640.{%- endcomment -%}
 {%- assign thumb = post.thumbnail | replace: "/max/1024/", "/v2/resize:fit:640/" -%}
 <li class="post">

@@ -42,9 +42,9 @@
       {%- assign cur = false -%}
       {%- if page.url == item.url -%}{%- assign cur = true -%}
       {%- elsif item.url != "/" and page.url contains item.url -%}{%- assign cur = true -%}{%- endif %}
-      <li style="--i: {{ forloop.index0 }}"><a href="{{ item.url | relative_url }}" data-section="{{ item.section }}"{% if cur %} aria-current="page"{% endif %}><span>0{{ forloop.index }}</span>{{ item.title }}</a></li>
+      <li style="--i: {{ forloop.index0 }}"><a href="{{ item.url | relative_url }}" data-section="{{ item.section }}"{% if cur %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
       {%- endfor %}
-      <li style="--i: {{ site.menu.size }}"><a href="{{ site.contact.resume | relative_url }}"><span>0{{ site.menu.size | plus: 1 }}</span>Résumé {% include icon.html name="arrow-ur" px="28" %}</a></li>
+      <li style="--i: {{ site.menu.size }}"><a href="{{ site.contact.resume | relative_url }}">Résumé {% include icon.html name="arrow-ur" px="28" %}</a></li>
     </ol>
   </nav>
   <section class="mnav__foot wrap" aria-label="Contact">

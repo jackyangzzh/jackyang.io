@@ -32,7 +32,7 @@ layout: base
         {%- endif %}
       </div>
       <dl class="cs__meta">
-        <div><dt class="label">Category</dt><dd><i class="dot dot--{{ page.category }}" aria-hidden="true"></i>{{ page.category | capitalize }}</dd></div>
+        <div><dt class="label">Category</dt><dd>{{ page.category | capitalize }}</dd></div>
         <div><dt class="label">{{ when_label }}</dt><dd>{{ when }}</dd></div>
         {%- if page.links %}
         <div class="cs__links"><dt class="label">Links</dt><dd><ul>
@@ -46,7 +46,7 @@ layout: base
   </header>
 
   <figure class="cs__hero cs__hero--{{ hero }} wrap">
-    <div class="cs__frame{% if page.image.position %} card__media--{{ page.image.position }}{% endif %}"{% if page.image.ratio or hero == "inset" %} style="{% if page.image.ratio %}--ratio: {{ page.image.ratio }};{% endif %}{% if hero == "inset" %} --inset: {{ inset_w }}px;{% endif %}"{% endif %}>
+    <div class="cs__frame"{% if page.image.ratio or hero == "inset" %} style="{% if page.image.ratio %}--ratio: {{ page.image.ratio }};{% endif %}{% if hero == "inset" %} --inset: {{ inset_w }}px;{% endif %}"{% endif %}>
       {%- if page.demo -%}
       {% include animation.html path=page.demo.path label=page.demo.label hero=true %}
       {%- elsif hero == "full" -%}
@@ -81,7 +81,7 @@ layout: base
         <span class="next__title">{{ next.title }}</span>
         {% include eyebrow.html project=next %}
       </span>
-      <span class="next__media{% if next.image.position %} card__media--{{ next.image.position }}{% endif %}">{% include media.html image=next.image sizes="(min-width: 54em) 36vw, 100vw" alt="" %}</span>
+      <span class="next__media still still--{{ next.slug }}">{% include media.html project=next sizes="(min-width: 54em) 36vw, 100vw" alt="" %}</span>
     </a>
   </nav>
 </article>

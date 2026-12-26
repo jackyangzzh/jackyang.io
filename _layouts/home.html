@@ -6,7 +6,6 @@ layout: base
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero__in">
-    <div class="hero__body">
     <h1 class="hero__title" id="hero-title">
       <span class="sr-only">{{ r.basics.name }}: </span>
       {%- for line in page.headline_lines %}
@@ -15,74 +14,72 @@ layout: base
     </h1>
 
     <div class="hero__foot">
-      <p class="hero__intro">
-        <span class="hero__face"><img src="{{ '/assets/img/profile128.webp' | relative_url }}" srcset="{{ '/assets/img/profile128.webp' | relative_url }} 128w, {{ '/assets/img/profile256.webp' | relative_url }} 256w" sizes="2.5rem" alt="" width="128" height="128"></span>
-        {% include smart.html text=page.intro %}
-      </p>
-      {%- assign linkedin = r.basics.profiles | where: "network", "LinkedIn" | first %}
-      <div class="hero__actions">
-        <div class="hero__btns">
-          <a class="btn" href="{{ site.contact.resume | relative_url }}">Open résumé {% include icon.html name="arrow-ur" %}</a>
+      <span class="hero__face"><img src="{{ '/assets/img/profile128.webp' | relative_url }}" srcset="{{ '/assets/img/profile128.webp' | relative_url }} 128w, {{ '/assets/img/profile256.webp' | relative_url }} 256w" sizes="3.5625rem" alt="" width="128" height="128"></span>
+      <div class="hero__identity">
+        <p><strong>{{ r.basics.name }}</strong> Software Engineer, {{ r.work.first.heading }}</p>
+        <div class="hero__email">
+          <a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
+          {% include copy-email.html compact=true %}
+        </div>
+        {%- assign linkedin = r.basics.profiles | where: "network", "LinkedIn" | first %}
+        <div class="hero__links">
+          <a class="qlink" href="{{ site.contact.resume | relative_url }}">Résumé {% include icon.html name="arrow-ur" %}</a>
           {%- if linkedin %}
-          <a class="btn btn--line" href="{{ linkedin.url }}" rel="me noopener">LinkedIn {% include icon.html name="arrow-ur" %}</a>
+          <a class="qlink" href="{{ linkedin.url }}" rel="me noopener">LinkedIn {% include icon.html name="arrow-ur" %}</a>
           {%- endif %}
         </div>
-        {%- comment -%}
-        The address copies itself on click: friendlier than mailto: for anyone
-        on webmail. Without JavaScript (or a clipboard) it's a plain email link.
-        {%- endcomment %}
-        <div class="hero__more">
-          <button type="button" class="addr" data-copy="{{ site.contact.email }}" title="Copy email address" hidden>
-            <span class="addr__text">{{ site.contact.email }}</span>
-            <span class="addr__icon" aria-hidden="true"><span class="addr__copy">{% include icon.html name="copy" px="14" %}</span><span class="addr__check">{% include icon.html name="check" px="14" %}</span></span>
-            <span class="addr__done" aria-hidden="true">Copied</span>
-            <span class="sr-only">(copy to clipboard)</span>
-          </button>
-          <a class="addr" href="mailto:{{ site.contact.email }}" data-copy-fallback><span class="addr__text">{{ site.contact.email }}</span></a>
-        </div>
       </div>
-    </div>
     </div>
   </div>
 
   {%- if page.signal %}
-  <figure class="signal wrap" data-signal data-signal-schedule="{{ site.contact.schedule }}" aria-label="{{ page.signal.label | escape }}">
+  <figure id="conversation" class="signal wrap" data-signal aria-label="{{ page.signal.label | escape }}">
     <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="{{ page.signal.title | escape }}" aria-describedby="signal-hint">
       <div class="signal__head" data-signal-head><span class="signal__time mono" data-signal-time>00:00.0</span></div>
     </div>
     <figcaption class="signal__cap">
-      <span class="signal__fig">
-        <span class="signal__title">{{ page.signal.title | escape }}</span>
-        <span id="signal-hint"><span aria-hidden="true">Fig. 1 · </span>Drag to explore<span class="sr-only"> or use the arrow keys to step through the conversation</span></span>
+      <span class="sr-only" id="signal-hint">Drag or use the arrow keys to step through the hiring conversation.</span>
+      <span class="signal__captions" data-signal-text>
+        <span class="signal__text signal__intro is-current"><a href="{{ page.signal.url | relative_url }}">{{ page.signal.title | escape }}</a> {{ page.signal.caption | escape }}</span>
+        {%- capture meter -%}<span class="signal__meter"><i></i></span>{%- endcapture -%}
+        {%- for turn in page.signal.turns %}
+          {%- if turn.pause %}
+          <span class="signal__text is-gap" data-duration="{{ turn.pause }}">{{ meter }}{{ turn.text | escape }}</span>
+          {%- else %}
+          <span class="signal__text{% if turn.who == 'Agent' %} is-agent{% endif %}" data-duration="{{ turn.dur }}">
+            <b>{{ turn.who | escape }}</b><q><span class="w">{{ turn.text | escape | replace: ' ', '</span> <span class="w">' }}</span>
+            {%- if turn.booking %} <a class="signal__cta" href="{{ site.contact.schedule | escape }}" rel="noopener"><span class="w">{{ turn.booking | escape | replace: ' ', '</span> <span class="w">' }}</span></a>{% endif -%}
+            </q>{{ meter }}</span>
+          {%- endif %}
+        {%- endfor %}
       </span>
-      <span class="signal__captions" data-signal-text><span class="signal__text is-current">{{ page.signal.caption | escape }}</span></span>
-      <button type="button" class="signal__btn" data-signal-play hidden></button>
+      <button type="button" class="signal__btn" data-signal-play disabled></button>
     </figcaption>
-    <script type="application/json" data-signal-data>{{ page.signal.turns | jsonify }}</script>
   </figure>
   {%- endif %}
 </section>
 
 <section class="sec" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    {% include sec-head.html no="01" title="About" id="about-title" %}
-    <div class="about">
-      <div class="about__aside">
-        <img class="about__photo" src="{{ site.logo | relative_url }}" srcset="{{ '/assets/img/profile256.webp' | relative_url }} 256w, {{ site.logo | relative_url }} 694w" sizes="(max-width: 56em) 4.5rem, 7rem" alt="{{ page.photo_alt | default: r.basics.name | escape }}" width="694" height="694" loading="lazy" decoding="async">
-        <dl class="facts">
-          {%- for f in page.facts %}
-          <div class="facts__row"><dt>{{ f.label }}</dt><dd>{% include smart.html text=f.value %}{% if f.value == "Seattle" %}<span class="facts__time mono" data-local-time="America/Los_Angeles"></span>{% endif %}</dd></div>
-          {%- endfor %}
-        </dl>
-        <ul class="socials">
-          {%- for p in r.basics.profiles %}
-          <li><a href="{{ p.url }}" rel="me noopener" aria-label="{{ p.network }}">{% capture ic %}{{ p.network | downcase }}{% endcapture %}{% include icon.html name=ic px="18" %}</a></li>
-          {%- endfor %}
-        </ul>
-      </div>
-      <div class="about__body">
-        {{ r.basics.summary | markdownify }}
-      </div>
+    <header class="sh about__head">
+      <h2 class="sh__title" id="about-title">About</h2>
+      <p class="about__location mono"><span class="sr-only">Based in </span>{{ r.basics.location.city | escape }}<span data-local-time="America/Los_Angeles"></span></p>
+      <ul class="socials">
+        {%- for p in r.basics.profiles %}
+        <li><a href="{{ p.url }}" rel="me noopener" aria-label="{{ p.network }}">{% capture ic %}{{ p.network | downcase }}{% endcapture %}{% include icon.html name=ic px="18" %}</a></li>
+        {%- endfor %}
+      </ul>
+    </header>
+    <div class="about__body">
+      <div class="about__bio">{{ r.basics.summary | markdownify }}</div>
+      <dl class="about__highlights">
+        {%- for item in r.basics.highlights %}
+        <div>
+          <dt>{{ item.value | escape }}</dt>
+          <dd>{% include smart.html text=item.text %}</dd>
+        </div>
+        {%- endfor %}
+      </dl>
     </div>
   </div>
 </section>
@@ -90,14 +87,14 @@ layout: base
 <section class="sec" id="work" aria-labelledby="work-title">
   <div class="wrap">
     {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
-    {% include sec-head.html no="02" title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
+    {% include sec-head.html title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
     {% include cover.html %}
     <ol class="work">
       {%- for proj in projects limit: page.featured_count %}
       <li class="work__item">
         <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
-          <div class="card__media{% if proj.image.position %} card__media--{{ proj.image.position }}{% endif %}">
-            {% include media.html image=proj.image class="card__img" sizes="(min-width: 88rem) 27rem, (min-width: 56em) 31vw, calc(100vw - 2.5rem)" %}
+          <div class="card__media still still--{{ proj.slug }}">
+            {% include media.html project=proj class="card__img" sizes="auto, (min-width: 88rem) 40rem, (min-width: 56em) 47vw, calc(100vw - 2.5rem)" %}
           </div>
           <div class="card__body">
             <h3 class="card__title"><span>{{ proj.title }}</span></h3>
@@ -114,7 +111,7 @@ layout: base
 
 <section class="sec" id="experience" aria-labelledby="xp-title">
   <div class="wrap">
-    {% include sec-head.html no="03" title="Experience" id="xp-title" aux="Résumé (PDF)" aux_url=site.contact.resume aux_icon="arrow-ur" %}
+    {% include sec-head.html title="Experience" id="xp-title" aux="Résumé (PDF)" aux_url=site.contact.resume aux_icon="arrow-ur" %}
     {% include timeline.html %}
 
     {%- comment -%}
@@ -145,7 +142,7 @@ layout: base
 
 <section class="sec" id="education" aria-labelledby="edu-title">
   <div class="wrap">
-    {% include sec-head.html no="04" title="Education" id="edu-title" %}
+    {% include sec-head.html title="Education" id="edu-title" %}
     <div class="spread">
       <div class="block">
         <h3 class="block__label label">Degrees</h3>
@@ -169,7 +166,7 @@ layout: base
 
 <section class="sec" id="publications" aria-labelledby="pubs-title">
   <div class="wrap">
-    {% include sec-head.html no="05" title="Publications" id="pubs-title" %}
+    {% include sec-head.html title="Publications" id="pubs-title" %}
     <ol class="pubs">
       {%- for pub in r.publications %}
       {%- if pub.website contains ".pdf" -%}{%- assign kind = "PDF" -%}{%- elsif pub.website contains "doi.org" -%}{%- assign kind = "DOI" -%}{%- elsif pub.website contains "amazon." -%}{%- assign kind = "Book" -%}{%- else -%}{%- assign kind = "Link" -%}{%- endif %}
@@ -190,7 +187,7 @@ layout: base
 {%- if site.data.medium_posts.size > 0 %}
 <section class="sec" id="writing" aria-labelledby="writing-title">
   <div class="wrap">
-    {% include sec-head.html no="06" title="Writing" id="writing-title" aux="All writing" aux_url="/writing/" %}
+    {% include sec-head.html title="Writing" id="writing-title" aux="All writing" aux_url="/writing/" %}
     <ol class="posts">
       {%- for post in site.data.medium_posts limit: 5 %}
       {% include post-row.html post=post %}

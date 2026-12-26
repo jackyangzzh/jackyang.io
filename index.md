@@ -2,16 +2,16 @@
 layout: home
 title: "Jack Yang — Software Engineer, Real-Time AI & Agents"
 description: >
-  Jack Yang is a software engineer at Microsoft Teams AI building real-time multimodal
-  AI agents for M365 Copilot. Previously Microsoft Mesh and Holos.
+  Jack Yang builds real-time, multimodal agents for Microsoft 365 Copilot in Teams.
+  He previously worked on Microsoft Mesh and Holos.
 # Link-preview card (1200×630): the hero headline, role and waveform.
 image:
   path: /assets/img/og-card.png
-  alt: "Jack Yang — Real-time AI for real conversations. Software Engineer, Microsoft Teams AI, Seattle."
+  width: 1200
+  height: 630
+  alt: "Jack Yang — Real-time AI for real conversations. Software Engineer, Microsoft Teams AI."
 twitter:
   card: summary_large_image
-# Alt text for the portrait in About.
-photo_alt: Jack Yang, Software Engineer at Microsoft Teams AI
 redirect_from:
   - /about/
 
@@ -21,64 +21,43 @@ headline_lines:
   - "for _real_"
   - "conversations."
 
-# The introduction beside the photo under the headline.
-intro: >
-  I'm Jack Yang, a software engineer at Microsoft&nbsp;Teams&nbsp;AI.
-  I build real-time orchestration, tool execution, context management, and multimodal
-  features that help Microsoft&nbsp;365&nbsp;Copilot follow live conversations—and know when to speak.
-
 # How many projects (by weight) get a card on the home page; the rest are listed.
 featured_count: 3
 
-# Projects in order of appearance.
+# Start times in the 20-second cut, in seconds. See _motion/showreel/README.md.
 showreel:
-  - { title: Copilot, url: "/#exp-teams-ai" }
-  - { title: Mesh, url: "/projects/mesh-avatars/" }
-  - { title: Holos, url: "/projects/holos/" }
-  - { title: FakeHaul, url: "/projects/fakehaul/" }
+  - { title: Copilot, start: 0, url: "/#exp-teams-ai" }
+  - { title: Mesh, start: 5, url: "/projects/mesh-avatars/" }
+  - { title: Holos, start: 10.33, url: "/projects/holos/" }
+  - { title: FakeHaul, start: 15.33, url: "/projects/fakehaul/" }
 
-# Quick facts beside the About text.
-facts:
-  - label: Now
-    value: Software Engineer, Microsoft Teams AI
-  - label: Studying
-    value: M.S. in Computer Science (HCI), Georgia Tech
-  - label: Based in
-    value: Seattle
-
-# Fig. 1 in the hero: an illustrated (not recorded) hiring sync, drawn as a
-# waveform that visitors can scrub. Every line about Jack comes from
-# _data/resume.yml, at the same claim level ("works on", "key contributor",
-# "under review"): no invented praise. The agent stays quiet through short
-# gaps and speaks only once the decision has been made and there's a real
-# pause. Durations are in seconds;
-# `who: agent` is drawn in the signal colour.
+# An illustrated hiring conversation. Keep the pauses in real time.
 signal:
-  title: "How an AI decides when to speak"
+  title: "What I build"
   label: >
-    Illustration of a hiring conversation as an audio waveform. A hiring
-    manager needs someone who has shipped real-time AI, and an engineering
-    lead names Jack Yang, who designs when the AI speaks up in live meetings.
-    Once they decide to talk to him and there's a real pause, an AI agent
-    notes the decision and offers to book 30 minutes.
-  caption: "In this illustrated hiring sync, the agent waits for a decision and a real pause."
+    A fictional hiring call about Jack Yang’s work on Copilot in Teams and
+    his solo launch of FakeHaul. An AI agent answers a question about the
+    project’s press coverage and offers to book 30 minutes with Jack.
+  caption: "A fictional hiring call in 12 seconds."
+  url: "/#about"
   turns:
     - who: Hiring manager
-      text: "We need someone who’s shipped real-time AI."
+      text: "Who’s built a product from scratch?"
       dur: 3
     - pause: 0.2
-      text: "0.2 s gap: too short to cut in"
+      text: "0.2 s gap. The hiring manager is asking for a name."
     - who: Eng lead
-      text: "Jack Yang. He designs when the AI speaks up in live meetings."
+      text: "Jack Yang. He builds Copilot for Teams and launched FakeHaul solo."
       dur: 4.2
     - pause: 0.3
-      text: "0.3 s gap: still their conversation"
+      text: "0.3 s gap. The hiring manager has a follow-up."
     - who: Hiring manager
-      text: "Perfect. Let’s talk to him."
+      text: "Did anyone notice?"
       dur: 1.8
     - pause: 0.75
-      text: "0.75 s pause, decision made: the agent’s turn"
-    - who: agent
-      text: "Noted: talk to Jack Yang. Want me to book 30 minutes?"
+      text: "0.75 s pause. The agent has an answer."
+    - who: Agent
+      text: "Actually, it made national news. The New York Times, NPR, and a few others. Want me to"
+      booking: "book 30 minutes?"
       dur: 3.8
 ---

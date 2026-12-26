@@ -51,7 +51,7 @@ html {
 // Grain: sparse black specks, tiled, so the sandstone reads as a surface
 // rather than a flat fill. On the dark theme's black they vanish, by design.
 // Stored once in a custom property so it isn't duplicated across rules.
-$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .29 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .26 -.125'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 :root { --grain: #{$grain}; }
 
 body {
@@ -84,11 +84,11 @@ a { color: inherit; text-decoration: none; }
 // Taps fire at once (no double-tap-zoom wait), and a long press on a control
 // doesn't select its label. Content text stays selectable.
 a, button, summary, [role="button"] { touch-action: manipulation; }
-button, .btn { -webkit-user-select: none; user-select: none; }
+button { -webkit-user-select: none; user-select: none; }
 // With no hover and no tap flash, links answer the press itself on touch.
-// Buttons and standalone arrow links shrink instead (see .btn, .qlink).
+// Standalone arrow links shrink instead (see .qlink).
 @media (hover: none), (pointer: coarse) {
-  a:active:not(.btn, .qlink) { opacity: .7; }
+  a:active:not(.qlink) { opacity: .7; }
 }
 kbd { font-family: var(--f-code); }
 [hidden] { display: none !important; }
@@ -136,27 +136,19 @@ kbd { font-family: var(--f-code); }
 .label { @include label; }
 
 .i { flex: none; }
-.card__media--left img { object-position: 22% center; }
-
-// Category dot + eyebrow ("● Personal, 2026")
-
-.dot {
-  display: inline-block;
-  width: phi(-1.5); height: phi(-1.5);
-  border-radius: 50%;
-  background: var(--muted);
-  margin-right: phi(-1.5, 1em);
-  vertical-align: .08em;
-  flex: none;
-  &--professional { background: var(--cat-professional); }
-  &--personal { background: var(--cat-personal); }
-  &--research { background: var(--cat-research); }
-}
+// One widescreen frame for the project stills. Keep the actual case studies uncropped.
+.still { aspect-ratio: 2 / 1; }
+.still--mesh-avatars img { object-position: 50% 70%; }
+.still--fakehaul img { object-position: 50% 38%; }
+.still--holos img { object-position: 50% 100%; }
+.still--project-virtualso img { object-position: 50% 0; }
+.still--vision-disorder img { scale: 1.38; }
+.still--robot-control img { scale: 1.15; transform-origin: 72% 42%; }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  @include caps;
+  @include small;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -171,7 +163,7 @@ kbd { font-family: var(--f-code); }
   gap: phi(-2, 1em);
   padding: 2px phi(-1.5);
   border: 1px solid var(--line-2);
-  @include caps;
+  @include small;
   color: var(--ink-2);
   white-space: nowrap;
   i {
@@ -183,7 +175,6 @@ kbd { font-family: var(--f-code); }
   &--now {
     color: var(--signal-text);
     border-color: color-mix(in srgb, var(--signal) 40%, transparent);
-    // No wash behind it: on the sandstone the red text fell under 4.5:1.
     i { background: var(--signal); }
   }
 }
@@ -197,45 +188,14 @@ kbd { font-family: var(--f-code); }
   &--off { background: var(--muted); }
 }
 
-// Buttons and quiet links
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: phi(-1.5);
-  height: phi(2);
-  padding: 0 phi(0) 0 phi(0);
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-  @include caps;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color .2s, border-color .2s, transform .16s var(--ease);
-  .i { transition: transform .3s var(--ease); }
-  @include hover {
-    &:hover {
-      background: color-mix(in srgb, var(--ink) 86%, var(--signal));
-      transform: translateY(-1px);
-      .i { transform: translate(2px, -2px); }
-    }
-  }
-  &:focus-visible .i { transform: translate(2px, -2px); }
-  @include press;
-}
-// Secondary actions that still need to be found at a glance (LinkedIn).
-.btn--line {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line-2);
-  @include hover { &:hover { background: var(--bg-2); border-color: var(--ink); } }
-}
+// Quiet links
 
 .qlink {
   display: inline-flex;
   align-items: center;
   gap: phi(-2);
-  @include caps;
+  font-size: .9375rem;
+  line-height: 1.4;
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
@@ -279,13 +239,13 @@ kbd { font-family: var(--f-code); }
 
 .js .hero__line .intro {
   display: inline-block;
-  animation: rise-line .45s var(--ease) both;
+  animation: rise-line .32s var(--ease) both;
   animation-delay: calc(var(--d) * 30ms);
 }
 .skip-intro .intro { animation: none !important; }
 
 @keyframes rise-line {
-  from { transform: translateY(104%); }
+  from { opacity: .8; transform: translateY(.12em); }
 }
 
 // Reduced motion: movement stops, fades stay. Only the properties listed may

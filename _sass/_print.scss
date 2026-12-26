@@ -3,15 +3,13 @@
 @media print {
   :root { @include light-tokens; --bg: #fff; --bg-2: #f4f4f4; }
   body { font-size: 10.5pt; background-image: none; }
-  .hd, .mnav, .signal, .hero__actions, .tl, .ft__word, .ft__base, .cmdk, .skip,
-  .sh__aux, .socials, .about__photo, #work, #writing, .next, .toc,
+  .hd, .mnav, .signal, .hero__links, .hero__email, .tl, .ft__word, .ft__base, .cmdk, .skip,
+  .sh__aux, .socials, .hero__face, #work, #writing, .next, .toc,
   .copy, .entry__case, [data-cmdk-open] { display: none !important; }
   .hero { min-height: auto; padding-bottom: 0; }
   .hero__title { font-size: 34pt; }
   .sec { padding-top: 18pt; }
   .sh { margin-bottom: 10pt; }
-  // Selected work and Writing don't print, so the numbers would skip.
-  .sh__no { display: none; }
   .sh, .block__label { break-after: avoid; }
   .sh__title { font-size: 20pt; }
   .entry, .pub { padding: 8pt 0; break-inside: avoid; }

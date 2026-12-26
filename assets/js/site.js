@@ -176,16 +176,18 @@ async function copyText(value, msg) {
 }
 
 function copy() {
-  if (!navigator.clipboard) return $$(".copy").forEach((b) => { b.hidden = true; });
-  $$("[data-copy-fallback]").forEach((el) => { el.hidden = true; });
   $$("[data-copy]").forEach((b) => {
-    b.hidden = false;
+    b.disabled = false;
     let timer = 0;
     b.addEventListener("click", async () => {
-      // A refused clipboard still gets the visitor to the address.
-      if (!(await copyText(b.dataset.copy, "Email address copied"))) { location.href = `mailto:${b.dataset.copy}`; return; }
-      b.classList.add("is-done");
       clearTimeout(timer);
+      if (!(await copyText(b.dataset.copy, "Email address copied"))) {
+        b.classList.remove("is-done");
+        window.getSelection().selectAllChildren(b.previousElementSibling);
+        announce("Clipboard unavailable. Email address selected for manual copying.");
+        return;
+      }
+      b.classList.add("is-done");
       timer = setTimeout(() => b.classList.remove("is-done"), 1600);
     });
   });

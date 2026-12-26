@@ -6,13 +6,15 @@ highlight:
   text: Watch a lab experiment replayed in VR
   target: lab-replay
 description: >
-  A real-time VR control loop for a UR5 robotic arm, built in the UW Graphics Group, plus a tool for replaying arm motion from 15+ lab-experiment datasets.
+  At UW–Madison, I built a real-time VR control loop for a UR5 robotic arm and a tool to replay its movements from 15+ lab datasets.
 date: '2020-09-01'
 end_date: '2022-05-01'
 category: research
 image: 
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.
+  width: 854
+  height: 480
   path: /assets/img/projects/mimicry-card.jpg
   src: /assets/img/projects/mimicry.webp
   srcset:
@@ -29,7 +31,7 @@ links:
 ---
 I was a graphics researcher in UW–Madison's Graphics Group from September 2020 to May 2022. I built a **real-time VR control loop** mapping hand movements to a UR5 robotic arm, and when the pandemic cut off lab access, I added a Unity playback tool for **replaying arm motion from 15+ lab-experiment datasets**. Building on an existing desktop demo, I integrated **Vive input, ROS communication, RelaxedIK, and Unity motion playback**.
 
-{% include project-video.html id="vwSFuWbTOUY" title="VR Robot Control Demonstration" %}
+{% include project-video.html id="vwSFuWbTOUY" title="UR5 teleoperation demo" %}
 
 ## From hand movement to joint motion
 
@@ -42,7 +44,7 @@ I didn't write the inverse kinematics—**RelaxedIK supplied the solver**, tradi
   title="Live control and recorded playback"
   height="580"
   alt="Live Vive input becomes a position goal, passes through ROS# and rosbridge to external RelaxedIK, and returns as joint angles for the Unity UR5 display. A separate CSV path constructs animation curves for local arm and gripper playback."
-  caption="Two paths to the same model: solve a live goal, or replay recorded joints."
+  caption="The same arm model follows a live target or replays recorded joint angles."
 %}
 
 ## Holding the goal still
@@ -63,4 +65,4 @@ After lab access stopped, I shifted to inspecting earlier experiments in VR. The
 
 It reconstructs the path, but not the original timing. The importer distributes rows evenly across roughly ten seconds instead of reading recorded timestamps, so **the true tempo is lost** and the arm and gripper can drift out of sync. If I revisited the tool, my first fix would be a single shared clock driven by the recorded timestamps.
 
-{% include project-video.html id="LLw-ksfGENA" title="Robot Movement Recreation from Data" anchor=page.highlight.target %}
+{% include project-video.html id="LLw-ksfGENA" title="UR5 motion replay demo" anchor=page.highlight.target %}

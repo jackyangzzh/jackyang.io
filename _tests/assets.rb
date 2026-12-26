@@ -36,3 +36,17 @@ projects.each do |link|
   target = page.at_css(".cs__highlight")&.[]("href")
   raise "Missing highlight or evidence in #{file}" unless target&.start_with?("#") && page.css(".prose #{target}").one?
 end
+
+# Preview crawlers only see the initial HTML.
+paths = ["/", "/projects/", "/writing/", "/colophon/"] + projects.map { |link| link["href"] }
+cards = paths.map do |path|
+  page = Nokogiri::HTML5(File.read(File.join("_site", path, "index.html")))
+  meta = ->(key) { page.at_css("meta[property='#{key}'], meta[name='#{key}']")&.[]("content") }
+  image = URI(meta.call("og:image").to_s)
+  raise "Missing share artwork for #{path}" unless image.scheme == "https" && image.host == "jackyang.io" &&
+    File.file?(File.join("_site", image.path)) && meta.call("twitter:image") == image.to_s
+  raise "Missing share metadata for #{path}" unless meta.call("twitter:card") == "summary_large_image" &&
+    %w[og:title og:description og:image:width og:image:height og:image:alt twitter:image:alt].all? { |key| !meta.call(key).to_s.empty? }
+  image.path
+end
+raise "Pages share the same preview artwork" unless cards.uniq == cards

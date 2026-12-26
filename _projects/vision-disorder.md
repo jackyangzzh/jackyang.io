@@ -6,12 +6,14 @@ highlight:
   text: Co-authored a Journal of Optics paper
   target: journal-paper
 description: >
-  Per-eye rendering in Unity and SteamVR at UW–Madison, built to explore color perception and binocular rivalry.
+  I studied color perception and binocular rivalry at UW–Madison by rendering separate views for each eye in Unity and SteamVR.
 date: '2020-01-01'
 category: research
 image: 
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the image the page shows.
+  width: 854
+  height: 480
   path: /assets/img/projects/kats-card.jpg
   src: /assets/img/projects/kats.webp
   srcset:
@@ -20,9 +22,9 @@ image:
     - [854, /assets/img/projects/kats.webp]
   alt: VR headset displaying different color-adjusted scenes to the left and right eyes
 links:
-  - title: Journal Paper
+  - title: Journal paper
     url: https://doi.org/10.1088/2040-8986/abf171
-  - title: Technical Report
+  - title: Technical report
     url: /assets/files/Breaking%20Binocular%20Redundancy.pdf
   - title: GitHub
     url: https://github.com/jackyangzzh/Monocular-Vision-VR-demo
@@ -74,7 +76,7 @@ For the dynamic demo, I gave each eye its own cube and let the operator select a
   title="A shared clock, two trajectories"
   height="720"
   alt="Calculated trajectories at an angular rate of one radian per second. The default left and right X motions trace the same sine wave over a 6.28-second period. A Y/X condition traces perpendicular line segments through a common origin. Blue identifies the left eye; dashed orange identifies the right."
-  caption="Paths calculated from the motion code, starting at a common origin. They show where the cubes move in the scene; nothing here was measured from a participant."
+  caption="I calculated the cube paths from the motion code using a common starting point. The plot contains no participant data."
 %}
 
 One practical takeaway: **position and phase need separate controls**. Pressing Space recenters the cubes for a single frame, but the motion resumes from the shared clock—making it impossible to cleanly restart a trial. A repeatable experiment needs explicit start, pause, and reset state.

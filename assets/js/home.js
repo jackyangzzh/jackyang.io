@@ -30,15 +30,14 @@ function sectionSpy() {
   links.filter(a => a.hash).forEach(a => a.addEventListener("click", e => {
     if (plain(e)) { setHere(a.dataset.section); lock(); }
   }));
-  // Links to this very page (About, the wordmark) scroll back up and drop
-  // the #hash rather than reloading the page.
+  // The wordmark scrolls back up and drops the hash without reloading.
   $$("a[href]").forEach((a) => {
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || u.pathname !== location.pathname || u.hash || u.search) return;
     a.addEventListener("click", (e) => {
       if (!plain(e)) return;
       e.preventDefault();
-      setHere("about");
+      setHere(null);
       lock();
       history.replaceState(null, "", location.pathname);
       scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
@@ -49,11 +48,46 @@ function sectionSpy() {
     ticking = false;
     if (locked) return;
     const y = innerHeight * 0.35;
-    setHere(sections.findLast(sec => sec.getBoundingClientRect().top <= y)?.id || "about");
+    setHere(sections.findLast(sec => sec.getBoundingClientRect().top <= y)?.id || null);
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update);
   update();
+}
+
+function showreel() {
+  const video = $(".cover video");
+  if (!video) return;
+  const links = $$(".cover__links a[data-start]");
+  let current;
+  function sync() {
+    if (!video.duration) return;
+    const time = video.currentTime;
+    const index = links.findLastIndex(link => time >= Number(link.dataset.start));
+    const link = links[index];
+    if (link !== current) {
+      current?.removeAttribute("aria-current");
+      current = link;
+      current.setAttribute("aria-current", "time");
+    }
+    const end = Number(links[index + 1]?.dataset.start) || video.duration;
+    const start = Number(link.dataset.start);
+    link.style.setProperty("--progress", (time - start) / (end - start));
+  }
+  // timeupdate can lag a cut by a quarter second. Follow presented frames.
+  if (video.requestVideoFrameCallback) {
+    video.requestVideoFrameCallback(function frame() {
+      sync();
+      video.requestVideoFrameCallback(frame);
+    });
+  } else {
+    video.addEventListener("timeupdate", sync);
+  }
+  video.addEventListener("emptied", () => {
+    current?.removeAttribute("aria-current");
+    current = null;
+  });
+  video.addEventListener("seeked", sync);
 }
 
 function localTime() {
@@ -73,6 +107,7 @@ function localTime() {
 }
 
 bindAnimation();
+showreel();
 localTime();
 afterPaint(() => {
   sectionSpy();

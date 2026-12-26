@@ -26,9 +26,7 @@
 .cs__intro {
   display: grid;
   gap: phi(1.5) var(--gap);
-  margin-top: clamp(phi(1.5), 4vw, phi(2.5));
-  padding-top: phi(.5);
-  border-top: 1px solid var(--line-2);
+  margin-top: clamp(phi(.5), 3vw, phi(2));
   @include up($md) { @include golden; }
 }
 .cs__lede {
@@ -68,11 +66,13 @@
 }
 .cs__meta {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: phi(.5) var(--gap);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: phi(0) var(--gap);
   align-content: start;
+  padding-top: phi(-.5);
+  border-top: 1px solid var(--line-2);
   @include up($md) { grid-column: 4 / -1; }
-  dd { margin-top: phi(-2); }
+  dd { margin-top: phi(-3); font-weight: 500; }
   ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-2.5) phi(.5); }
 }
 .cs__links {
@@ -142,8 +142,9 @@
   border-left: 1px solid var(--line);
   a {
     display: block;
-    padding: phi(-2.5) 0 phi(-2.5) phi(0);
-    @include small;
+    padding: phi(-2) 0 phi(-2) phi(0);
+    font-size: .9375rem;
+    line-height: 1.4;
     color: var(--muted);
     transition: color .25s, box-shadow .22s var(--ease), transform .2s var(--ease);
     &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--signal); }
@@ -161,7 +162,7 @@
     top: var(--hd);
     z-index: 5;
     margin: 0 calc(-1 * var(--gutter)) phi(1);
-    background: var(--bg) var(--grain);
+    background: var(--bg);
   }
   .toc__in {
     position: relative;
@@ -176,7 +177,7 @@
     min-height: phi(2);
     padding-inline: var(--gutter);
     border-block: 1px solid var(--line);
-    @include caps;
+    @include small;
     font-weight: 600;
     gap: phi(-1);
     .toc__count {
@@ -193,8 +194,6 @@
       text-align: left;
     }
     .toc__count:not(:empty) + .toc__current {
-      letter-spacing: 0;
-      text-transform: none;
       font-size: phi(0);
     }
     .i { transform: rotate(90deg); transition: transform .22s var(--ease); }
@@ -209,7 +208,7 @@
     overscroll-behavior: contain;
     border-left: 0;
     border-bottom: 1px solid var(--line-2);
-    background: var(--bg) var(--grain);
+    background: var(--bg);
     box-shadow: var(--shadow);
     a {
       padding: phi(-1) var(--gutter);
@@ -255,7 +254,6 @@
 .next__media {
   position: relative;
   display: block;
-  aspect-ratio: $phi;
   overflow: hidden;
   background: var(--bg-2);
   @include up($md) { grid-column: 4 / -1; }

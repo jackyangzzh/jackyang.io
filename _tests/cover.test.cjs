@@ -30,6 +30,25 @@ test('loops respect motion changes and remember a manual pause', { timeout: 2000
 });
 
 for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projects/fakehaul/', 'checkout', 15]]) {
+  test(name + ' restores its poster and retries when every source fails', { timeout: 15000 }, async t => {
+    const { browser, origin } = await openSite(t);
+    const page = await browser.newPage();
+    await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await page.setRequestInterception(true);
+    let offline = true;
+    page.on('request', req => offline && req.resourceType() === 'media' ? req.abort() : req.continue());
+    await page.goto(origin + path);
+    const button = await page.waitForSelector('.animation button:not([hidden])');
+    await button.click();
+    await page.waitForSelector('.animation button[aria-label="Retry video"]', { timeout: 3500 });
+    assert.ok(await page.$eval('.animation video', v => v.paused && getComputedStyle(v).opacity === '0' &&
+      getComputedStyle(v.parentElement).backgroundImage.includes(v.poster)));
+    offline = false;
+    await button.click();
+    await page.waitForFunction(() => document.querySelector('.animation video').currentTime > 0);
+    assert.equal(await button.evaluate(b => b.getAttribute('aria-label')), 'Pause animation');
+  });
+
   test(name + ' loops silently in view and respects reduced motion and manual pause', { timeout: 20000 }, async t => {
     const { browser, origin } = await openSite(t);
     const page = await browser.newPage();
@@ -87,3 +106,41 @@ for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projec
     await page.waitForFunction(v => !v.paused, { timeout: 3000 }, loop);
   });
 }
+
+test('the showreel highlights the matching project after seeking forward and back', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  const video = await page.waitForSelector('.cover video');
+  await page.click('.cover .animation button');
+  await page.waitForSelector('.cover__links a[aria-current="time"]');
+  await video.evaluate(v => v.pause());
+  for (const [seconds, title] of [[2.5, 'Copilot'], [7.665, 'Mesh'], [12.83, 'Holos'], [17.665, 'FakeHaul'], [0, 'Copilot']]) {
+    await video.evaluate((v, time) => new Promise(resolve => {
+      v.addEventListener('seeked', () => resolve(), { once: true });
+      v.currentTime = time;
+    }), seconds);
+    const active = await page.$$eval('.cover__links [aria-current="time"]', links =>
+      links.map(a => [a.textContent.trim(), Number(a.style.getPropertyValue('--progress')).toFixed(2)]));
+    assert.deepEqual(active, [[title, seconds ? '0.50' : '0.00']]);
+  }
+});
+
+test('a slow desktop connection gets the smaller video only after Play', async t => {
+  const { browser, origin } = await openSite(t);
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.evaluateOnNewDocument(() => {
+    Object.defineProperty(navigator, 'connection', { value: { downlink: 1.6 } });
+  });
+  const media = [];
+  page.on('request', req => { if (req.resourceType() === 'media') media.push(new URL(req.url()).pathname); });
+  await page.goto(origin + '/projects/fakehaul/');
+  const button = await page.waitForSelector('.animation button:not([hidden])');
+  assert.deepEqual(media, []);
+  await button.click();
+  await page.waitForFunction(() => document.querySelector('.animation video').currentTime > 0);
+  assert.deepEqual([...new Set(media)], ['/assets/video/fakehaul/checkout-mobile.mp4']);
+});

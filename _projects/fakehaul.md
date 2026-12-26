@@ -13,10 +13,12 @@ date: '2026-07-01'
 category: personal
 demo:
   path: /assets/video/fakehaul/checkout
-  label: The New York Times, BBC, Fast Company, and Digital Trends covered FakeHaul. A shopper spins the wheel, wins 50% off, orders headphones for $21.29 and pays $0.00 before opening the virtual package.
+  label: Logos from The New York Times, the BBC, Fast Company and Digital Trends appear over the store. A shopper wins 50% off, orders headphones for $21.29, pays $0.00 and opens the virtual package.
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
   # `src` is the project thumbnail.
+  width: 1200
+  height: 630
   path: /assets/img/projects/fakehaul-card.jpg
   src: /assets/img/projects/fakehaul.webp
   srcset:
@@ -24,8 +26,7 @@ image:
     - [720, /assets/img/projects/fakehaul-720.webp]
     - [960, /assets/img/projects/fakehaul-960.webp]
     - [1200, /assets/img/projects/fakehaul.webp]
-  alt: FakeHaul checkout graphic showing a $1,248.50 cart reduced to $0.00
-  position: left
+  alt: FakeHaul’s orange storefront with a receipt showing $0.00 due
 links:
   - title: Live site
     url: https://fakehaul.com/
@@ -38,7 +39,7 @@ links:
 - **What:** 2,026 fictional products from 84 sellers. Nothing ships and nobody pays.
 - **My role:** I designed, built, and launched FakeHaul on my own.
 - **Stack:** Next.js, React, Zustand, Sharp, FLUX.2-pro, Railway, Cloudflare
-- **Results:** monthly visitors grew 17.4×, from 828 in July 2026 to 14,375 in September.
+- **Results:** Monthly visitors grew 17.4×, from 828 in July 2026 to 14,375 in September.
 - **Cost:** $205 in two months ($120 for subscriptions including Vercel, $70 for images, and $15 for the domain).
 {:.note title="At a glance"}
 

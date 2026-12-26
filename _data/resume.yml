@@ -8,11 +8,28 @@ basics:
   phone: ""
   website: ""
   summary: |
-    At [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}, I build real-time orchestration, tool execution, context management, and multimodal features that help Microsoft 365 Copilot keep up with live meetings—including deciding when to speak and when to wait.
+    I build real-time AI products and the low-latency systems behind them.
 
-    Before Teams AI, I engineered the shared UI framework and contributed to the avatar rendering pipeline at [**Microsoft Mesh**](/projects/mesh-avatars/), and built AR/VR interaction and multiplayer systems at [**Holos**](/projects/holos/). Outside work, I created [**FakeHaul**](/projects/fakehaul/), an AI-generated store where every checkout ends at $0.00.
+    I love turning rough prototypes into products people use every day. What draws me to human-computer interaction is getting the details right. In VR, even picking up a virtual object should feel natural.
 
-    I'm also completing an M.S. in Computer Science (HCI) at Georgia Tech, where my research project **Ground Tracker** studies how AI tracks evidence in conversations. I care as much about how an interaction feels as how the system is built—if you're hiring for real-time AI or want to collaborate, reach out.
+    After years in VR, I joined [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}. I help people focus on meetings by building Microsoft 365 Copilot features that take notes, track decisions, and answer questions. I contribute to real-time orchestration, tool calling, context management, and multimodal AI.
+
+    I double-majored in Computer Science and Communication at UW–Madison and am finishing my master’s in Computer Science at Georgia Tech, specializing in Human-Computer Interaction.
+
+  highlights:
+    - value: Millions
+      text: >-
+        of people used the shared UI framework I built for [**Microsoft Mesh**](/projects/mesh-avatars/) across AR, VR, and desktop. Every Mesh product team adopted it.
+    - value: 20+
+      text: >-
+        languages supported by the Mesh avatar tools I built. Satya Nadella demonstrated my outfit picker at Microsoft Ignite.
+    - value: $750K
+      text: >-
+        U.S. Air Force contract I helped [**Holos**](/projects/holos/) secure. I built hand interactions and multiplayer networking for AR and VR training.
+    - value: 17.4×
+      text: >-
+        growth in monthly visitors over two months for [**FakeHaul**](/projects/fakehaul/), the $0.00 store I built solo. *The New York Times* and the BBC covered it.
+
   location:
     city: "Seattle"
     countryCode: "US"
@@ -41,9 +58,8 @@ work:
     startDate: "2024-09-01"
     endDate: ""
     highlights:
-      - Build **Microsoft 365 Copilot** for **Teams meetings**, taking live notes, tracking agendas and decisions, and answering questions as the meeting unfolds.
-      - Design the **turn-taking layer** of a proactive meeting agent, deciding when and how the AI enters a live group conversation without cutting people off.
-      - Contribute to **conversation orchestration**, tool calling, context management, observability, and **multimodal LLM features**.
+      - Build **Microsoft 365 Copilot** for **Teams meetings** to take live notes, track agendas and decisions, and answer questions. Contribute to conversation orchestration, tool calling, context management, observability, and **multimodal LLM features**.
+      - Design the **turn-taking layer** that determines when and how a proactive meeting agent speaks without interrupting people.
   - company: "Microsoft"
     position: "Software Engineer II, Mixed Reality (Mesh)"
     short: "Mesh"
@@ -54,9 +70,8 @@ work:
     startDate: "2022-06-01"
     endDate: "2024-09-01"
     highlights:
-      - Engineered the **shared UI framework** behind Microsoft Mesh for millions of users, defining reusable interaction patterns, input abstractions, accessibility integration, and spatial UI components **adopted by every Mesh product team**.
-      - Built avatar customization systems shipping weekly in **20+ languages**; **Satya Nadella** showcased the outfit-selection flow I built at Microsoft Ignite.
-      - Key contributor to the **avatar rendering and performance pipeline** across HoloLens, Quest, web, and desktop—profiling CPU and GPU frame budgets and applying LOD switching and GPU instancing to **hold target framerates on constrained hardware**.
+      - Engineered the **shared UI framework** for AR, VR, and desktop. Every Mesh product team adopted it, and millions of people used it. Built avatar customization tools shipping weekly in **20+ languages**, including the outfit picker **Satya Nadella** demonstrated at Microsoft Ignite.
+      - As a key contributor to **avatar rendering**, profiled CPU and GPU frame times and used LOD switching and GPU instancing to maintain target frame rates across HoloLens, Quest, web, and desktop.
 
   - company: "Holos"
     position: "AR/VR Interaction Engineer"
@@ -78,8 +93,7 @@ research:
     startDate: "2026-01-01"
     endDate: ""
     highlights:
-      - Built **Ground Tracker**, separating language-model perception from deterministic grounding rules, along with a **264-dialogue benchmark** showing how later confirmation can mask missing evidence at the time of an earlier action.
-      - "Authored *What the Final Click Leaves Out*, a short paper on auditing message order in conversational interfaces, in review at **ACM CUI 2027**."
+      - Built **Ground Tracker** and a **264-dialogue benchmark** showing how later confirmation can make an unsupported action look justified. Authored *What the Final Click Leaves Out*, under review at **ACM CUI 2027**.
   - company: "Kats Research Group"
     position: "XR Researcher"
     short: "Kats Group"
@@ -105,8 +119,7 @@ research:
     startDate: "2017-04-01"
     endDate: "2017-12-01"
     highlights:
-      - Added **speech recognition and NLP-driven interaction** to children's reading-companion robots.
-      - Designed and built a **collaborative-filtering recommender system**, trialed with **eight families**.
+      - Added **speech recognition and NLP** to children’s reading robots and built a collaborative-filtering recommender tested with **eight families**.
 # Side projects. Not rendered as a section; the source for claims made in
 # case studies (see _projects/).
 projects:
@@ -116,7 +129,7 @@ projects:
     startDate: "2026-07-01"
     highlights:
       - "Monthly visitors grew 17.4× in two months, from 828 to 14,375."
-      - "Covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*."
+      - "Covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*. Mentioned in NPR’s *The Indicator from Planet Money* newsletter."
 
 education:
   - institution: "Georgia Institute of Technology"

@@ -9,7 +9,30 @@
 .writing { padding-top: clamp(phi(0), 3vw, phi(1.5)); }
 .year + .year { margin-top: clamp(phi(2), 6vw, phi(3)); }
 .year__label {
-  @include label;
+  @include title;
+  font-variant-numeric: tabular-nums;
   margin-bottom: phi(0);
+}
+@include up($lg) {
+  .year {
+    display: grid;
+    grid-template-columns: 1fr 6fr;
+    gap: var(--gap);
+    border-top: 1px solid var(--line-2);
+  }
+  .year__label {
+    position: sticky;
+    top: calc(var(--hd) + #{phi(1)});
+    align-self: start;
+    margin-top: phi(1);
+    @include display;
+    font-size: clamp(phi(1.5), 4vw, phi(2.5));
+  }
+  .posts { border: 0; }
+  .post__link { grid-template-columns: minmax(0, 1fr) 24%; }
+  .post__meta { flex-direction: row; justify-content: start; align-items: center; padding: 0; }
+  .post__main { grid-column: 1; }
+  .post__thumb { grid-area: 1 / 2 / span 2; }
+  .post:last-child .post__link { border-bottom: 0; }
 }
 .writing__empty { color: var(--ink-2); }

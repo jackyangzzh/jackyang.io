@@ -23,8 +23,8 @@ Jack is a software engineer who connects low-latency systems with generative mod
 ## Operating Context
 
 - Visitors usually come in from a résumé, LinkedIn, a referral, or press and Medium links. Many land deep, on a project page or a writing page, rather than on the home page.
-- The contact actions are email, Calendly, and the résumé PDF. They are shared by the hero, the footer, and the command menu (`_config.yml` → `contact`).
-- The home page hero ("Fig. 1") is an illustrated, scrubbable waveform of a hiring sync. In it, an agent waits for the decision and a real pause before it speaks. The hero demonstrates the turn-taking work. It is not a recording.
+- The hero groups the email address, résumé PDF and LinkedIn below the role. The address opens a draft. The adjacent button copies it or selects it for manual copying. About has social links. The footer and command menu offer email, Calendly, and the résumé (`_config.yml` → `contact`).
+- The homepage waveform illustrates a fictional hiring conversation. Visitors can play or scrub through it. The opening title links to About, which covers both Copilot and FakeHaul. The agent’s offer to book 30 minutes links to Calendly.
 
 ## Capabilities and Constraints
 
@@ -39,6 +39,8 @@ Jack is a software engineer who connects low-latency systems with generative mod
 
 - Name: Jack Yang. Domain: jackyang.io. Handles: `jackyangzzh` on GitHub, Medium, and LinkedIn, and `jackyang` on X.
 - Voice: first person, plain, specific, and factual. Statements stay at the claim level the résumé sets.
+- Use Amangiri sandstone (`#DBD3C7`) for the light background and Donda black (`#000000`) for the dark background.
+- Jack chose `#E5291F` as a tribute to the film *Akira*. Keep “REAL” and the agent’s waveform this exact red in both themes. Use `--signal-text` for small red labels that need more contrast.
 
 ## Evidence on Hand
 

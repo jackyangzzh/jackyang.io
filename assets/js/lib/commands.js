@@ -22,6 +22,8 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
       { group: "Contact", label: "Open résumé (PDF)", keys: "resume cv download", url: data.resume },
       ...data.pages.map((p) => ({ group: "Pages", label: p.label, url: p.url })),
       { group: "Pages", label: "Showreel", url: data.showreel, keys: "selected work video reel demo" },
+      { group: "Pages", label: "Conversation waveform", url: data.conversation, keys: "turn-taking timing pauses speaking demo" },
+      { group: "Pages", label: "Colophon", url: data.colophon, keys: "design colors palette akira donda amangiri typography font archivo" },
       ...data.projects.map((p) => ({ group: "Projects", ...p })),
       ...data.experience.map((p) => ({ group: "Experience", ...p })),
       ...(data.publications || []).map((p) => ({ group: "Publications", label: p.label, url: p.url, meta: p.meta, keys: p.keys, ext: /^https?:/.test(p.url) })),
