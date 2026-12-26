@@ -66,7 +66,7 @@ The catalog also keeps changing after launch, and a saved avatar still has to ma
 
 <figure id="ignite-demo">
 {% include media.html image=page.cover sizes="(min-width: 86em) 52rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, 100vw" %}
-<figcaption class="figcaption">Satya Nadella demonstrated the Teams avatar outfit picker I built at Microsoft Ignite. <a href="https://youtu.be/FZhbJZEgKQ4?si=-ymHCWmR4zGCshEm&amp;t=2703">Watch the segment at 45:03</a>.</figcaption>
+<figcaption>Satya Nadella demonstrated the Teams avatar outfit picker I built at Microsoft Ignite. <a href="https://youtu.be/FZhbJZEgKQ4?si=-ymHCWmR4zGCshEm&amp;t=2703">Watch the segment at 45:03</a>.</figcaption>
 </figure>
 
 ## Three kinds of avatar state

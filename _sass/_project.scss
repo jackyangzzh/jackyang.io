@@ -10,14 +10,13 @@
   @include hover {
     &:hover {
       color: var(--ink);
-      &:has(.i) { background-size: calc(100% - #{phi(.5)}) 1px; }
     }
   }
 }
 .cs__title {
   margin-top: clamp(phi(0), 2.5vw, phi(1));
   @include display;
-  font-size: clamp(phi(2.5), 9vw, phi(4.5));
+  font-size: clamp(#{"min(17.8vw, #{phi(2.5)})"}, 9vw, phi(4.5));
   line-height: .9;
   max-width: 18ch;
   text-wrap: balance;
@@ -128,6 +127,7 @@
   // The script fills it in; its bar holds its place from the first paint, so
   // the article below never moves.
   html:not(.js) & { display: none; }
+  &:has(.toc__list:empty) { visibility: hidden; }
   @include up($lg) { grid-column: 1; }
 }
 .toc__in {
@@ -148,8 +148,8 @@
     color: var(--muted);
     transition: color .25s, box-shadow .22s var(--ease), transform .2s var(--ease);
     &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--signal); }
-    @include hover { &:hover { color: var(--ink); transform: translateX(2px); } }
-    &:focus-visible { color: var(--ink); transform: translateX(2px); }
+    @include hover { &:hover { color: var(--ink); @include up($lg) { transform: translateX(2px); } } }
+    &:focus-visible { color: var(--ink); @include up($lg) { transform: translateX(2px); } }
   }
 }
 @include down($lg) {
@@ -246,7 +246,7 @@
   display: block;
   margin: phi(0) 0 phi(0);
   @include display;
-  font-size: clamp(phi(2), 7.5vw, phi(4));
+  font-size: clamp(#{"min(17.8vw, #{phi(2)})"}, 7.5vw, phi(4));
   line-height: .92;
   text-wrap: balance;
   transition: transform .25s var(--ease);
@@ -351,10 +351,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   max-width: phi(7);
-  > div { display: grid; }
+  > div { display: grid; grid-template-columns: minmax(0, 1fr); }
   dd {
     order: -1;
-    font-size: phi(1);
+    font-size: #{"min(8.75vw, #{phi(1)})"};
     font-weight: 600;
     line-height: $lh-label;
     letter-spacing: -.02em;
@@ -364,6 +364,7 @@
       content: "";
       display: block;
       width: phi(3);
+      max-width: 80%;
       height: calc(var(--v) / 14375 * var(--plot));
       margin-top: phi(-2);
       background: var(--ink);
@@ -373,12 +374,14 @@
     padding-top: phi(-2);
     border-top: 1px solid var(--line-2);
     @include small;
+    font-size: #{"min(4.1vw, #{phi(-.5)})"};
     color: var(--muted);
   }
 }
 
 // YouTube poster (see _includes/project-video.html)
 
+.video { container-type: inline-size; }
 .video__poster {
   position: relative;
   display: block;
@@ -413,8 +416,8 @@
   z-index: 2;
   left: 50%;
   top: 50%;
-  width: phi(3);
-  height: phi(3);
+  width: clamp(phi(2), 14vw, phi(3));
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -436,6 +439,15 @@
   @include small;
   line-height: $lh-label;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+// When enlarged text no longer fits under Play, keep the title below the image.
+@container (max-width: 16rem) {
+  .video__poster {
+    aspect-ratio: auto;
+    &::after { display: none; }
+  }
+  .video__play { top: calc(100cqi * 9 / 32); }
+  .video__meta { position: static; display: block; padding: phi(-1); }
 }
 .video__frame {
   position: relative;

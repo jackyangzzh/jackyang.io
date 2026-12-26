@@ -1,7 +1,7 @@
 // Printing the home page gives a clean résumé.
 
 @media print {
-  :root { @include light-tokens; --bg: #fff; --bg-2: #f4f4f4; }
+  :root { --bg: #fff; --bg-2: #f4f4f4; }
   body { font-size: 10.5pt; background-image: none; }
   .hd, .mnav, .signal, .hero__links, .hero__email, .tl, .ft__word, .ft__base, .cmdk, .skip,
   .sh__aux, .socials, .hero__face, #work, #writing, .next, .toc,

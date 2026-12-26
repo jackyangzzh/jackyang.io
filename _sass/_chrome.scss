@@ -32,7 +32,7 @@
   align-items: baseline;
   gap: .12rem;
   @include display;
-  font-size: phi(1);
+  font-size: #{"min(9vw, #{phi(1)})"};
   line-height: 1;
   white-space: nowrap;
 }
@@ -52,18 +52,19 @@
 }
 
 .hd__tools {
+  --tool-size: min(14vw, #{phi(2)});
   justify-self: end;
   display: flex;
   align-items: center;
   gap: phi(-3);
   // The last icon, not its tap area, meets the page margin (as in .socials).
-  margin-right: calc((18px - #{phi(2)}) / 2);
+  margin-right: calc((18px - var(--tool-size)) / 2);
 }
 
 .hd__btn {
   display: inline-grid;
   place-items: center;
-  min-width: phi(2);
+  min-width: var(--tool-size);
   height: phi(2);
   border-radius: 999px;
   color: var(--ink-2);
@@ -238,7 +239,7 @@
     padding: phi(-.5) 0;
     .i { margin-left: phi(0); }
     font-weight: 600;
-    font-size: clamp(phi(2), 12vw, phi(2.5));
+    font-size: #{"min(12vw, #{phi(2.5)})"};
     line-height: 1;
     letter-spacing: -.02em;
     transition: transform .16s var(--ease);
@@ -261,7 +262,10 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-1.5) phi(.5); }
   a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .25em; }
 }
-@include down($md) { html:has(.mnav-toggle:checked[aria-expanded]) { overflow: hidden; } }
+@include down($md) {
+  html { scrollbar-gutter: stable; }
+  html:has(.mnav-toggle:checked[aria-expanded]) { overflow: hidden; }
+}
 
 // Footer
 
@@ -386,6 +390,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 }
 
 .ft__list {
+  .qlink { white-space: normal; }
   list-style: none;
   margin-top: phi(0);
   display: grid;
@@ -553,13 +558,13 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   }
   mark { background: none; color: var(--ink); font-weight: 600; }
   // The label takes the free space, so every row's arrow sits on the right edge.
-  > :first-child { flex: 1; }
+  > :first-child { flex: 1; overflow-wrap: anywhere; }
 }
 .cmdk__meta {
   @include small;
   color: var(--muted);
   white-space: nowrap;
-  @include down($sm) { max-width: 45%; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+  @include down($sm) { max-width: 55%; white-space: normal; overflow-wrap: anywhere; text-align: right; }
 }
 .cmdk__go {
   color: var(--muted);
@@ -569,6 +574,8 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 }
 .cmdk__empty {
   padding: phi(1.5) phi(0);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   text-align: center;
   color: var(--muted);
   @include small;

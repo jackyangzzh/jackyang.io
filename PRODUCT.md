@@ -29,6 +29,7 @@ Jack is a software engineer who connects low-latency systems with generative mod
 ## Capabilities and Constraints
 
 - Built as a static Jekyll site (`_config.yml`, `_layouts`, `_includes`, `_sass`) with a `projects` collection (`_projects/*.md`). It deploys on Netlify (`netlify.toml`).
+- During development, use `npm run dev` to rebuild and check project previews, mobile navigation, search and playback. To rerun one test against that build, use `node --test --test-name-pattern="waveform resumes" _tests/browser-suite.cjs` with the relevant test name. Run `npm test` before shipping for a fresh build and the full Ruby and browser suites. See [the agent replay](_tests/replay.md) to reproduce historical failures.
 - Résumé data lives in `_data/resume.yml`, using the JSON Resume schema. It feeds the site and the Person structured data.
 - Writing builds from `_data/medium_posts_cache.json`. Run `npm run refresh:writing` after publishing on Medium, review the new entries and commit the archive. Existing entries keep their edited excerpts. The monthly GitHub Action rebuilds date-dependent content.
 - Sections: About/home, Experience, Projects (professional, research, personal), and Writing.

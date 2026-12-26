@@ -45,7 +45,7 @@ links:
 
 I built a live delivery map for a store that doesn't deliver anything. I deleted it an hour later.
 
-{% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" start=62 caption="FakeHaul appears at 1:02. Playback starts there." %}
+{% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" external=true start=62 caption="Watch FakeHaul on YouTube at 1:02" %}
 
 ## Why a $0.00 store
 

@@ -3,8 +3,7 @@ const { test } = require('node:test');
 const openSite = require('./browser.cjs');
 
 test('loops respect motion changes and remember a manual pause', { timeout: 20000 }, async t => {
-  const { browser, origin } = await openSite(t);
-  const page = await browser.newPage();
+  const { page, origin } = await openSite(t);
   await page.setRequestInterception(true);
   page.on('request', request => request.url().startsWith(origin + '/') ? request.continue() : request.abort());
   const motion = value => page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
@@ -31,8 +30,7 @@ test('loops respect motion changes and remember a manual pause', { timeout: 2000
 
 for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projects/fakehaul/', 'checkout', 15]]) {
   test(name + ' restores its poster and retries when every source fails', { timeout: 15000 }, async t => {
-    const { browser, origin } = await openSite(t);
-    const page = await browser.newPage();
+    const { page, origin } = await openSite(t);
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await page.setRequestInterception(true);
     let offline = true;
@@ -50,8 +48,7 @@ for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projec
   });
 
   test(name + ' loops silently in view and respects reduced motion and manual pause', { timeout: 20000 }, async t => {
-    const { browser, origin } = await openSite(t);
-    const page = await browser.newPage();
+    const { page, origin } = await openSite(t);
     const motion = value => page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value }]);
     const requests = new Set();
     await page.setRequestInterception(true);
@@ -108,8 +105,7 @@ for (const [path, name, duration] of [['/', 'jack-yang-showreel', 20], ['/projec
 }
 
 test('the showreel highlights the matching project after seeking forward and back', async t => {
-  const { browser, origin } = await openSite(t);
-  const page = await browser.newPage();
+  const { page, origin } = await openSite(t);
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.goto(origin);
   const video = await page.waitForSelector('.cover video');
@@ -128,8 +124,7 @@ test('the showreel highlights the matching project after seeking forward and bac
 });
 
 test('a slow desktop connection gets the smaller video only after Play', async t => {
-  const { browser, origin } = await openSite(t);
-  const page = await browser.newPage();
+  const { page, origin } = await openSite(t);
   await page.setViewport({ width: 1440, height: 900 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.evaluateOnNewDocument(() => {

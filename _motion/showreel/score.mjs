@@ -15,7 +15,7 @@ function noise() {
 }
 
 function play(b, seconds, level, pan, sample) {
-  const start = Math.round(b * rate * beat);
+  const start = (Math.round(b * rate * beat) + left.length) % left.length;
   // Late cymbals, sweeps and notes ring into the opening downbeat.
   const length = Math.round(seconds * rate);
   const l = level * Math.sqrt(1 - pan),

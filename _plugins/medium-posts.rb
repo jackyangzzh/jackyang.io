@@ -35,7 +35,8 @@ module Jekyll
 
     def merge_posts(cached, fetched = [])
       posts = cached.map { |post| normalize_post(post) || raise("Invalid archive post") }
-      (posts + fetched).uniq { |post| post.fetch("url") }.sort_by { |post| post.fetch("date") }.reverse
+      (posts + fetched).uniq { |post| post.fetch("url") }
+        .sort_by { |post| [post.fetch("date"), post.fetch("url")] }.reverse
     end
 
     def normalize_post(post)

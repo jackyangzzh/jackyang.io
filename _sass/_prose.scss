@@ -101,7 +101,7 @@
 
   figure { margin-top: phi(1.5, 1em); margin-bottom: phi(-3, 1em); }
   figure + * { margin-top: phi(1.5, 1em); }
-  figcaption, .figcaption {
+  figcaption {
     margin-top: phi(-.5);
     @include small;
     color: var(--muted);

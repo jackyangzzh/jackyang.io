@@ -91,7 +91,7 @@ layout: base
     {% include cover.html %}
     <ol class="work">
       {%- for proj in projects limit: page.featured_count %}
-      <li class="work__item">
+      <li>
         <a class="card" href="{{ proj.url | relative_url }}" data-vt-link>
           <div class="card__media still still--{{ proj.slug }}">
             {% include media.html project=proj class="card__img" sizes="auto, (min-width: 88rem) 40rem, (min-width: 56em) 47vw, calc(100vw - 2.5rem)" %}

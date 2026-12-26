@@ -80,20 +80,22 @@ function toc() {
 }
 
 function videos() {
+  let restorePoster;
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-video-id]");
     if (!a || !plain(e)) return;
     e.preventDefault();
     const frame = document.createElement("div");
     frame.className = "video__frame";
-    const start = a.dataset.videoStart ? `&start=${encodeURIComponent(a.dataset.videoStart)}` : "";
     frame.innerHTML =
-      `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.videoId)}?autoplay=1&rel=0&playsinline=1${start}" ` +
+      `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.videoId)}?autoplay=1&rel=0&playsinline=1" ` +
       `title="${esc(a.dataset.videoTitle)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ` +
       `allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     const poster = $("img", a);
     if (poster) frame.style.backgroundImage = `url("${poster.currentSrc}")`;
+    restorePoster?.();
     a.replaceWith(frame);
+    restorePoster = () => frame.replaceWith(a);
     const player = $("iframe", frame);
     player.addEventListener("load", () => frame.classList.add("is-ready"), { once: true });
     player.focus();

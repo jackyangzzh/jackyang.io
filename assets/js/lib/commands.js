@@ -51,7 +51,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     dlg.className = "cmdk";
     dlg.setAttribute("aria-label", "Command menu");
     dlg.innerHTML =
-      `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search pages, projects, writing…" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
+      `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search the site…" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
       '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
       '<p class="sr-only" aria-live="polite"></p><div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
     document.body.append(dlg);
@@ -90,17 +90,21 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     };
     shown = commands.filter(c => words.every(w => c.hay.includes(w)));
     if (q) shown.sort((a, b) => score(b) - score(a));
+    const status = $("[aria-live]", dlg);
+    list.hidden = !shown.length;
+    input.setAttribute("aria-expanded", String(!list.hidden));
+    status.className = list.hidden ? "cmdk__empty" : "sr-only";
+    status.textContent = list.hidden ? `No results for ${input.value}` : "";
     if (!shown.length) {
-      list.innerHTML = `<li class="cmdk__empty" role="presentation">Nothing matches “${esc(input.value)}”.</li>`;
+      list.replaceChildren();
       input.removeAttribute("aria-activedescendant");
-      announce(`No results for ${input.value}`);
       return;
     }
     let html = "";
     let group = "";
     shown.forEach((c, i) => {
       if (!q && c.group !== group) { group = c.group; html += `<li class="cmdk__group" role="presentation">${esc(group)}</li>`; }
-      html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(textOf(c), words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta)}</span>` : ""}${arrow}</li>`;
+      html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(textOf(c), words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta).replace("@", "@<wbr>")}</span>` : ""}${arrow}</li>`;
     });
     list.innerHTML = html;
     setActive(0, true);
@@ -117,6 +121,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
   }
 
   function onKey(e) {
+    if (e.isComposing) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
     else if (e.key === "Home" && shown.length) { e.preventDefault(); setActive(0); }
@@ -156,6 +161,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     input.value = "";
     render();
     dlg.showModal();
+    list.scrollTop = 0;
     input.focus();
   }
 
@@ -168,7 +174,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
   if (!mac) $$("[data-cmdk-keys]").forEach((k) => { k.textContent = "Ctrl K"; });
 
   document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+    if (!e.isComposing && (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (dlg && dlg.open) dlg.close(); else open();
     }

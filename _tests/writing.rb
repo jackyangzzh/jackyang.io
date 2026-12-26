@@ -45,6 +45,8 @@ end
 
 archive = "_data/medium_posts_cache.json"
 cache_urls = JSON.parse(File.read(archive)).map { |post| post.fetch("url") }
+verify_archive("_site", cache_urls)
+
 Dir.mktmpdir("portfolio-writing-") do |destination|
   path = File.join(destination, "archive.json")
   FileUtils.cp(archive, path)
@@ -54,6 +56,8 @@ Dir.mktmpdir("portfolio-writing-") do |destination|
   feed = feed.sub(url, "#{url}-new")
   importer.refresh(path, "example")
   saved = File.read(path)
+  importer.refresh(path, "example")
+  raise "Refreshing the same feed reordered same-day posts" unless File.read(path) == saved
   feed = nil
   begin
     importer.refresh(path, "example")
@@ -68,15 +72,12 @@ Dir.mktmpdir("portfolio-writing-") do |destination|
   site.data["medium_posts_cache"] = JSON.parse(saved)
   site.generate
   site.render
-  site.write
+  site.pages.each { |page| page.write(destination) if %w[/writing/ /404.html].include?(page.url) }
   rows = verify_archive(destination, [url, "#{url}-new"] + cache_urls, title: title)
   post = rows.find { |row| row["href"] == url }
   raise "Post title changed when rendered as text" unless post.at_css(".post__title").text == title
   raise "Post excerpt lost text or spacing" unless post.at_css(".post__excerpt").text == "R&D notes. Next line."
   raise "Insecure thumbnail was rendered" if post.at_css("img")
-
-  Jekyll::Site.new(Jekyll.configuration("destination" => destination, "quiet" => true)).process
-  verify_archive(destination, cache_urls)
 end
 
 puts "Writing archive, both search indexes, and offline refresh protection passed."

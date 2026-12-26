@@ -32,6 +32,14 @@
   descent-override: 21.37%;
   line-gap-override: 0%;
 }
+// Match the advance of the condensed capitals when Archivo is unavailable.
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-stretch: 64%;
+  font-weight: 800;
+  size-adjust: 69%;
+}
 
 // Reset
 
@@ -74,6 +82,7 @@ body {
 }
 
 main { flex: 1; outline: none; }
+main, footer { overflow-wrap: anywhere; }
 
 h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; }
@@ -150,7 +159,6 @@ kbd { font-family: var(--f-code); }
   align-items: center;
   @include small;
   color: var(--muted);
-  white-space: nowrap;
 }
 
 // Tags
@@ -292,7 +300,7 @@ kbd { font-family: var(--f-code); }
   animation: theme-reveal .6s var(--ease-in-out);
 }
 @keyframes theme-reveal {
-  from { clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0)); }
-  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0)); }
+  from { clip-path: circle(0% at var(--vt-origin)); }
+  to { clip-path: circle(142% at var(--vt-origin)); }
 }
 

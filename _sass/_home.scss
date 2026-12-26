@@ -398,7 +398,7 @@
 }
 .sh__title {
   @include display;
-  font-size: clamp(phi(2), 5.6vw, phi(3.5));
+  font-size: clamp(#{"min(14vw, #{phi(2)})"}, 5.6vw, phi(3.5));
   line-height: .92;
   @include up($md) { grid-column: 1 / span 4; }
 }
@@ -427,6 +427,7 @@
 .socials {
   list-style: none;
   display: flex;
+  flex-wrap: wrap;
   gap: phi(-3);
   // Align the last glyph with the page margin while keeping its full tap area.
   margin-right: calc((18px - #{phi(2)}) / 2);
@@ -982,7 +983,6 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 .pub__title {
   margin-top: phi(-.5);
   @include title;
-  transition: transform .24s var(--ease);
   a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -1008,12 +1008,12 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 @include hover {
   .pub:hover {
     .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
-    .pub__title { transform: translateX(3px); a { text-decoration-color: var(--line-2); } }
+    .pub__title a { text-decoration-color: var(--line-2); }
   }
 }
 .pub:has(a:focus-visible) {
   .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
-  .pub__title { transform: translateX(3px); a { text-decoration-color: var(--line-2); } }
+  .pub__title a { text-decoration-color: var(--line-2); }
 }
 
 // Certifications

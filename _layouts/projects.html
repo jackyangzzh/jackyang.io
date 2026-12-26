@@ -54,7 +54,7 @@ layout: base
     <div class="viewer__sticky">
       <a class="viewer__screen still" href="{{ projects.first.url | relative_url }}" data-viewer-link data-vt-link data-preview="0" tabindex="-1">
         {%- for proj in projects %}
-        <div class="viewer__slide{% if forloop.first %} is-on{% endif %} still--{{ proj.slug }}" data-slide="{{ forloop.index0 }}">
+        <div class="viewer__slide{% if forloop.first %} is-on{% endif %} still--{{ proj.slug }}" data-slide="{{ forloop.index0 }}" data-cat="{{ proj.category }}">
           {% include media.html project=proj sizes="(min-width: 88em) 40rem, (min-width: 64em) 46vw, 1px" alt="" %}
         </div>
         {%- endfor %}

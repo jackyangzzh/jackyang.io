@@ -27,7 +27,13 @@ export function timeline() {
   }
 
   // On narrow screens the chart scrolls; start at "now".
-  requestAnimationFrame(() => { if (scroller.scrollWidth > scroller.clientWidth + 4) scroller.scrollLeft = scroller.scrollWidth; });
+  // Keep that edge on rotation unless the reader scrolled back in time.
+  let end = 0;
+  new ResizeObserver(() => {
+    const atEnd = scroller.scrollLeft >= end - 1;
+    end = scroller.scrollWidth - scroller.clientWidth;
+    if (atEnd) scroller.scrollLeft = end;
+  }).observe(scroller);
 
   const light = (id, on) => { const en = id && document.getElementById(id); if (en) en.classList.toggle("is-lit", on); };
   const showTip = (b) => {

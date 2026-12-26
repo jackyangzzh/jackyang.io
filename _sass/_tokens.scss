@@ -72,16 +72,18 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
 
   // The page is drawn under the notch (viewport-fit=cover), so in landscape
   // the gutter grows to clear the safe area.
-  --gutter: max(clamp(#{phi(.5)}, 4vw, #{phi(2.5)}), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gutter: max(clamp(min(#{phi(.5)}, 7vw), 4vw, #{phi(2.5)}), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --gap: clamp(#{phi(0)}, 1.8vw, #{phi(1)});
   --max: 84rem;
   --hd: #{phi(3)};
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { @include dark-tokens; }
+@media screen {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { @include dark-tokens; }
+  }
+  :root[data-theme="dark"] { @include dark-tokens; }
 }
-:root[data-theme="dark"] { @include dark-tokens; }
 
 // Breakpoints
 $sm: 40em;   // 640

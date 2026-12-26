@@ -1,16 +1,21 @@
 @import "page-header";
 
+// Reserve space until the script has matched the preview to the list.
+main:not(:has(.prow__link.is-active)) {
+  .filters, .viewer { visibility: hidden; }
+}
+
 .filters {
   // They need the script; hidden here rather than with [hidden], so they're in
   // place from the first paint instead of pushing the list down when it runs.
   html:not(.js) & { display: none; }
-  .track { gap: clamp(#{phi(-1)}, 2vw, #{phi(.5)}); }
+  .track { flex-wrap: wrap; gap: clamp(#{phi(-1)}, 2vw, #{phi(.5)}); }
   .track > li > button { min-height: phi(2); align-items: center; }
   .track > li > button span { @include small; color: var(--muted); }
   @include down(32em) {
     .track { justify-content: space-between; gap: phi(-3); }
     .track > li > button {
-      font-stretch: 88%;
+      font-stretch: 84%;
       font-size: clamp(.875rem, 4vw, 1rem);
       span { display: none; }
     }
@@ -29,9 +34,9 @@
   border-top: 1px solid var(--line-2);
   html:not(.js) & { grid-column: 1 / -1; }
 }
-:root[data-projects="professional"] .prow:not([data-cat="professional"]),
-:root[data-projects="personal"] .prow:not([data-cat="personal"]),
-:root[data-projects="research"] .prow:not([data-cat="research"]) { display: none; }
+:root[data-projects="professional"] [data-cat]:not([data-cat="professional"]),
+:root[data-projects="personal"] [data-cat]:not([data-cat="personal"]),
+:root[data-projects="research"] [data-cat]:not([data-cat="research"]) { display: none; }
 .prow__link {
   position: relative;
   display: grid;

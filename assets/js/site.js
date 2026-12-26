@@ -41,12 +41,9 @@ function toggleTheme(origin) {
   const next = currentTheme() === "dark" ? "light" : "dark";
   if (!origin || !document.startViewTransition || reduced.matches) return applyTheme(next);
   const r = origin.getBoundingClientRect();
-  const x = r.left + r.width / 2;
-  const y = r.top + r.height / 2;
-  const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  root.style.setProperty("--vt-x", `${x}px`);
-  root.style.setProperty("--vt-y", `${y}px`);
-  root.style.setProperty("--vt-r", `${rad}px`);
+  const x = (r.left + r.width / 2) / innerWidth;
+  const y = (r.top + r.height / 2) / innerHeight;
+  root.style.setProperty("--vt-origin", `${x * 100}% ${y * 100}%`);
   root.classList.add("theme-vt");
   const t = document.startViewTransition(() => applyTheme(next));
   t.finished.finally(() => root.classList.remove("theme-vt"));

@@ -166,7 +166,7 @@ export function signal() {
     if (time.textContent !== label) time.textContent = label;
     const value = seconds.toFixed(1);
     if (stage.getAttribute("aria-valuenow") !== value) stage.setAttribute("aria-valuenow", value);
-    time.style.transform = x < 32 ? "translate(0, -6px)" : x > width - 32 ? "translate(-100%, -6px)" : "translate(-50%, -6px)";
+    time.style.transform = `translate(clamp(${-x}px, -50%, calc(${width - x}px - 100%)), -6px)`;
     const seg = segmentAt(live ?? seconds);
     if (stage.getAttribute("aria-valuetext") !== seg.label) stage.setAttribute("aria-valuetext", seg.label);
     caption(seg, live);
@@ -283,14 +283,16 @@ export function signal() {
   stage.setAttribute("aria-valuemax", total.toFixed(1));
   stage.setAttribute("aria-valuenow", "0");
   const goTo = (i) => {
-    const s = segments[Math.max(0, Math.min(segments.length - 1, i))];
+    if (i < 0) return seek(0);
+    if (i >= segments.length) return seek(total);
+    const s = segments[i];
     seek((s.start + s.end) / 2);
   };
   stage.addEventListener("keydown", (e) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 3, ArrowLeft: -1, ArrowUp: -1, PageUp: -3 }[e.key];
+    const step = { ArrowRight: 1, ArrowUp: 1, PageUp: 3, ArrowLeft: -1, ArrowDown: -1, PageDown: -3 }[e.key];
     if (step) goTo(segments.indexOf(segmentAt(playhead)) + step);
-    else if (e.key === "Home") goTo(0);
-    else if (e.key === "End") goTo(segments.length - 1);
+    else if (e.key === "Home") seek(0);
+    else if (e.key === "End") seek(total);
     else return;
     e.preventDefault();
   });
