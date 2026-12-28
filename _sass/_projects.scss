@@ -11,13 +11,11 @@ main:not(:has(.prow__link.is-active)) {
   html:not(.js) & { display: none; }
   .track { flex-wrap: wrap; gap: clamp(#{phi(-1)}, 2vw, #{phi(.5)}); }
   .track > li > button { min-height: phi(2); align-items: center; }
-  .track > li > button span { @include small; color: var(--muted); }
   @include down(32em) {
     .track { justify-content: space-between; gap: phi(-3); }
     .track > li > button {
       font-stretch: 84%;
       font-size: clamp(.875rem, 4vw, 1rem);
-      span { display: none; }
     }
   }
 }
@@ -40,20 +38,14 @@ main:not(:has(.prow__link.is-active)) {
 .prow__link {
   position: relative;
   display: grid;
-  grid-template-columns: phi(1) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0 phi(-1.5);
+  gap: 0 phi(0);
   padding: phi(0) 0;
   border-bottom: 1px solid var(--line);
+  > .i { margin-right: 3px; color: var(--muted); transition: transform .25s var(--ease), color .3s; }
 }
-.prow__no {
-  align-self: start;
-  padding-top: phi(-1.5);
-  @include small;
-  color: var(--muted);
-  transition: color .3s;
-}
-.prow__main { min-width: 0; transition: transform .25s var(--ease); }
+.prow__main { min-width: 0; }
 .prow__title {
   display: block;
   @include title;
@@ -67,9 +59,8 @@ main:not(:has(.prow__link.is-active)) {
 @include up($lg) {
   @include hover { .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); } }
   .prow__link.is-active {
-    .prow__main { transform: translateX(phi(-1)); }
-    &:focus-visible .prow__main { transition: none; }
-    .prow__no { color: var(--signal-text); }
+    > .i { color: var(--ink); transform: translateX(3px); }
+    &:focus-visible > .i { transition: none; }
   }
 }
 
@@ -80,7 +71,7 @@ main:not(:has(.prow__link.is-active)) {
     padding: 0 0 phi(1.5);
     border: 0;
   }
-  .prow__no { display: none; }
+  .prow__link > .i { display: none; }
   .prow__media {
     position: relative;
     display: block;
@@ -96,7 +87,7 @@ main:not(:has(.prow__link.is-active)) {
       box-shadow: inset 0 0 0 1px var(--line);
       pointer-events: none;
     }
-    img { width: 100%; height: 100%; object-fit: cover; transition: transform .24s var(--ease); }
+    img { width: 100%; height: 100%; object-fit: cover; }
   }
   .prow__desc {
     text-wrap: pretty;
@@ -131,27 +122,15 @@ main:not(:has(.prow__link.is-active)) {
   inset: 0;
   opacity: 0;
   transition: opacity .16s var(--ease);
-  img { width: 100%; height: 100%; object-fit: cover; transition: transform .24s var(--ease); }
+  img { width: 100%; height: 100%; object-fit: cover; }
   &.is-on { opacity: 1; }
-}
-@include hover {
-  .viewer__screen:hover .viewer__slide.is-on img,
-  .prow__link:hover .prow__media img { transform: scale(1.025); }
 }
 .viewer__caption {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--gap);
   margin-top: phi(0);
-  align-items: baseline;
-}
-.viewer__hud {
-  @include small;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
 }
 .viewer__desc {
-  grid-area: 1 / 2;
+  grid-area: 1 / 1;
   text-wrap: pretty;
   color: var(--ink-2);
   visibility: hidden;

@@ -165,17 +165,17 @@ I could've added a thousand more products and still missed the bigger buttons.
   <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">The New York Times</span>
     <span class="press-quote">Traced FakeHaul back to the friend I built it for.</span>
-    <span class="press-link-label">Read article ↗</span>
+    <span class="press-link-label">Read article</span>
   </a>
   <a href="https://www.bbc.com/news/articles/cwn741v5rdpxo" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">BBC</span>
     <span class="press-quote">Explored the difference between anticipating a purchase and owning it.</span>
-    <span class="press-link-label">Read article ↗</span>
+    <span class="press-link-label">Read article</span>
   </a>
   <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">Fast Company</span>
     <span class="press-quote">Questioned whether keeping habit-forming mechanics could undermine the idea.</span>
-    <span class="press-link-label">Read article ↗</span>
+    <span class="press-link-label">Read article</span>
   </a>
 </div>
 

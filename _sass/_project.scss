@@ -45,7 +45,7 @@
   margin-top: phi(-1);
   font-size: phi(0);
   font-weight: 600;
-  letter-spacing: -.01em;
+  letter-spacing: normal;
   line-height: $lh-lead;
   text-decoration: underline;
   text-decoration-color: var(--line-2);
@@ -90,16 +90,12 @@
   aspect-ratio: var(--ratio, 16 / 9);
   img { width: 100%; height: 100%; object-fit: cover; }
 }
-// Smaller source images sit framed on a dotted panel at a size they can
+// Smaller source images sit framed on a plain panel at a size they can
 // hold sharply, instead of being blown up across the page.
 .cs__hero--inset .cs__frame {
   display: grid;
   place-items: center;
   padding: clamp(phi(.5), 5vw, phi(3)) clamp(phi(0), 4vw, phi(2));
-  background-image: radial-gradient(var(--dots) 1px, transparent 1.2px);
-  background-size: 18px 18px;
-  background-position: center;
-  box-shadow: inset 0 0 0 1px var(--line);
   > * {
     width: 100%;
     max-width: var(--inset, phi(7.5));
@@ -112,7 +108,6 @@
   @include down($md) {
     padding: 0;
     background: none;
-    box-shadow: none;
     > * { max-width: none; box-shadow: inset 0 0 0 1px var(--line); }
   }
 }
@@ -147,7 +142,7 @@
     line-height: 1.4;
     color: var(--muted);
     transition: color .25s, box-shadow .22s var(--ease), transform .2s var(--ease);
-    &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--signal); }
+    &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--ink); }
     @include hover { &:hover { color: var(--ink); @include up($lg) { transform: translateX(2px); } } }
     &:focus-visible { color: var(--ink); @include up($lg) { transform: translateX(2px); } }
   }
@@ -180,21 +175,13 @@
     @include small;
     font-weight: 600;
     gap: phi(-1);
-    .toc__count {
-      font-variant-numeric: tabular-nums;
-      color: var(--muted);
-      white-space: nowrap;
-      &:empty { display: none; }
-    }
     .toc__current {
       flex: 1;
+      font-size: phi(0);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       text-align: left;
-    }
-    .toc__count:not(:empty) + .toc__current {
-      font-size: phi(0);
     }
     .i { transform: rotate(90deg); transition: transform .22s var(--ease); }
     &[aria-expanded="true"] .i { transform: rotate(-90deg); }
@@ -214,7 +201,7 @@
       padding: phi(-1) var(--gutter);
       color: var(--ink-2);
       &:focus-visible { outline-offset: -3px; }
-      &[aria-current] { box-shadow: inset 3px 0 var(--signal); }
+      &[aria-current] { box-shadow: inset 3px 0 var(--ink); }
     }
   }
 }
@@ -265,20 +252,18 @@
     pointer-events: none;
     transition: box-shadow .25s var(--ease);
   }
-  img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease); }
+  img { width: 100%; height: 100%; object-fit: cover; }
 }
 @include hover {
   .next__link:hover {
     border-top-color: var(--ink);
     .next__title { transform: translateX(4px); }
     .next__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
-    .next__media img { transform: scale(1.04) translate(.6%, -.6%); }
   }
 }
 .next__link:focus-visible {
   border-top-color: var(--ink);
   .next__title { transform: translateX(4px); }
-  .next__media img { transform: scale(1.04) translate(.6%, -.6%); }
 }
 
 @import "prose";
@@ -394,7 +379,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform .28s var(--ease), opacity .4s;
+    transition: opacity .4s;
   }
   &::after {
     content: "";
@@ -405,7 +390,6 @@
     pointer-events: none;
   }
   @include hover {
-    &:hover img { transform: scale(1.03); }
     &:hover .video__play { transform: translate(-50%, -50%) scale(1.07); }
   }
   &:active .video__play { transform: translate(-50%, -50%) scale(.94); transition-duration: .16s; }

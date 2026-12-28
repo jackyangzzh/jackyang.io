@@ -86,8 +86,7 @@ layout: base
 
 <section class="sec" id="work" aria-labelledby="work-title">
   <div class="wrap">
-    {%- capture aux %}All {{ projects.size }} projects{% endcapture %}
-    {% include sec-head.html title="Selected work" id="work-title" aux=aux aux_url="/projects/" %}
+    {% include sec-head.html title="Selected projects" id="work-title" aux="All projects" aux_url="/projects/" %}
     {% include cover.html %}
     <ol class="work">
       {%- for proj in projects limit: page.featured_count %}
@@ -121,7 +120,7 @@ layout: base
     {%- endcomment %}
     <div class="spread">
       <div class="block">
-        <h3 class="block__label label">Industry</h3>
+        <h3 class="block__label label">Work</h3>
         <ol class="entries">
           {%- for job in r.work %}
           {% include entry.html item=job %}
@@ -172,7 +171,7 @@ layout: base
       {%- if pub.website contains ".pdf" -%}{%- assign kind = "PDF" -%}{%- elsif pub.website contains "doi.org" -%}{%- assign kind = "DOI" -%}{%- elsif pub.website contains "amazon." -%}{%- assign kind = "Book" -%}{%- else -%}{%- assign kind = "Link" -%}{%- endif %}
       <li class="pub">
         <div class="pub__meta">
-          {%- if pub.releaseDate %}<time datetime="{{ pub.releaseDate }}">{{ pub.releaseDate | date: "%Y" }}</time>{% else %}<span class="tag tag--now"><i aria-hidden="true"></i>{{ pub.status }}</span>{% endif %}
+          {%- if pub.releaseDate %}<time datetime="{{ pub.releaseDate }}">{{ pub.releaseDate | date: "%Y" }}</time>{% else %}<span>{{ pub.status }}</span>{% endif %}
           <span class="pub__venue">{{ pub.publisher }}</span>
           <span class="pub__kind" aria-hidden="true">{{ kind }} {% include icon.html name="arrow-ur" px="14" %}</span>
         </div>

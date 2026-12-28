@@ -94,12 +94,12 @@ I created these **hand-interaction demos** for the tutorial:
 
 <figure class="tutorial-demo">
   <video src="/assets/video/holos/interaction_objects.webm" poster="/assets/video/holos/interaction_objects-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Hand-interaction demo I created in Unity: tracked hands manipulating virtual objects."></video>
-  <figcaption><strong>Interaction Objects.</strong> My demo of tracked hands manipulating objects in Unity. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/interaction_objects.gif">Original tutorial GIF ↗</a></figcaption>
+  <figcaption><strong>Interaction Objects.</strong> My demo of tracked hands manipulating objects in Unity. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/interaction_objects.gif">Original tutorial GIF</a></figcaption>
 </figure>
 
 <figure class="tutorial-demo">
   <video src="/assets/video/holos/dynamic_ui.webm" poster="/assets/video/holos/dynamic_ui-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Dynamic UI demo I created in Unity: direct hand interaction with a movable interface."></video>
-  <figcaption><strong>Dynamic UI.</strong> My demo of direct hand interaction with a movable interface. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/dynamic_ui.gif">Original tutorial GIF ↗</a></figcaption>
+  <figcaption><strong>Dynamic UI.</strong> My demo of direct hand interaction with a movable interface. <a href="https://github.com/holosinc/intro-to-dev/raw/44bc3063b1fffed7d9ef92a9bb66891bd5949c37/Docs/dynamic_ui.gif">Original tutorial GIF</a></figcaption>
 </figure>
 
 ## Outcomes

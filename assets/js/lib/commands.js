@@ -8,8 +8,8 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
   // A hello for the people who look here.
   console.log(`Hi. ⌘K (or Ctrl+K) opens the command menu. Say hello: ${data.email}`);
 
-  const arrow = '<svg class="i cmdk__go" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const search = '<svg class="i" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12.5 12.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const arrow = '<svg class="i cmdk__go" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow-r"/></svg>';
+  const search = '<svg class="i" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-search"/></svg>';
 
   const normalize = (text) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -21,7 +21,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
       { group: "Contact", label: "Copy email address", keys: "contact mail", copy: data.email },
       { group: "Contact", label: "Open résumé (PDF)", keys: "resume cv download", url: data.resume },
       ...data.pages.map((p) => ({ group: "Pages", label: p.label, url: p.url })),
-      { group: "Pages", label: "Showreel", url: data.showreel, keys: "selected work video reel demo" },
+      { group: "Pages", label: "Showreel", url: data.showreel, keys: "selected projects work video reel demo" },
       { group: "Pages", label: "Conversation waveform", url: data.conversation, keys: "turn-taking timing pauses speaking demo" },
       { group: "Pages", label: "Colophon", url: data.colophon, keys: "design colors palette akira donda amangiri typography font archivo" },
       ...data.projects.map((p) => ({ group: "Projects", ...p })),
@@ -29,7 +29,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
       ...(data.publications || []).map((p) => ({ group: "Publications", label: p.label, url: p.url, meta: p.meta, keys: p.keys, ext: /^https?:/.test(p.url) })),
       ...data.posts.map((p) => ({ group: "Writing", label: p.label, url: p.url, meta: p.meta, ext: true })),
       { group: "Actions", label: () => (currentTheme() === "dark" ? "Switch to light theme" : "Switch to dark theme"), keys: "theme dark light mode toggle", run: () => toggleTheme() },
-      ...data.profiles.map((p) => ({ group: "Elsewhere", label: p.label, url: p.url, ext: true })),
+      ...data.profiles.map((p) => ({ group: "Profiles", label: p.label, url: p.url, ext: true })),
     ].map((c) => {
       const labelText = typeof c.label === "function" ? "Switch theme" : c.label;
       const title = normalize(labelText);
@@ -51,14 +51,17 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     dlg.className = "cmdk";
     dlg.setAttribute("aria-label", "Command menu");
     dlg.innerHTML =
-      `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search the site…" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
+      `<div class="cmdk__field">${search}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>` +
       '<ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></ul>' +
       '<p class="sr-only" aria-live="polite"></p><div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>';
     document.body.append(dlg);
     // On a phone the keyboard covers part of the window; size the menu to what is left.
     const vv = window.visualViewport;
     if (vv) {
-      const fit = () => dlg.style.setProperty("--vvh", `${vv.height}px`);
+      const fit = () => {
+        dlg.style.setProperty("--vvh", `${vv.height}px`);
+        dlg.classList.toggle("is-short", vv.height < 320);
+      };
       fit();
       vv.addEventListener("resize", fit);
     }
@@ -94,7 +97,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     list.hidden = !shown.length;
     input.setAttribute("aria-expanded", String(!list.hidden));
     status.className = list.hidden ? "cmdk__empty" : "sr-only";
-    status.textContent = list.hidden ? `No results for ${input.value}` : "";
+    status.textContent = list.hidden ? `No results for “${input.value}”. Try a project name or topic.` : "";
     if (!shown.length) {
       list.replaceChildren();
       input.removeAttribute("aria-activedescendant");
@@ -104,7 +107,7 @@ export function cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu 
     let group = "";
     shown.forEach((c, i) => {
       if (!q && c.group !== group) { group = c.group; html += `<li class="cmdk__group" role="presentation">${esc(group)}</li>`; }
-      html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(textOf(c), words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta).replace("@", "@<wbr>")}</span>` : ""}${arrow}</li>`;
+      html += `<li class="cmdk__item" role="option" id="cmdk-${i}" data-i="${i}" aria-selected="false"><span>${mark(textOf(c), words[0])}</span>${c.meta ? `<span class="cmdk__meta">${esc(c.meta)}</span>` : ""}${arrow}</li>`;
     });
     list.innerHTML = html;
     setActive(0, true);

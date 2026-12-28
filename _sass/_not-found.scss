@@ -1,7 +1,7 @@
 .lost {
   padding-top: clamp(phi(2), 10vh, phi(4));
 }
-.lost__code { display: flex; align-items: center; gap: phi(-1); margin-bottom: phi(.5); }
+.lost__code { margin-bottom: phi(.5); }
 
 // The 404's exchange: who speaks on the left, what they said on the right.
 .lost__turns { list-style: none; max-width: phi(7.5); }

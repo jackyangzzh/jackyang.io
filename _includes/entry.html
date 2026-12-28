@@ -14,8 +14,8 @@
   <div class="entry__when">
     <time datetime="{{ it.startDate | date: '%Y-%m' }}">{{ it.startDate | date: "%b %Y" }}</time>
     <span aria-hidden="true">–</span><span class="sr-only">to</span>
-    {% if ongoing %}<span class="tag tag--now"><i aria-hidden="true"></i>Now</span>{% else %}<time datetime="{{ it.endDate | date: '%Y-%m' }}">{{ it.endDate | date: "%b %Y" }}</time>{% endif %}
-    {%- if expected %}<span class="tag">Expected</span>{% endif %}
+    {% if ongoing %}Now{% else %}<time datetime="{{ it.endDate | date: '%Y-%m' }}">{{ it.endDate | date: "%b %Y" }}</time>{% endif %}
+    {%- if expected %}<span>(expected)</span>{% endif %}
   </div>
   {%- endif %}
   <div class="entry__who">
@@ -28,6 +28,7 @@
       {%- endif %}
     </div>
   </div>
+  {%- if it.highlights or it.courses %}
   <ul class="entry__what">
     {%- for h in it.highlights %}
     <li>{% include smart.html text=h %}</li>
@@ -36,4 +37,5 @@
     <li>{% include smart.html text=c %}</li>
     {%- endfor %}
   </ul>
+  {%- endif %}
 </li>

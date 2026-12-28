@@ -100,7 +100,7 @@ function localTime() {
       minute: "2-digit",
       timeZoneName: "short",
     });
-    const render = () => { clock.textContent = ` · ${formatter.format()}`; };
+    const render = () => { clock.textContent = ` ${formatter.format()}`; };
     render();
     setInterval(render, 30000);
   } catch { /* unsupported tz */ }

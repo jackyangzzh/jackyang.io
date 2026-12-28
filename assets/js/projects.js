@@ -7,8 +7,6 @@ function projectsIndex() {
   if (!active) return;
   const slides = $$("[data-slide]");
   const descs = $$("[data-desc]");
-  const counter = $("[data-viewer-no]");
-  const total = $(".viewer__of");
   const viewerLink = $("[data-viewer-link]");
   active.classList.add("is-active");
 
@@ -20,9 +18,7 @@ function projectsIndex() {
   }
 
   function activate(link) {
-    if (!link) return;
-    counter.textContent = $(".prow__no", link).textContent;
-    if (link === active) return;
+    if (!link || link === active) return;
     highlight(active, false);
     active = link;
     highlight(link, true);
@@ -43,13 +39,9 @@ function projectsIndex() {
   function apply(category, previous) {
     root.dataset.projects = category;
     buttons.forEach(button => button.setAttribute("aria-pressed", button.dataset.filter === category));
-    const visible = rows.filter(row => category === "all" || row.dataset.cat === category);
-    const links = visible.map((row, i) => {
-      $(".prow__no", row).textContent = String(i + 1).padStart(2, "0");
-      return $(".prow__link", row);
-    });
+    const links = rows.filter(row => category === "all" || row.dataset.cat === category)
+      .map(row => $(".prow__link", row));
     activate(links.find(link => link.href === previous) || links[0]);
-    total.textContent = "/ " + String(visible.length).padStart(2, "0");
   }
 
   function fromHash() {

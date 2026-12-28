@@ -38,7 +38,7 @@ signal:
     A fictional hiring call about Jack Yang’s work on Copilot in Teams and
     his solo launch of FakeHaul. An AI agent answers a question about the
     project’s press coverage and offers to book 30 minutes with Jack.
-  caption: "A fictional hiring call in 12 seconds."
+  caption: "Fictional hiring call · 12 s"
   url: "/#about"
   turns:
     - who: Hiring manager

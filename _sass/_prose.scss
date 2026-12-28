@@ -63,7 +63,7 @@
   ol { counter-reset: item; }
   ol > li { counter-increment: item; }
   ol > li::before {
-    content: counter(item, decimal-leading-zero);
+    content: counter(item);
     position: absolute;
     left: 0;
     top: phi(-3, 1em);
@@ -120,7 +120,6 @@
   .note {
     position: relative;
     padding: phi(0) phi(.5) phi(0);
-    border: 1px solid var(--line-2);
     background: var(--bg-2);
     color: var(--ink);
     &::before {

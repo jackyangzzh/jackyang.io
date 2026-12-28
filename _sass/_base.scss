@@ -171,39 +171,12 @@ kbd { font-family: var(--f-code); }
   color: var(--muted);
 }
 
-// Tags
-
-.tag {
-  display: inline-flex;
-  // The label sets the baseline (a leading dot would otherwise), so a tag
-  // lines up with plain text beside it in a baseline-aligned row.
-  align-items: baseline;
-  gap: phi(-2, 1em);
-  padding: 2px phi(-1.5);
-  border: 1px solid var(--line-2);
-  @include small;
-  color: var(--ink-2);
-  white-space: nowrap;
-  i {
-    align-self: center;
-    width: phi(-2); height: phi(-2);
-    border-radius: 50%;
-    background: currentColor;
-  }
-  &--now {
-    color: var(--signal-text);
-    border-color: color-mix(in srgb, var(--signal) 40%, transparent);
-    i { background: var(--signal); }
-  }
-}
-
 // The live dot: a small vermilion light, like a studio's ON AIR lamp.
 .live__dot {
   width: phi(-1.5); height: phi(-1.5);
   border-radius: 50%;
   background: var(--signal);
   flex: none;
-  &--off { background: var(--muted); }
 }
 
 // Quiet links

@@ -87,7 +87,7 @@ research:
   - company: "Georgia Institute of Technology"
     position: "HCI Researcher"
     short: "Georgia Tech HCI"
-    # The Study lane already shows Georgia Tech as ongoing.
+    # The Education lane already shows Georgia Tech as ongoing.
     timeline: false
     website: "https://www.gatech.edu/"
     startDate: "2026-01-01"
@@ -137,8 +137,6 @@ education:
     short: "Georgia Tech"
     startDate: "2025-09-01"
     endDate: "2027-05-01"
-    courses:
-      - Human-Computer Interaction specialization.
   - institution: "University of Wisconsin–Madison"
     studyType: "Bachelor of Science"
     short: "UW–Madison"

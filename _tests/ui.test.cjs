@@ -263,8 +263,8 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   const last = await page.$$eval('[role="option"]', options => options.at(-1).id);
   assert.deepEqual(await selected(), { ids: [last], descendant: last });
   await page.keyboard.type('zzqqxx');
-  await page.waitForFunction(() => document.querySelector('dialog[open] [aria-live]')?.textContent === 'No results for zzqqxx');
-  assert.match(await spoken(), /No results for zzqqxx/);
+  await page.waitForFunction(() => document.querySelector('dialog[open] [aria-live]')?.textContent === 'No results for “zzqqxx”. Try a project name or topic.');
+  assert.match(await spoken(), /No results for “zzqqxx”/);
   assert.deepEqual(await selected(), { ids: [], descendant: null });
   await page.keyboard.press('Escape');
 
@@ -324,7 +324,6 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.equal(preview.hash, '#research');
   assert.equal(preview.link, preview.first);
   assert.equal(preview.slide, preview.active);
-  assert.equal(await page.$eval('.viewer__hud', el => el.textContent.trim()), '01 / 02');
 
   // With JavaScript disabled, the checkbox still opens the menu and the
   // footer exposes the main destinations.
@@ -529,8 +528,6 @@ test('mobile contents jumps to a section, closes, and stays available while read
   await page.waitForSelector('[data-toc-list] li:last-of-type a[aria-current="location"]');
   assert.equal(await last.evaluate(link => link.hash), new URL(page.url()).hash);
   assert.equal(await page.$eval('.toc__current', el => el.textContent), 'Press coverage');
-  const total = await page.$$eval('[data-prose] > h2', headings => headings.length);
-  assert.equal(await page.$eval('.toc__count', el => el.textContent), `${total} / ${total}`);
 
   await page.setViewport({ width: 1280, height: 800 });
   assert.equal(await page.$eval(toggle, button => button.getClientRects().length), 0);
@@ -675,6 +672,28 @@ test('headings, menu, local time and current year fit after resizing', async t =
   assert.equal(await page.$eval('[data-tl-scroll]', el => el.scrollLeft), 80);
 });
 
+test('failed writing thumbnails leave the rows in place', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.setRequestInterception(true);
+  let gate;
+  page.on('request', req => req.url().startsWith(origin + '/') ? req.continue() : gate.promise.then(() => req.abort()));
+  for (const path of ['/', '/writing/']) {
+    gate = Promise.withResolvers();
+    await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      document.querySelectorAll('.post__thumb img').forEach(img => { img.loading = 'eager'; });
+    });
+    const heights = () => page.$$eval('.post', rows => rows.map(row => row.offsetHeight));
+    const before = await heights();
+    assert.ok(await page.$('.post__thumb img'));
+    gate.resolve();
+    await page.waitForFunction(() => [...document.querySelectorAll('.post__thumb img')].every(img => img.complete));
+    assert.deepEqual(await heights(), before, path);
+  }
+});
+
 async function openVideoPosters(t) {
   const { page, origin } = await openSite(t);
   await page.setRequestInterception(true);
@@ -706,6 +725,9 @@ test('starting another demo restores the old poster and leaves a direct video li
 test('video posters fit on phones and the TODAY clip opens at its timestamp', async t => {
   const { page, origin } = await openVideoPosters(t);
   await page.evaluate(() => document.fonts.ready);
+  await page.$eval('.video__poster img', img => img.scrollIntoView());
+  await page.waitForFunction(() => document.querySelector('.video__poster img').complete);
+  assert.equal(await page.$eval('.video__poster img', img => getComputedStyle(img).visibility), 'hidden');
   const labelsFit = () => page.$$eval('.video__poster', posters => posters.length > 0 && posters.every(a =>
     a.querySelector('.video__play').getBoundingClientRect().bottom < a.querySelector('.video__meta').getBoundingClientRect().top));
   assert.ok(await labelsFit());
@@ -717,6 +739,36 @@ test('video posters fit on phones and the TODAY clip opens at its timestamp', as
   assert.ok(await labelsFit());
   const today = await page.$eval('.video__poster', a => [a.href, a.target, a.hasAttribute('data-video-id')]);
   assert.deepEqual(today, ['https://www.youtube.com/watch?v=BnSd8iSkFLQ&t=62', '_blank', false]);
+});
+
+test('reverse tabbing keeps mobile menu links below the header', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 844, height: 390 });
+  await page.goto(origin);
+  await page.click('.hd__burger');
+  const links = await page.$$('.mnav a');
+  await links.pop().focus();
+  await page.keyboard.down('Shift');
+  for (const link of links.reverse()) {
+    await page.keyboard.press('Tab');
+    assert.ok(await link.evaluate(el => el === document.activeElement &&
+      el.getBoundingClientRect().top >= document.querySelector('.hd').getBoundingClientRect().bottom));
+  }
+});
+
+test('landscape search leaves room for the selected result and only shows available shortcuts', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 844, height: 200 });
+  await page.goto(origin);
+  await page.click('[data-cmdk-open]');
+  await page.keyboard.type('writing');
+  assert.ok(await page.$eval('.cmdk__list', list => {
+    const row = list.querySelector('[aria-selected=true]').getBoundingClientRect();
+    return row.top >= list.getBoundingClientRect().top && row.bottom <= list.getBoundingClientRect().bottom;
+  }));
+  await page.setViewport({ width: 844, height: 390 });
+  await page.keyboard.type('zzzz');
+  assert.equal(await page.$eval('.cmdk__foot', el => el.innerText.trim()), 'Esc Close');
 });
 
 test('reopening search shows the selected result', async t => {
@@ -740,8 +792,12 @@ test('search keeps the email address and pasted queries readable on phones', asy
   await page.goto(origin);
   await page.click('[data-cmdk-open]');
   await page.evaluate(() => document.fonts.ready);
-  assert.ok(await page.$eval('.cmdk__meta', email =>
-    email.clientHeight <= parseFloat(getComputedStyle(email).lineHeight) + 1));
+  for (const width of [390, 320]) {
+    await page.setViewport({ width, height: 844 });
+    assert.ok(await page.$eval('.cmdk__meta', email =>
+      email.clientHeight <= parseFloat(getComputedStyle(email).lineHeight) + 1 &&
+      email.scrollWidth <= email.clientWidth), width + 'px');
+  }
   await page.keyboard.sendCharacter('x'.repeat(120));
   assert.equal(await page.$eval('.cmdk__input', input => input.getAttribute('aria-expanded')), 'false');
   assert.ok(await page.$eval('.cmdk__list', list => list.hidden));

@@ -8,8 +8,7 @@
     <span class="post__meta">
       <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
       <span class="post__src">
-        {%- if post.url contains "medium.com/antaeus-ar" %}<span>Antaeus AR · </span>{% endif -%}
-        <span class="sr-only">Opens on </span>Medium {% include icon.html name="arrow-ur" px="16" %}
+        <span class="sr-only">Opens on </span>{% if post.url contains "medium.com/antaeus-ar" %}Antaeus AR<span class="sr-only"> on Medium</span>{% else %}Medium{% endif %} {% include icon.html name="arrow-ur" px="16" %}
       </span>
     </span>
     <span class="post__main">
@@ -19,7 +18,7 @@
       {%- endif %}
     </span>
     {%- if post.thumbnail %}
-    <span class="post__thumb"><img src="{{ thumb | escape }}"{% if post.thumbnail_position %} style="object-position: {{ post.thumbnail_position | escape }}"{% endif %} alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></span>
+    <span class="post__thumb"><img src="{{ thumb | escape }}"{% if post.thumbnail_position %} style="object-position: {{ post.thumbnail_position | escape }}"{% endif %} alt="" width="320" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.style.visibility='hidden'"></span>
     {%- endif %}
   </a>
 </li>

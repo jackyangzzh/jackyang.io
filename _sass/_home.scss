@@ -86,11 +86,8 @@
   @include up($md) { grid-column: 1; grid-row: 1; }
 }
 .cover__fig {
-  display: flex;
-  justify-content: space-between;
   @include small;
   margin-bottom: phi(0);
-  span { color: var(--muted); }
   @include down($md) { position: absolute; clip-path: inset(50%); }
 }
 .cover__links {
@@ -103,7 +100,7 @@
     color: var(--ink-2);
     font-size: clamp(phi(0), 1.8vw, phi(1));
     font-weight: 600;
-    letter-spacing: -.025em;
+    @include up($lg) { letter-spacing: -.025em; }
     position: relative;
     transition: color .2s;
     &[aria-current] {
@@ -163,6 +160,9 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
+@include down($sm) {
+  .signal__cap, .signal__captions { align-items: start; }
+}
 .signal__intro {
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: phi(-2);
-  min-width: phi(3.5);
+  min-width: phi(3);
   font-size: .9375rem;
   font-weight: 500;
   color: var(--ink);
@@ -263,7 +263,7 @@
   // What the agent does in this gap, on the stage's bottom edge.
   &::after {
     content: attr(data-does);
-    @include up($md) { content: attr(data-duration) " s — " attr(data-does); }
+    @include up($md) { content: attr(data-duration) " s, " attr(data-does); }
     font-variant-numeric: tabular-nums;
     position: absolute;
     pointer-events: auto;
@@ -423,6 +423,7 @@
   color: var(--muted);
   font-size: .9375rem;
   @include down($sm) { order: 1; flex-basis: 100%; }
+  span:last-child { margin-left: phi(-2); }
 }
 .socials {
   list-style: none;
@@ -503,7 +504,7 @@
   }
 }
 
-// Selected work
+// Selected projects
 
 .work {
   list-style: none;
@@ -548,13 +549,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .28s var(--ease);
 }
 @include hover {
-  .card:hover {
-    .card__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
-    .card__img { transform: scale(1.025); }
-  }
+  .card:hover .card__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
 }
 .card:focus-visible {
   .card__title span { background-size: 100% 1px; }
@@ -833,7 +830,7 @@
 }
 
 // Résumé rows: two parallel columns of the same kind of thing
-// (Industry | Research, Degrees | Certifications). Publications, a section of
+// (Work | Research, Degrees | Certifications). Publications, a section of
 // their own, lay out two-up on the same column gap.
 
 $col-gap: clamp(phi(2), 6vw, phi(3.5));
@@ -850,7 +847,6 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 .sh + .spread { margin-top: 0; }
 .block { min-width: 0; }
 .block__label {
-  margin-bottom: phi(0);
   font-size: phi(0);
   font-weight: 600;
   color: var(--ink);
@@ -858,21 +854,17 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 
 // Résumé entries: dates, then company and title, then what the work was
 
-.entries {
-  list-style: none;
-  border-top: 1px solid var(--line-2);
-}
+.entries { list-style: none; }
 .entry {
   position: relative;
   padding: phi(1) 0;
-  border-bottom: 1px solid var(--line);
+  &:not(:last-child) { border-bottom: 1px solid var(--line); }
   scroll-margin-top: calc(var(--hd) + #{phi(1.5)});
   &::before {
     content: "";
     position: absolute;
     inset: 0 -#{phi(-.5)};
     background: var(--wash);
-    box-shadow: inset 2px 0 0 var(--signal);
     opacity: 0;
     transition: opacity .45s var(--ease);
     pointer-events: none;
@@ -887,9 +879,6 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  time + .tag { margin-left: phi(-2.5); }
-  // The tag's box overhangs the line, so rows with and without one are the same height.
-  .tag { margin-block: -3px; }
 }
 .entry__who { margin-top: phi(-.5); }
 .entry__org {
@@ -954,7 +943,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 
 .pubs {
   list-style: none;
-  border-top: 1px solid var(--line-2);
+  margin-top: -#{phi(1)};
   @include up($lg) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -964,7 +953,9 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 .pub {
   position: relative;
   padding: phi(1) 0;
-  border-bottom: 1px solid var(--line);
+  &:not(:last-child) { border-bottom: 1px solid var(--line); }
+  // The left cell of a full last row.
+  @include up($lg) { &:nth-child(odd):nth-last-child(2) { border-bottom: 0; } }
 }
 .pub__meta {
   display: flex;
@@ -974,8 +965,6 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  // Every item takes the "Under review" tag's box, so titles line up across the two columns.
-  > :not(.tag) { line-height: $lh-small; padding-block: 3px; }
 }
 // The venue takes the free space and wraps inside it, so a long journal
 // name never pushes the PDF/DOI link onto a line of its own.
@@ -1020,14 +1009,13 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 
 .certs {
   list-style: none;
-  border-top: 1px solid var(--line-2);
+  li:not(:last-child) { border-bottom: 1px solid var(--line); }
 }
 .cert {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: phi(-3) phi(0);
   padding: phi(0) 0;
-  border-bottom: 1px solid var(--line);
   &__name {
     font-weight: 500;
     color: var(--ink);
@@ -1048,3 +1036,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
 }
 
 @import "posts";
+.sh + .posts {
+  margin-top: -#{phi(.5)};
+  @include up($md) { margin-top: -#{phi(1)}; }
+}

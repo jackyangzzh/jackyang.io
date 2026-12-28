@@ -1,15 +1,12 @@
 // Writing rows (home + /writing/)
 
-.posts {
-  list-style: none;
-  border-top: 1px solid var(--line-2);
-}
+.posts { list-style: none; }
+.post:not(:last-child) { border-bottom: 1px solid var(--line); }
 .post__link {
   position: relative;
   display: grid;
   gap: phi(-2) var(--gap);
   padding: phi(.5) 0;
-  border-bottom: 1px solid var(--line);
   align-items: start;
   @include up($md) {
     grid-template-columns: 10rem minmax(0, 1fr) 22%;
@@ -66,7 +63,7 @@
       pointer-events: none;
       transition: box-shadow .25s var(--ease);
     }
-    img { width: 100%; height: 100%; object-fit: cover; transition: transform .28s var(--ease), filter .25s; filter: saturate(.9); }
+    img { width: 100%; height: 100%; object-fit: cover; transition: filter .25s; filter: saturate(.9); }
   }
 }
 @include hover {
@@ -75,7 +72,7 @@
     .post__src { color: var(--ink); }
     .post__src .i { transform: translate(3px, -3px); }
     .post__thumb::after { box-shadow: inset 0 0 0 1px var(--line-2); }
-    .post__thumb img { transform: scale(1.025); filter: none; }
+    .post__thumb img { filter: none; }
   }
 }
 .post__link:focus-visible {

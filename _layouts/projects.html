@@ -10,11 +10,11 @@ layout: base
   <div class="phead__row">
     <nav class="filters" aria-label="Filter projects" data-filters>
       <ul class="track">
-        <li><button type="button" data-filter="all" aria-pressed="true">All <span>{{ projects.size }}</span></button></li>
+        <li><button type="button" data-filter="all" aria-pressed="true">All</button></li>
         {%- for cat in cats %}
-        {%- assign n = projects | where: "category", cat | size %}
-        {%- if n > 0 %}
-        <li><button type="button" data-filter="{{ cat }}" aria-pressed="false">{{ cat | capitalize }} <span>{{ n }}</span></button></li>
+        {%- assign matches = projects | where: "category", cat %}
+        {%- if matches.size > 0 %}
+        <li><button type="button" data-filter="{{ cat }}" aria-pressed="false">{{ cat | capitalize }}</button></li>
         {%- endif %}
         {%- endfor %}
       </ul>
@@ -38,13 +38,13 @@ layout: base
     {%- for proj in projects %}
     <li class="prow" data-cat="{{ proj.category }}">
       <a class="prow__link" href="{{ proj.url | relative_url }}" data-vt-link data-preview="{{ forloop.index0 }}">
-        <span class="prow__no">{{ forloop.index | prepend: "0" }}</span>
         <span class="prow__main">
           <span class="prow__title">{{ proj.title }}</span>
           {% include eyebrow.html project=proj %}
         </span>
         <span class="prow__media still still--{{ proj.slug }}">{% include media.html project=proj sizes="(min-width: 64em) 1px, (min-width: 56em) 46vw, calc(100vw - 2.5rem)" alt="" %}</span>
         <span class="prow__desc">{% assign summary = proj.card_summary | default: proj.description %}{% include smart.html text=summary %}</span>
+        {% include icon.html name="arrow-r" %}
       </a>
     </li>
     {%- endfor %}
@@ -60,7 +60,6 @@ layout: base
         {%- endfor %}
       </a>
       <div class="viewer__caption">
-        <div class="viewer__hud"><span data-viewer-no>01</span> <span class="viewer__of">/ {{ projects.size | prepend: "0" }}</span></div>
         {%- for proj in projects %}
         <p class="viewer__desc{% if forloop.first %} is-on{% endif %}" data-desc="{{ forloop.index0 }}">{% assign summary = proj.card_summary | default: proj.description %}{% include smart.html text=summary %}</p>
         {%- endfor %}

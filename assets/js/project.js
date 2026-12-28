@@ -11,7 +11,6 @@ function toc() {
   list.innerHTML = headings.map((h) => `<li><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join("");
   const links = $$("a", list);
   const toggle = $(".toc__toggle", box);
-  const count = $(".toc__count", toggle);
   const title = $(".toc__current", toggle);
   const expanded = () => toggle.getAttribute("aria-expanded") === "true";
   const close = () => toggle.setAttribute("aria-expanded", "false");
@@ -52,7 +51,6 @@ function toc() {
       if (i === j) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
     });
     const a = links[i];
-    count.textContent = a ? `${i + 1} / ${links.length}` : "";
     title.textContent = a ? a.textContent : "On this page";
   };
   // On a short screen, a fragment can land below the usual reading line.

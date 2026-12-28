@@ -35,7 +35,7 @@ layout: base
         <div><dt class="label">Category</dt><dd>{{ page.category | capitalize }}</dd></div>
         <div><dt class="label">{{ when_label }}</dt><dd>{{ when }}</dd></div>
         {%- if page.links %}
-        <div class="cs__links"><dt class="label">Links</dt><dd><ul>
+        <div class="cs__links"><dt class="sr-only">Links</dt><dd><ul>
           {%- for l in page.links %}
           <li><a class="qlink" href="{{ l.url | relative_url }}" rel="noopener">{{ l.title }} {% include icon.html name="arrow-ur" %}</a></li>
           {%- endfor %}
@@ -62,7 +62,6 @@ layout: base
       <div class="toc__in">
         <p class="label">On this page</p>
         <button type="button" class="toc__toggle" aria-expanded="false" aria-controls="toc-list">
-          <span class="toc__count"></span>
           <span class="toc__current">On this page</span>
           {% include icon.html name="arrow-r" %}
         </button>
