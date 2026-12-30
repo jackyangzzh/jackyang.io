@@ -59,7 +59,7 @@ I used a shared camera prefab with **separate layers, culling masks, and stereo 
 
 ## A shared clock, different motion
 
-For the dynamic demo, I gave each eye its own cube and let the operator select a movement axis. The saved scene starts with matching X-axis motion; selecting Y for the left cube produces the orthogonal comparison shown below.
+For the dynamic demo, I gave **each eye its own cube** and let the operator select a movement axis. The saved scene starts with matching X-axis motion; selecting Y for the left cube produces the orthogonal comparison shown below.
 
 <figure>
   <div class="eye-comparison">
@@ -88,6 +88,6 @@ One practical takeaway: **position and phase need separate controls**. Pressing 
 <figcaption>Reference and transformed images from the color vision deficiency prototype.</figcaption>
 </figure>
 
-Alongside the rivalry demo, I explored color vision deficiency by comparing reference and transformed imagery. The journal paper describes a physical optical system, and one idea it raises is routing converted spectral information to a single eye so it stays distinguishable from ordinary visible light. Per-eye control in VR gave us a fast way to test that interaction in software.
+Alongside the rivalry demo, I explored color vision deficiency by comparing reference and transformed imagery. The journal paper describes a physical optical system, and one idea it raises is **routing converted spectral information to a single eye** so it stays distinguishable from ordinary visible light. Per-eye control in VR gave us a fast way to test that interaction in software.
 
 The prototype controls **which stimulus each eye receives**, not what the participant actually perceives. Turning it into a formal human-subjects study would require calibrated displays, recorded responses, and a repeatable trial protocol—the next layer I would build.

@@ -51,10 +51,14 @@ function projectsIndex() {
 
   buttons.forEach(button => button.addEventListener("click", () => {
     const category = button.dataset.filter;
+    const url = category === "all" ? location.pathname + location.search : `#${category}`;
+    const current = location.hash || location.pathname + location.search;
     apply(category);
-    history.replaceState(null, "", category === "all" ? location.pathname : `#${category}`);
+    if (url !== current) history.pushState(null, "", url);
   }));
-  addEventListener("hashchange", () => apply(fromHash() || "all"));
+  const syncFromUrl = () => apply(fromHash() || "all");
+  addEventListener("hashchange", syncFromUrl);
+  addEventListener("popstate", syncFromUrl);
   const initial = fromHash();
   const activation = window.navigation?.activation;
   const previous = activation?.navigationType === "traverse" ? activation.from?.url : null;

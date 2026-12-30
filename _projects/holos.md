@@ -13,7 +13,7 @@ date: '2019-02-01'
 end_date: '2022-05-01'
 category: professional
 cover:
-  src: /assets/img/projects/holos-logo.png
+  src: /assets/img/projects/holos-logo.webp
   alt: Holos logo over a blurred cockpit training scene
 image:
   # `path` is the link-preview card (JPEG: not every preview crawler reads WebP);
@@ -46,7 +46,7 @@ I was an AR/VR Interaction Engineer at Holos in Madison, Wisconsin, from Februar
 
 An instructor can point to an exact seam on a component or demonstrate a wrist motion that no flat manual can convey. We wanted to **capture that tacit detail directly in spatial training**.
 
-Building a custom VR app for every procedure was too slow and depended on outside engineers. Holos combined **3D models and animation with text, images, audio, and video** inside spatial lessons, letting instructors arrange materials right around the task they were teaching—**without writing code**.
+Building a custom VR app for every procedure was too slow and depended on outside engineers. Holos combined 3D models and animation with text, images, audio, and video inside spatial lessons, letting instructors arrange materials right around the task they were teaching—**without writing code**.
 
 Holos's 2017 trailer, from two years before I joined, shows the kind of hand interaction the company was going for:
 
@@ -72,7 +72,7 @@ I worked on the **shared simulation layer and networking** behind instructor and
 
 ## Simplifying geometry for interaction
 
-I also helped with Holos's [**primitive-fitting tool**](https://github.com/holosinc/primitivefitting). It approximates voxelized 3D models with **spheres, cuboids, and capsules**, with conversion methods for Unity collider parameters.
+I also helped with Holos's [primitive-fitting tool](https://github.com/holosinc/primitivefitting). It approximates voxelized 3D models with **spheres, cuboids, and capsules**, with conversion methods for Unity collider parameters.
 
 The Python/PyTorch pipeline fits enabled shapes to the largest remaining connected component, selects the best candidate using an exact score, and removes covered voxels before repeating. It then restores the source model's scale and position. The tradeoff is **coverage versus geometric detail**: a simple collider is easier to work with, but a coarse fit can hide an opening or change where a hand makes contact.
 
@@ -88,9 +88,9 @@ The Python/PyTorch pipeline fits enabled shapes to the largest remaining connect
 
 ## Teaching the development workflow
 
-In 2021, I wrote [**Unity and Leap Motion tutorials**](https://github.com/holosinc/intro-to-dev/tree/44bc3063b1fffed7d9ef92a9bb66891bd5949c37) for Project LAUNCH and HyperX students. The lessons covered hand tracking, PC VR and Oculus Quest setup, and using a **Mock HMD** to develop a scene when a student didn't have a headset.
+In 2021, I wrote [Unity and Leap Motion tutorials](https://github.com/holosinc/intro-to-dev/tree/44bc3063b1fffed7d9ef92a9bb66891bd5949c37) for Project LAUNCH and HyperX students. The lessons covered hand tracking, PC VR and Oculus Quest setup, and using a **Mock HMD** to develop a scene when a student didn't have a headset.
 
-I created these **hand-interaction demos** for the tutorial:
+I created these hand-interaction demos for the tutorial:
 
 <figure class="tutorial-demo">
   <video src="/assets/video/holos/interaction_objects.webm" poster="/assets/video/holos/interaction_objects-poster.webp" width="600" height="338" loop muted playsinline controls preload="none" data-deferred-video aria-label="Hand-interaction demo I created in Unity: tracked hands manipulating virtual objects."></video>
@@ -104,7 +104,7 @@ I created these **hand-interaction demos** for the tutorial:
 
 ## Outcomes
 
-I helped turn the early prototypes into a platform used for networked training with **enterprise and government customers**. I also worked with leadership on the product and engineering work that helped Holos secure a [**$750K U.S. Air Force SBIR Phase II contract**](https://www.sbir.gov/awards/180960) in 2019 and a place in the [**2020 Techstars Space Accelerator**](https://www.holos.io/team).
+I helped turn the early prototypes into a platform used for networked training with enterprise and government customers. I also worked with leadership on the product and engineering work that helped Holos secure a [**$750K U.S. Air Force SBIR Phase II contract**](https://www.sbir.gov/awards/180960) in 2019 and a place in the [**2020 Techstars Space Accelerator**](https://www.holos.io/team).
 
 The contract's [announced scope](https://www.holos.io/announcements/holos-awarded-750-000-sbir-phase-ii-contract-from-u-s-air-force) included **F-35 maintenance and repair training** with Edwards Air Force Base's 412th Test Wing.
 

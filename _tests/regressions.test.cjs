@@ -78,3 +78,30 @@ test('showreel resumes on tab return unless the visitor paused it', async t => {
   await page.waitForFunction(() => !document.hidden);
   assert.ok(await video.evaluate(v => v.paused));
 });
+
+test('rapid theme toggles keep state clean without unhandled rejections', async t => {
+  const { page, origin } = await openSite(t);
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.evaluateOnNewDocument(() => {
+    window.__rejections = [];
+    addEventListener('unhandledrejection', e => window.__rejections.push(String(e.reason)));
+  });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin);
+  const toggle = await page.waitForSelector('[data-theme-toggle]:not([hidden])');
+  const start = await page.evaluate(() =>
+    document.documentElement.getAttribute('data-theme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  await toggle.evaluate(el => {
+    const click = () => el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    click();
+    click();
+  });
+  await page.waitForFunction(() => !document.documentElement.classList.contains('theme-vt'), { timeout: 3000 });
+  const end = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  const rejections = await page.evaluate(() => window.__rejections);
+  assert.equal(end, start);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(rejections, []);
+});

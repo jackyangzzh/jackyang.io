@@ -19,7 +19,7 @@ redirect_from:
 headline_lines:
   - "Real-time AI"
   - "for _real_"
-  - "conversations."
+  - "conver&shy;sations."
 
 # How many projects (by weight) get a card on the home page; the rest are listed.
 featured_count: 3
@@ -38,7 +38,7 @@ signal:
     A fictional hiring call about Jack Yang’s work on Copilot in Teams and
     his solo launch of FakeHaul. An AI agent answers a question about the
     project’s press coverage and offers to book 30 minutes with Jack.
-  caption: "Fictional hiring call · 12 s"
+  caption: "Fictional hiring call (12 s)"
   url: "/#about"
   turns:
     - who: Hiring manager
@@ -57,7 +57,7 @@ signal:
     - pause: 0.75
       text: "0.75 s pause. The agent has an answer."
     - who: Agent
-      text: "Actually, it made national news. The New York Times, NPR, and a few others. Want me to"
+      text: "Actually, it made national news. The New York Times, NBC’s TODAY, and a few others. Want me to"
       booking: "book 30 minutes?"
       dur: 3.8
 ---

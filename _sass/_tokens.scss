@@ -4,7 +4,7 @@
 
 // Proportion: one ratio, φ. Type and space share a single scale where each
 // step multiplies by φ and each half step by √φ. phi(0) is the body size, so
-// phi(-.5) is small text, phi(.5) a lead, phi(1) a title. Display
+// phi(.5) is a lead, phi(1) a title. Display
 // sizes also follow the available width. Rem steps land on whole
 // pixels: … 4 5 6 8 11 13 17 22 28 35 45 57 72 92 117 148 189 240.
 $phi: 1.618034;
@@ -22,7 +22,8 @@ $phi: 1.618034;
 // Line heights are ratios of neighbouring steps, so they stay near φ (text)
 // or √φ (leads, labels) and text on the scale gets whole-pixel lines.
 $lh: phi(1) / phi(0);          // 28 / 17, reading text
-$lh-small: phi(.5) / phi(-.5); // 22 / 13, small text
+$small: .9375rem;
+$lh-small: phi(.5) / $small;   // 22 / 15, small text
 $lh-lead: phi(1) / phi(.5);    // 28 / 22, leads
 $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
 
@@ -38,6 +39,7 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
   --signal-text: #B3170F;
   --on-signal: #000000;
   --wash: rgba(229, 41, 31, .1);
+  --hover: rgba(15, 14, 13, .05);
   --shadow: 0 1px 1px rgba(15, 14, 13, .05), 0 18px 40px -18px rgba(15, 14, 13, .3);
   color-scheme: light;
 }
@@ -54,6 +56,7 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
   --signal-text: #F0372D;
   --on-signal: #000000;
   --wash: rgba(229, 41, 31, .12);
+  --hover: rgba(237, 234, 228, .08);
   --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 24px 48px -20px rgba(0, 0, 0, .7);
   color-scheme: dark;
 }
@@ -130,7 +133,7 @@ $xl: 80em;   // 1280
 
 // Small text: captions, meta, counters.
 @mixin small {
-  font-size: phi(-.5);
+  font-size: $small;
   line-height: $lh-small;
 }
 

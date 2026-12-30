@@ -51,6 +51,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--hd) + #{phi(.5)});
   background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
   scrollbar-color: var(--line-2) var(--bg);
   // Controls give their own press feedback, so drop the grey tap flash.
   -webkit-tap-highlight-color: transparent;
@@ -250,7 +252,7 @@ kbd { font-family: var(--f-code); }
     transition-property: opacity, color, background-color, border-color, text-decoration-color !important;
   }
   // Pages still cross-fade, but no image travels between them.
-  img { view-transition-name: none !important; }
+  img, video { view-transition-name: none !important; }
 }
 
 // Cross-document view transitions: pages cross-fade, and a project's image
@@ -269,21 +271,24 @@ kbd { font-family: var(--f-code); }
 }
 ::view-transition-old(hero-media),
 ::view-transition-new(hero-media) {
+  animation-duration: inherit;
+  animation-timing-function: inherit;
   height: 100%;
   object-fit: cover;
 }
 
 // Theme switch: the new theme opens as a circle from the toggle.
+.theme-vt .cs__img { view-transition-name: none !important; }
 .theme-vt::view-transition-old(root),
 .theme-vt::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 .theme-vt::view-transition-new(root) {
-  animation: theme-reveal .6s var(--ease-in-out);
+  animation: theme-reveal .35s var(--ease-in-out);
 }
 @keyframes theme-reveal {
-  from { clip-path: circle(0% at var(--vt-origin)); }
-  to { clip-path: circle(142% at var(--vt-origin)); }
+  from { clip-path: circle(0px at var(--vt-origin)); }
+  to { clip-path: circle(var(--vt-radius) at var(--vt-origin)); }
 }
 

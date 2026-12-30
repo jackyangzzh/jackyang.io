@@ -6,7 +6,7 @@ highlight:
   text: Satya Nadella showed my outfit picker at Ignite
   target: ignite-demo
 card_summary: >
-  I built the shared UI framework that every Microsoft Mesh product team adopted.
+  I built avatar tools and cross-platform UI for AR, VR, and desktop, used by millions.
 description: >
   Every Mesh product team adopted the UI framework I built. I also worked on avatar editing and rendering across mobile, desktop, AR and VR.
 date: '2022-06-01'

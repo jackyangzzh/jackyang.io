@@ -37,16 +37,35 @@ function applyTheme(next) {
 
 // A press on the toggle opens the new theme from it. From the keyboard or
 // the command menu there is no origin, and the theme switches at once.
+let themeTransition;
+let pendingTheme;
 function toggleTheme(origin) {
-  const next = currentTheme() === "dark" ? "light" : "dark";
-  if (!origin || !document.startViewTransition || reduced.matches) return applyTheme(next);
+  const next = (pendingTheme ?? currentTheme()) === "dark" ? "light" : "dark";
+  if (!origin || !document.startViewTransition || reduced.matches) {
+    themeTransition = null;
+    pendingTheme = null;
+    return applyTheme(next);
+  }
   const r = origin.getBoundingClientRect();
-  const x = (r.left + r.width / 2) / innerWidth;
-  const y = (r.top + r.height / 2) / innerHeight;
-  root.style.setProperty("--vt-origin", `${x * 100}% ${y * 100}%`);
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.style.setProperty("--vt-origin", `${x}px ${y}px`);
+  root.style.setProperty("--vt-radius", `${radius}px`);
   root.classList.add("theme-vt");
-  const t = document.startViewTransition(() => applyTheme(next));
-  t.finished.finally(() => root.classList.remove("theme-vt"));
+  pendingTheme = next;
+  const t = document.startViewTransition(() => {
+    if (themeTransition === t) applyTheme(next);
+  });
+  themeTransition = t;
+  t.ready.catch(() => {});
+  t.updateCallbackDone.catch(() => {});
+  t.finished.finally(() => {
+    if (themeTransition === t) {
+      pendingTheme = null;
+      root.classList.remove("theme-vt");
+    }
+  }).catch(() => {});
 }
 
 function theme() {
@@ -136,10 +155,11 @@ function vtLinks() {
     const hero = $(".cs__img");
     if (hero) hero.style.viewTransitionName = "";
     img.style.viewTransitionName = "hero-media";
-    transition.finished.then(() => {
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
       img.style.viewTransitionName = "";
       if (hero) hero.style.viewTransitionName = "hero-media";
-    });
+    }).catch(() => {});
   };
   addEventListener("pageswap", e => match(e.viewTransition, e.activation?.entry.url));
   addEventListener("pagereveal", e => {
@@ -153,18 +173,6 @@ function vtLinks() {
     }
     match(e.viewTransition, from);
   });
-}
-
-// Plays once, when the footer comes into view.
-function turn() {
-  const el = $("[data-turn]");
-  if (!el || reduced.matches) return;
-  const io = new IntersectionObserver((entries) => {
-    if (!entries.some((en) => en.isIntersecting)) return;
-    el.classList.add("is-on");
-    io.disconnect();
-  }, { threshold: 1 });
-  io.observe(el);
 }
 
 async function copyText(value, msg) {
@@ -199,5 +207,4 @@ cmdk({ currentTheme, toggleTheme, copyText, announce, closeMenu });
 
 afterPaint(() => {
   header();
-  turn();
 });

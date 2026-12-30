@@ -6,11 +6,13 @@
   position: relative;
   display: grid;
   gap: phi(-2) var(--gap);
-  padding: phi(.5) 0;
+  margin-inline: -#{phi(-.5)};
+  padding: phi(.5) phi(-.5);
   align-items: start;
+  transition: background-color .16s var(--ease);
   @include up($md) {
     grid-template-columns: 10rem minmax(0, 1fr) 22%;
-    padding: phi(1) 0;
+    padding: phi(1) phi(-.5);
   }
 }
 .post__meta {
@@ -68,6 +70,7 @@
 }
 @include hover {
   .post__link:hover {
+    background-color: var(--hover);
     .post__title { text-decoration-color: var(--line-2); }
     .post__src { color: var(--ink); }
     .post__src .i { transform: translate(3px, -3px); }

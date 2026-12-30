@@ -12,23 +12,23 @@ basics:
 
     I love turning rough prototypes into products people use every day. What draws me to human-computer interaction is getting the details right. In VR, even picking up a virtual object should feel natural.
 
-    After years in VR, I joined [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}. I help people focus on meetings by building Microsoft 365 Copilot features that take notes, track decisions, and answer questions. I contribute to real-time orchestration, tool calling, context management, and multimodal AI.
+    After years in VR, I joined [**Microsoft Teams AI**](https://www.microsoft.com/en-us/microsoft-teams/teams-ai){:target="_blank" rel="noopener noreferrer"}, where I work on **Microsoft 365 Copilot** for live meetings. My focus is the real-time systems and **multimodal AI** that let a meeting agent keep up with a group conversation and know when to speak.
 
-    I double-majored in Computer Science and Communication at UW–Madison and am finishing my master’s in Computer Science at Georgia Tech, specializing in Human-Computer Interaction.
+    I double-majored in Computer Science and Communication at **UW–Madison** and am finishing my master’s in Computer Science at **Georgia Tech**, specializing in Human-Computer Interaction and AI.
 
   highlights:
     - value: Millions
       text: >-
-        of people used the shared UI framework I built for [**Microsoft Mesh**](/projects/mesh-avatars/) across AR, VR, and desktop. Every Mesh product team adopted it.
-    - value: 20+
+        of people used the shared UI framework and avatar tools (20+ languages) I built for [**Microsoft Mesh**](/projects/mesh-avatars/). Satya Nadella demonstrated my outfit picker at Microsoft Ignite.
+    - value: "45,775"
       text: >-
-        languages supported by the Mesh avatar tools I built. Satya Nadella demonstrated my outfit picker at Microsoft Ignite.
+        monthly users on [**FakeHaul**](/projects/fakehaul/) in December 2026. NBC’s *TODAY* featured me and the $0.00 store I built solo.
+    - value: "100"
+      text: >-
+        of 1,373 head-to-head AI model comparisons flipped in my [**benchmark audit**](#publications), under review at NAACL SRW 2027.
     - value: $750K
       text: >-
         U.S. Air Force contract I helped [**Holos**](/projects/holos/) secure. I built hand interactions and multiplayer networking for AR and VR training.
-    - value: 17.4×
-      text: >-
-        growth in monthly visitors over two months for [**FakeHaul**](/projects/fakehaul/), the $0.00 store I built solo. *The New York Times* and the BBC covered it.
 
   location:
     city: "Seattle"
@@ -58,7 +58,7 @@ work:
     startDate: "2024-09-01"
     endDate: ""
     highlights:
-      - Build **Microsoft 365 Copilot** for **Teams meetings** to take live notes, track agendas and decisions, and answer questions. Contribute to conversation orchestration, tool calling, context management, observability, and **multimodal LLM features**.
+      - Build **Microsoft 365 Copilot for Teams meetings** to take live notes, track agendas and decisions, and answer questions. Contribute to conversation orchestration, tool calling, context management, observability, evals, and **multimodal LLM features**.
       - Design the **turn-taking layer** that determines when and how a proactive meeting agent speaks without interrupting people.
   - company: "Microsoft"
     position: "Software Engineer II, Mixed Reality (Mesh)"
@@ -93,7 +93,7 @@ research:
     startDate: "2026-01-01"
     endDate: ""
     highlights:
-      - Built **Ground Tracker** and a **264-dialogue benchmark** showing how later confirmation can make an unsupported action look justified. Authored *What the Final Click Leaves Out*, under review at **ACM CUI 2027**.
+      - Audited **AI evaluations** for machine translation and traced ranking reversals to the choice of test sentences. Authored *When Test Suites Enter the Benchmark*, under review at **NAACL SRW 2027**.
   - company: "Kats Research Group"
     position: "XR Researcher"
     short: "Kats Group"
@@ -102,7 +102,7 @@ research:
     startDate: "2017-10-01"
     endDate: "2022-05-01"
     highlights:
-      - Developed a **computer vision model** simulating color vision deficiency in hyperspectral images with **90% accuracy**, paired with a color-calibrated Oculus Rift demo; co-authored an arXiv publication.
+      - Developed a **computer vision model** simulating color vision deficiency in hyperspectral images with **90% accuracy**, paired with a color-calibrated Oculus Rift demo; co-authored a peer-reviewed *Journal of Optics* paper.
   - company: "UW Graphics Group"
     position: "Graphics Researcher"
     short: "UW Graphics"
@@ -128,15 +128,17 @@ projects:
     url: "https://fakehaul.com/"
     startDate: "2026-07-01"
     highlights:
-      - "Monthly visitors grew 17.4× in two months, from 828 to 14,375."
-      - "Covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*. Mentioned in NPR’s *The Indicator from Planet Money* newsletter."
+      - "Estimated monthly users grew from 29,984 in November to 45,775 in December 2026."
+      - "NBC’s *TODAY* featured me and FakeHaul. *The New York Times*, the BBC, *Fast Company*, and *Digital Trends* covered the store. NPR’s *The Indicator from Planet Money* newsletter mentioned it."
 
 education:
   - institution: "Georgia Institute of Technology"
-    studyType: "M.S. in Computer Science (HCI)"
+    studyType: "M.S. in Computer Science"
     short: "Georgia Tech"
     startDate: "2025-09-01"
     endDate: "2027-05-01"
+    courses:
+      - Specialization in **Human-Computer Interaction (HCI)** and **AI**.
   - institution: "University of Wisconsin–Madison"
     studyType: "Bachelor of Science"
     short: "UW–Madison"
@@ -152,9 +154,6 @@ certifications:
   - name: "Human-Computer Interaction Professional Certificate"
     publisher: "Georgia Tech"
     website: "https://credentials.edx.org/credentials/b9772631937843bea733b9c2ddfc319a/"
-  - name: "Computer Vision Nanodegree"
-    publisher: "Udacity"
-    website: "https://www.udacity.com/certificate/HREPUZSD"
   - name: "VR Development Professional Certificate"
     publisher: "UC San Diego"
     website: "https://credentials.edx.org/credentials/b38cc9e4dbbd4c6cbe6a69798701913a/"
@@ -165,31 +164,32 @@ certifications:
     publisher: "UC San Diego"
     website: "https://www.coursera.org/account/accomplishments/specialization/certificate/WRB5BFC3DYGD"
 publications:
-  - name: "What the Final Click Leaves Out: Auditing Message Order in Conversational Interfaces"
-    publisher: "ACM CUI 2027"
+  - name: "When Test Suites Enter the Benchmark: An Audit of WMT19 and WMT20 Translation Scores"
+    publisher: "NAACL SRW 2027"
     status: "In Review"
-    website: "/assets/files/What-the-Final-Click-Leaves-Out.pdf"
-    summary: "Sole-authored short paper showing that a chat log's saved choices can't always prove whether a partner's reply came before a correction: across 7,055 constructed test rounds run through released PhotoBook code, 40 of 161 distinct records allow opposite answers. A four-bit streaming record per target answers the question."
+    website: "/assets/files/When-Test-Suites-Enter-the-Benchmark.pdf"
+    summary: "I audited AI translation benchmarks and found that the choice of test sentences flipped the result in 100 of 1,373 head-to-head comparisons."
   - name: "Passive frequency conversion of ultraviolet images into the visible using perovskite nanocrystals"
     publisher: "Journal of Optics (IOP Publishing)"
     releaseDate: "2021-04-08"
     website: "https://doi.org/10.1088/2040-8986/abf171"
-    summary: "Co-authored peer-reviewed paper on a passive optical system that converts ultraviolet images into visible light using perovskite nanocrystals."
+    summary: "I co-authored this peer-reviewed paper on a passive optical system that converts ultraviolet images into visible light using perovskite nanocrystals."
   - name: "Breaking Binocular Redundancy Through Virtual Reality"
     publisher: "UW–Madison technical report"
     releaseDate: "2021-05-31"
     website: "/assets/files/Breaking%20Binocular%20Redundancy.pdf"
-    summary: "Technical report and open-source VR demo simulating static and dynamic binocular rivalry in a consumer headset."
+    summary: "I wrote this technical report and built an open-source VR demo simulating static and dynamic binocular rivalry in a consumer headset."
   - name: "Effective Leaders: Four Attributes That Underpin The Core Characteristics of Effective Leadership"
     publisher: "Strategically Yours"
     releaseDate: "2021-10-29"
     website: "https://www.amazon.com/dp/0645300802"
-    summary: "Contributed the essay \"Critical Conversation\" to Mike Cameron's collected volume on leadership."
+    summary: "I contributed the essay \"Critical Conversation\" to Mike Cameron’s collected volume on leadership."
 skills:
   - name: "AI & Agent Systems"
     keywords:
       - "LLM Agents & Orchestration"
       - "Tool Calling & Context Management"
+      - "AI Evaluation & Benchmarks"
       - "Retrieval-Augmented Generation (RAG)"
       - "Multimodal AI"
       - "Agent Interoperability (MCP / A2A)"

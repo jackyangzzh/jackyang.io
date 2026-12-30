@@ -35,21 +35,23 @@ main:not(:has(.prow__link.is-active)) {
 :root[data-projects="professional"] [data-cat]:not([data-cat="professional"]),
 :root[data-projects="personal"] [data-cat]:not([data-cat="personal"]),
 :root[data-projects="research"] [data-cat]:not([data-cat="research"]) { display: none; }
+.prow { border-bottom: 1px solid var(--line); }
 .prow__link {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 phi(0);
-  padding: phi(0) 0;
-  border-bottom: 1px solid var(--line);
+  margin-inline: -#{phi(-.5)};
+  padding: phi(0) phi(-.5);
+  transition: background-color .16s var(--ease);
   > .i { margin-right: 3px; color: var(--muted); transition: transform .25s var(--ease), color .3s; }
 }
 .prow__main { min-width: 0; }
 .prow__title {
   display: block;
   @include title;
-  font-size: clamp(phi(1), 2.4vw, phi(1.5));
+  font-size: clamp(phi(1), 2.5vw, phi(1.5));
   transition: color .25s;
 }
 .prow__main .eyebrow { margin-top: phi(-1.5); }
@@ -57,7 +59,10 @@ main:not(:has(.prow__link.is-active)) {
 .prow__desc { display: none; }
 
 @include up($lg) {
-  @include hover { .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); } }
+  @include hover {
+    .prow__link:hover { background-color: var(--hover); }
+    .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); }
+  }
   .prow__link.is-active {
     > .i { color: var(--ink); transform: translateX(3px); }
     &:focus-visible > .i { transition: none; }
@@ -66,10 +71,11 @@ main:not(:has(.prow__link.is-active)) {
 
 @include down($lg) {
   .plist { display: grid; gap: 0 var(--gap); border-top: 0; }
+  .prow { border: 0; }
   .prow__link {
     grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
     padding: 0 0 phi(1.5);
-    border: 0;
   }
   .prow__link > .i { display: none; }
   .prow__media {

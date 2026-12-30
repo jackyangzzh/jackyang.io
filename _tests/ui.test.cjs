@@ -325,6 +325,10 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   assert.equal(preview.link, preview.first);
   assert.equal(preview.slide, preview.active);
 
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('[data-filter="personal"]')?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await page.evaluate(() => location.hash), '#personal');
+
   // With JavaScript disabled, the checkbox still opens the menu and the
   // footer exposes the main destinations.
   const nojs = await page.browserContext().newPage();
@@ -401,7 +405,7 @@ test('the mobile UI exposes current state, fallbacks, and accessible controls', 
   await page.keyboard.up('Shift');
   assert.ok(await stage.evaluate(el => document.activeElement === el));
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /^Agent:/);
-  assert.match(await page.$eval('.signal__text.is-current', el => el.textContent), /Actually, it made national news[.] The New York Times, NPR, and a few others[.] Want me to book 30 minutes[?]/);
+  assert.match(await page.$eval('.signal__text.is-current', el => el.textContent), /Actually, it made national news[.] The New York Times, NBC’s TODAY, and a few others[.] Want me to book 30 minutes[?]/);
   await page.keyboard.press('ArrowLeft');
   assert.match(await stage.evaluate(el => el.getAttribute('aria-valuetext')), /0.75 s pause/);
   await page.keyboard.press('Home');
@@ -837,6 +841,40 @@ test('the hero groups contacts below the role and keeps Play in view', async t =
   }
 });
 
+test('secondary text stays consistent and the phone headline grows with the reader’s font', async t => {
+  const { page, origin } = await openSite(t);
+  const session = await page.createCDPSession();
+  let previous = 0;
+  for (const size of [16, 32]) {
+    await session.send('Page.setFontSizes', { fontSizes: { standard: size } });
+    await page.goto(origin);
+    await page.waitForSelector('.signal__stop');
+    await page.evaluate(() => document.fonts.ready);
+    const headline = await page.$eval('.hero__title', el => parseFloat(getComputedStyle(el).fontSize));
+    assert.ok(headline > previous);
+    previous = headline;
+    const styles = await page.evaluate(() => ['.signal__stop', '.eyebrow', '.about__location', '.tl__lane-label'].map(selector => {
+      const style = getComputedStyle(document.querySelector(selector), selector === '.signal__stop' ? '::after' : null);
+      return [style.fontFamily.split(',')[0], style.fontSize];
+    }));
+    for (const style of styles) assert.deepEqual(style, ['Archivo', size * .9375 + 'px']);
+  }
+});
+
+test('traffic bars share a baseline and counts fit at phone width', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 320, height: 568 });
+  await page.goto(origin + '/projects/fakehaul/');
+  await page.evaluate(() => document.fonts.ready);
+  const bars = await page.$$eval('.visits dd', counts => counts.map(count => {
+    const range = document.createRange();
+    range.selectNodeContents(count);
+    return { lines: range.getClientRects().length, bottom: count.getBoundingClientRect().bottom };
+  }));
+  assert.equal(bars.length, 6);
+  assert.ok(bars.every(bar => bar.lines === 1 && bar.bottom === bars[0].bottom));
+});
+
 test('Amangiri sandstone and Donda black share the same Akira red', async t => {
   const { page, origin } = await openSite(t);
   const red = 'rgb(229, 41, 31)';
@@ -847,6 +885,8 @@ test('Amangiri sandstone and Donda black share the same Akira red', async t => {
     ]);
     await page.goto(origin);
     await page.waitForSelector('.signal__wave path[stroke]');
+    const icon = theme === 'light' ? '.hd__moon' : '.hd__sun';
+    assert.equal(await page.$eval(icon, el => getComputedStyle(el).opacity), '1');
     assert.deepEqual(await page.evaluate(() => ({
       background: getComputedStyle(document.body).backgroundColor,
       headline: getComputedStyle(document.querySelector('.hero__title em')).color,

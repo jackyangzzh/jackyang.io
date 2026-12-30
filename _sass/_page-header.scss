@@ -18,7 +18,7 @@
 }
 .phead__row { grid-column: 1 / -1; }
 .phead__desc {
-  font-size: clamp(phi(0), 1.5vw, phi(.5));
+  font-size: clamp(phi(0), 1.6vw, phi(.5));
   line-height: $lh-lead;
   color: var(--ink-2);
   max-width: 48ch;

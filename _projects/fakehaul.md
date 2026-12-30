@@ -3,10 +3,10 @@ weight: 1
 title: 'FakeHaul'
 seo_title: 'FakeHaul — $0.00 AI-Generated Store Case Study'
 highlight:
-  text: Covered by The New York Times, the BBC, and Fast Company
+  text: Featured on NBC’s TODAY and covered by The New York Times and the BBC
   target: press-coverage
 card_summary: >
-  *The New York Times* featured my $0.00 store. Monthly visitors grew 17.4× in two months.
+  NBC’s *TODAY* featured me and my $0.00 store. It reached 45,775 monthly users in December 2026.
 description: >
   I built a store where every checkout ends at $0.00. While I sleep, an AI agent shops there and sends me screenshots of what went wrong.
 date: '2026-07-01'
@@ -38,20 +38,20 @@ links:
 ---
 - **What:** 2,026 fictional products from 84 sellers. Nothing ships and nobody pays.
 - **My role:** I designed, built, and launched FakeHaul on my own.
-- **Stack:** Next.js, React, Zustand, Sharp, FLUX.2-pro, Railway, Cloudflare
-- **Results:** Monthly visitors grew 17.4×, from 828 in July 2026 to 14,375 in September.
-- **Cost:** $205 in two months ($120 for subscriptions including Vercel, $70 for images, and $15 for the domain).
+- **Stack:** Next.js, React, TypeScript, Zustand, Sharp, FLUX.2-pro, DeepSeek, Railway, Cloudflare
+- **Results:** Monthly users grew 17.4× from July to September 2026, reaching 45,775 monthly users in December (up from 29,984 in November).
+- **Cost:** $205 over the first two months ($120 for subscriptions including Vercel, $70 for images, and $15 for the domain); now $5–$10/month on Railway.
 {:.note title="At a glance"}
 
 I built a live delivery map for a store that doesn't deliver anything. I deleted it an hour later.
 
-{% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" external=true start=62 caption="Watch FakeHaul on YouTube at 1:02" %}
+{% include project-video.html id="BnSd8iSkFLQ" title="TODAY: New Simulated Shopping Sites Offer Thrill Without the Bill" external=true start=62 caption="Watch my feature on NBC’s TODAY at 1:02" %}
 
 ## Why a $0.00 store
 
-I [started FakeHaul](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce) on weekends for someone close to me who struggled with impulse buying. My first attempt, Cart Blanche, had 135 bags and shoes from 14 fashion houses. I wasn't comfortable publishing other people's photos, so I made up everything down to the person who gave a bag three stars.
+I [started FakeHaul](https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce) on weekends for someone close to me who struggled with **impulse buying**. My first attempt, Cart Blanche, had 135 bags and shoes from 14 fashion houses. I wasn't comfortable publishing other people's photos, so I made up everything down to the person who gave a bag three stars.
 
-I wanted them to enjoy finding a deal and placing the order. Showing how much they'd saved in the cart spoiled the whole thing, so I gave the cart discounts and a shipping charge and saved the $0.00 for checkout.
+I wanted them to enjoy finding a deal and placing the order. Showing how much they'd saved in the cart spoiled the whole thing, so I gave the cart discounts and a shipping charge and **saved the $0.00 for checkout**.
 
 <figure>
   <img src="/assets/img/projects/fakehaul/app-experience.webp" srcset="/assets/img/projects/fakehaul/app-experience-720.webp 720w, /assets/img/projects/fakehaul/app-experience-1040.webp 1040w, /assets/img/projects/fakehaul/app-experience.webp 1370w" sizes="(min-width: 86em) 59rem, (min-width: 54em) 46rem, (min-width: 42em) 40rem, calc(100vw - 2.75rem)" alt="Browsing, a product page, and the zero-charge result." width="1370" height="1090" loading="lazy" decoding="async">
@@ -74,21 +74,21 @@ That's how my **software factory** started. Whenever I caught myself repeating a
 
 ## Teaching the tools what I missed
 
-My receipts used catalog prices for sale items but the discounted subtotal from checkout. Even the imaginary money didn't add up. I switched to the order prices and added a regression test that checks whether two discounted keyboards and a pair of earbuds add up to the subtotal.
+My receipts used catalog prices for sale items but the discounted subtotal from checkout. Even the imaginary money didn't add up. I switched to the order prices and added a **regression test** that checks whether two discounted keyboards and a pair of earbuds add up to the subtotal.
 
 I asked for a denim chore coat and got a neatly folded polo. For a pet nail trim kit, I got a bowl. My retry code mistook a rate limit for a content filter rejection and stripped the product name from the prompt. My test only checked whether the image loaded.
 
 The bowl loaded just fine.
 
-I saved both examples and my reasoning in `lessons.md`. Now an agent compares each photo with the listing and flags mismatches for me to review.
+I saved both examples and my reasoning in `lessons.md`. Now an agent **compares each photo with the listing** and flags mismatches for me to review.
 
-I gave DeepSeek the night shift. While I sleep, it shops on FakeHaul all the way through checkout. Since the home page got about twice the traffic of the Categories page, I had it start there twice as often. I matched the device mix, too: 55% desktop, 43% mobile, and 2% tablet. In the morning I use its screenshots and steps to reproduce the bugs myself.
+I gave DeepSeek the night shift. While I sleep, it **shops on FakeHaul all the way through checkout**. Since the home page got about twice the traffic of the Categories page, I had it start there twice as often. I matched the device mix, too: 55% desktop, 43% mobile, and 2% tablet. In the morning I use its screenshots and steps to reproduce the bugs myself.
 
 ## Trying an idea before I get attached
 
 I thought watching a driver on a map would make delivery feel real. After a few orders, it looked like every seller lived down the street from me.
 
-I deleted all 306 lines 63 minutes after I checked them in. If I'd spent a week on that map, I'd probably have spent another week trying to save it.
+I **deleted all 306 lines** 63 minutes after I checked them in. If I'd spent a week on that map, I'd probably have spent another week trying to save it.
 
 I kept the tracking history. Your driver might stop to pet a dog or reroute around a suspicious pigeon.
 
@@ -103,7 +103,7 @@ An agent suggested dropping the low-stock warnings. I kept them for the parody, 
 
 ## The AI runs before anyone visits
 
-I generate the catalog and all 21,018 fictional reviews offline. For the original photos I used FLUX.2-pro to make one hero shot, then edited it for the other angles. It cost less and kept the product from changing every time I turned it around.
+I generate the catalog and all **21,018 fictional reviews offline**. For the original photos I used FLUX.2-pro to make one hero shot, then edited it for the other angles. It cost less and kept the product from changing every time I turned it around.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/13-product-factory.svg"
@@ -113,7 +113,7 @@ I generate the catalog and all 21,018 fictional reviews offline. For the origina
   caption="I spot-check each batch before publishing."
 %}
 
-Carts and orders stay in your browser's `localStorage`. They don't sync across devices, but I don't need a database of what you bought. There are no accounts or ads.
+Carts and orders stay in your browser's `localStorage`. They don't sync across devices, but I don't need a database of what you bought. There are **no accounts or ads**.
 
 {% include diagram.html
   src="/assets/img/projects/fakehaul/01-runtime-architecture.svg"
@@ -127,25 +127,28 @@ Carts and orders stay in your browser's `localStorage`. They don't sync across d
 
 The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was quiet. Two weeks later, Vercel emailed to say I'd outgrown my plan. That's how I found out [Fast Company](https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction) had covered FakeHaul.
 
-<figure>
+<figure class="traffic">
   <dl class="visits">
-    <div style="--v: 828"><dt>July</dt><dd>828</dd></div>
-    <div style="--v: 5505"><dt>August</dt><dd>5,505</dd></div>
-    <div style="--v: 14375"><dt>September</dt><dd>14,375</dd></div>
+    <div style="--v: 828"><dt>Jul</dt><dd>828</dd></div>
+    <div style="--v: 5505"><dt>Aug</dt><dd>5,505</dd></div>
+    <div style="--v: 14375"><dt>Sep</dt><dd>14,375</dd></div>
+    <div class="estimate" style="--v: 22180"><dt>Oct (est.)</dt><dd>22,180</dd></div>
+    <div style="--v: 29984"><dt>Nov</dt><dd>29,984</dd></div>
+    <div style="--v: 45775"><dt>Dec</dt><dd>45,775</dd></div>
   </dl>
-  <figcaption>Monthly visitors on Vercel, July to September 2026.</figcaption>
+  <figcaption>Monthly users are estimated from visitor counts. October (dotted) is the midpoint estimate between September and November. The move from Vercel to Railway left a gap in tracking.</figcaption>
 </figure>
 
-I was the only person spending money on FakeHaul. Moving from Vercel to Railway cut my monthly bill from about $40 to between $5 and $10. I kept the same domain so nobody lost their cart.
+I was the only person spending money on FakeHaul. Moving from Vercel to Railway **cut my monthly bill from about $40 to between $5 and $10**. I kept the same domain so nobody lost their cart.
 {:#moving-to-railway-to-keep-it-free}
 
 ## What a caregiver asked me to build
 
-Vercel could tell me how many people visited FakeHaul. I had to go to Reddit to find out why.
+Analytics told me how often people visited FakeHaul. I had to go to Reddit to find out why.
 
 I [asked a caregiver on r/dementia](https://www.reddit.com/r/dementia/comments/1wg6ez9/comment/pa3tfcv/?context=3) what would make FakeHaul easier to use. They wanted bigger buttons and a vintage section with things someone might recognize.
 
-I used the listing generator to stock the vintage section and added a setting for larger buttons and text. I shipped both in under two hours and wrote back that day.
+I used the listing generator to stock the vintage section and added a setting for larger buttons and text. I **shipped both in under two hours** and wrote back that day.
 
 <figure>
   <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
@@ -163,27 +166,33 @@ I could've added a thousand more products and still missed the bigger buttons.
 
 <div class="press-quotes-grid">
   <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card" target="_blank" rel="noopener noreferrer">
-    <span class="press-source">The New York Times</span>
+    <span class="press-source">The New York Times {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Traced FakeHaul back to the friend I built it for.</span>
-    <span class="press-link-label">Read article</span>
   </a>
   <a href="https://www.bbc.com/news/articles/cwn741v5rdpxo" class="press-quote-card" target="_blank" rel="noopener noreferrer">
-    <span class="press-source">BBC</span>
+    <span class="press-source">BBC {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Explored the difference between anticipating a purchase and owning it.</span>
-    <span class="press-link-label">Read article</span>
   </a>
   <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
-    <span class="press-source">Fast Company</span>
+    <span class="press-source">Fast Company {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Questioned whether keeping habit-forming mechanics could undermine the idea.</span>
-    <span class="press-link-label">Read article</span>
+  </a>
+  <a href="https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753" class="press-quote-card" target="_blank" rel="noopener noreferrer">
+    <span class="press-source">NBC’s TODAY {% include icon.html name="arrow-ur" %}</span>
+    <span class="press-quote">Featured me and FakeHaul in a segment on the appeal of shopping without spending.</span>
+  </a>
+  <a href="https://www.npr.org/sections/planet-money/2026/09/25/nx-s1-5980393/why-this-pokemon-set-is-dropping-in-value" class="press-quote-card" target="_blank" rel="noopener noreferrer">
+    <span class="press-source">NPR {% include icon.html name="arrow-ur" %}</span>
+    <span class="press-quote">Mentioned FakeHaul in <em>The Indicator from Planet Money</em> newsletter.</span>
+  </a>
+  <a href="https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/" class="press-quote-card" target="_blank" rel="noopener noreferrer">
+    <span class="press-source">Digital Trends {% include icon.html name="arrow-ur" %}</span>
+    <span class="press-quote">Tried FakeHaul and described how easy it was to get caught up in a pretend shopping spree.</span>
   </a>
 </div>
 
-Also covered by [TODAY](https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753),
-[Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/),
-[Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/),
+Also covered by [Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/),
 [MarketWatch](https://www.marketwatch.com/story/fake-shopping-sprees-and-happiness-insurance-the-latest-fintech-apps-reveal-our-financial-anxieties-77770a46),
-[NPR's Planet Money](https://www.npr.org/sections/planet-money/2026/09/25/nx-s1-5980393/why-this-pokemon-set-is-dropping-in-value),
 [Vice](https://www.vice.com/en/article/the-internet-has-invented-fake-online-shopping-and-theres-a-wild-reason-why-people-love-it/),
 [CBC Radio's The Current](https://www.cbc.ca/radio/thecurrent/fake-shopping-website-app-dopamine-9.7313588),
 [Futurism](https://futurism.com/future-society/bizarre-websites-dopamine-brain),

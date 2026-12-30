@@ -18,7 +18,7 @@ jackyang.io is Jack Yang's personal site and portfolio. It presents his work, pr
 
 ## Positioning
 
-Jack is a software engineer who connects low-latency systems with generative models, and he cares as much about how the interaction feels as about how the system is built. Shipped work at scale backs the claim: Facilitator, the Microsoft 365 Copilot meeting agent at Microsoft Teams AI, and the shared UI framework and avatar pipeline at Microsoft Mesh. HCI research at Georgia Tech (Ground Tracker) backs it too. Every page reinforces this combination: real-time AI plus interaction craft.
+Jack is a software engineer who connects low-latency systems with generative models, and he cares as much about how the interaction feels as about how the system is built. Shipped work at scale backs the claim: Facilitator, the Microsoft 365 Copilot meeting agent at Microsoft Teams AI, and the shared UI framework and avatar pipeline at Microsoft Mesh. At Georgia Tech, Jack authored *When Test Suites Enter the Benchmark*. Every page reinforces this combination: real-time AI plus interaction craft.
 
 ## Operating Context
 
@@ -46,9 +46,9 @@ Jack is a software engineer who connects low-latency systems with generative mod
 ## Evidence on Hand
 
 - Résumé: `assets/Jack_Yang_Resume.pdf`. Structured data: `_data/resume.yml`.
-- Papers: `assets/files/Breaking Binocular Redundancy.pdf`, `assets/files/too-late-to-rely.pdf`.
+- Papers: `assets/files/Breaking Binocular Redundancy.pdf`, `assets/files/When-Test-Suites-Enter-the-Benchmark.pdf`.
 - Case studies: FakeHaul, Holos, Microsoft Mesh, Robot Control Through VR, Project Virtualso, and Optics Research in VR (`_projects/`).
-- Press, as stated in the résumé: FakeHaul was covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and *TODAY*, and its monthly visitors grew 17.4× in two months (828 to 14,375); see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
+- Press, as stated in the résumé: FakeHaul was covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and NBC’s *TODAY*. The December 2026 estimate of 45,775 monthly users comes from Cloudflare’s visitor count; see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
 - Images: project imagery in `assets/img/projects/`, the portrait in `assets/img/profile*.webp`, and the link-preview card in `assets/img/og-card.png`.
 - Absent, and not to be fabricated: testimonials, quotes from colleagues, and usage metrics beyond those in the résumé.
 

@@ -18,7 +18,7 @@ layout: base
       <div class="hero__identity">
         <p><strong>{{ r.basics.name }}</strong> Software Engineer, {{ r.work.first.heading }}</p>
         <div class="hero__email">
-          <a href="mailto:{{ site.contact.email }}">{{ site.contact.email }}</a>
+          <a href="mailto:{{ site.contact.email }}">{{ site.contact.email | replace: '@', '<wbr>@' }}</a>
           {% include copy-email.html compact=true %}
         </div>
         {%- assign linkedin = r.basics.profiles | where: "network", "LinkedIn" | first %}
@@ -145,7 +145,7 @@ layout: base
     <div class="spread">
       <div class="block">
         <h3 class="block__label label">Degrees</h3>
-        <ol class="entries entries--edu">
+        <ol class="entries">
           {%- for ed in r.education %}
           {% include entry.html item=ed %}
           {%- endfor %}

@@ -28,6 +28,11 @@ layouts.each do |path, (marker, script)|
   puts "#{path}: #{bytes} bytes of gzipped HTML and JavaScript"
 end
 
+%w[index.html projects/fakehaul/index.html projects/holos/index.html].each do |path|
+  page = Nokogiri::HTML5(File.read(File.join("_site", path)))
+  raise "#{path} has invalid loading attribute on <video>" if page.css("video[loading]").any?
+end
+
 projects = Nokogiri::HTML5(File.read("_site/projects/index.html")).css(".prow__link")
 raise "Projects index has no case studies" if projects.empty?
 projects.each do |link|

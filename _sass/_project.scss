@@ -328,18 +328,24 @@
 }
 .case-diagram figcaption a { display: inline-block; }
 
-// Monthly visitors (FakeHaul): columns to one scale, each with its number.
+.traffic { container-type: inline-size; }
 
 .visits {
   --plot: #{phi(5)};
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  max-width: phi(7);
-  > div { display: grid; grid-template-columns: minmax(0, 1fr); }
+  grid-template-columns: repeat(6, minmax(2.75rem, 1fr));
+  overflow-x: auto;
+  > div {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+  }
   dd {
     order: -1;
-    font-size: #{"min(8.75vw, #{phi(1)})"};
+    align-self: end;
+    font-size: clamp($small, 4.4cqi, phi(1));
+    @container (max-width: 21rem) { font-stretch: 80%; }
     font-weight: 600;
     line-height: $lh-label;
     letter-spacing: -.02em;
@@ -350,16 +356,18 @@
       display: block;
       width: phi(3);
       max-width: 80%;
-      height: calc(var(--v) / 14375 * var(--plot));
+      height: calc(var(--v) / 45775 * var(--plot));
       margin-top: phi(-2);
       background: var(--ink);
     }
+  }
+  .estimate dd::after {
+    background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 0 / 5px 5px;
   }
   dt {
     padding-top: phi(-2);
     border-top: 1px solid var(--line-2);
     @include small;
-    font-size: #{"min(4.1vw, #{phi(-.5)})"};
     color: var(--muted);
   }
 }
@@ -455,37 +463,35 @@
   display: flex;
   flex-direction: column;
   gap: phi(-.5);
-  padding: phi(.5) phi(.5) phi(0);
+  padding: phi(.5);
   border: 1px solid var(--line-2);
   background: var(--bg);
   color: var(--ink-2);
   text-decoration: none;
-  transition: border-color .25s, transform .25s var(--ease), background-color .25s;
+  transition: border-color .2s, background-color .16s var(--ease);
   @include hover {
     &:hover {
       border-color: var(--ink);
-      transform: translateY(-3px);
-      background: var(--bg-2);
-      .press-link-label { color: var(--ink); transform: translateX(3px); }
+      background: var(--hover);
+      .press-source .i { color: var(--ink); transform: translate(2px, -2px); }
     }
   }
   &:focus-visible {
     border-color: var(--ink);
-    transform: translateY(-3px);
-    background: var(--bg-2);
-    .press-link-label { color: var(--ink); transform: translateX(3px); }
+    background: var(--hover);
+    .press-source .i { color: var(--ink); transform: translate(2px, -2px); }
   }
 }
 .press-source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: phi(-1);
   font-weight: 600;
   font-size: phi(1);
-  line-height: 1;
+  line-height: 1.08;
   letter-spacing: -.01em;
   color: var(--ink);
+  .i { color: var(--muted); transition: color .2s, transform .25s var(--ease); }
 }
 .press-quote { flex: 1; }
-.press-link-label {
-  @include small;
-  color: var(--muted);
-  transition: color .2s, transform .22s var(--ease);
-}

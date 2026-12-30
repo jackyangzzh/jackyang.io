@@ -41,10 +41,25 @@
   border-radius: 50%;
   background: var(--signal);
   transform: translateY(-.05rem);
-  transition: transform .25s var(--ease);
+  color: var(--signal);
 }
-.hd__mark:hover .hd__dot { @include hover { transform: translateY(-.05rem) scale(1.4); } }
-.hd__mark:focus-visible .hd__dot { transform: translateY(-.05rem) scale(1.4); }
+@media (prefers-reduced-motion: no-preference) {
+  .hd__mark:focus-visible .hd__dot { animation: mark-wave .72s var(--ease); }
+  @include hover {
+    .hd__mark:hover .hd__dot { animation: mark-wave .72s var(--ease); }
+  }
+}
+@keyframes mark-wave {
+  25%, 58% {
+    border-radius: 2px;
+    transform: translate(6px, -.3rem) scale(.4, 2.5);
+    box-shadow: -20px 0 0 -1.8px, -10px 0 0 -1px, 10px 0 0 -.7px, 20px 0 0 -2px;
+  }
+  42% {
+    transform: translate(6px, -.3rem) scale(.4, 1.5);
+    box-shadow: -20px 0 0 -1px, -10px 0, 10px 0 0 -1px, 20px 0;
+  }
+}
 
 .hd__nav {
   display: none;
@@ -84,7 +99,7 @@
 .hd__keys, .cmdk__foot kbd {
   padding: 2px 4px;
   border: 1px solid var(--line-2);
-  border-radius: 4px;
+  border-radius: 2px;
 }
 .hd__keys {
   display: none;
@@ -101,16 +116,16 @@
 .hd__theme {
   position: relative;
   span { display: grid; place-items: center; grid-area: 1 / 1; transition: transform .3s var(--ease), opacity .2s; }
-  .hd__moon { opacity: 0; transform: rotate(-60deg) scale(.6); }
+  .hd__sun { opacity: 0; transform: rotate(-60deg) scale(.6); }
   @include hover {
-    &:hover .hd__sun { transform: rotate(-18deg); }
+    &:hover .hd__moon { transform: rotate(-18deg); }
   }
 }
 @mixin theme-dark-icon {
-  .hd__sun { opacity: 0; transform: rotate(60deg) scale(.6); }
-  .hd__moon { opacity: 1; transform: none; }
+  .hd__moon { opacity: 0; transform: rotate(60deg) scale(.6); }
+  .hd__sun { opacity: 1; transform: none; }
   @include hover {
-    &:hover .hd__moon { transform: rotate(-15deg); }
+    &:hover .hd__sun { transform: rotate(-15deg); }
   }
 }
 @media (prefers-color-scheme: dark) {
@@ -171,7 +186,7 @@
     align-items: baseline;
     gap: phi(-2.5);
     padding: phi(-1.5) 0;
-    font-size: 1rem;
+    font-size: .9375rem;
     font-weight: 500;
     color: var(--muted);
     transition: color .25s;
@@ -268,7 +283,6 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .25em; }
 }
 @include down($md) {
-  html { scrollbar-gutter: stable; }
   html:has(.mnav-toggle:checked[aria-expanded]) { overflow: hidden; }
 }
 
@@ -293,46 +307,36 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 .ft__contact { @include up($md) { grid-column: 1 / span 4; } }
 .ft__col:nth-child(2) { @include up($md) { grid-column: 5; justify-self: end; } }
 
-// "Your turn": a short waveform winds down into a pause, then the live dot lights.
+// "Your turn": a short waveform winds down into a pause, then the live dot.
 .ft__turn {
   display: flex;
   align-items: center;
   gap: phi(-.5);
   color: var(--ink-2);
-  .live__dot {
-    position: relative;
-    transition: background-color .35s var(--ease), transform .45s var(--ease);
-    &::after {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 50%;
-      border: 1px solid var(--signal);
-      opacity: 0;
-      transform: scale(.6);
-    }
-  }
 }
 .ft__wave {
   flex: none;
-  rect { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
+  rect { fill: var(--ink); }
   circle { fill: var(--muted); }
 }
-@keyframes dot-ping {
-  0% { opacity: .7; transform: scale(.7); }
-  100% { opacity: 0; transform: scale(2.2); }
-}
+
 @media (prefers-reduced-motion: no-preference) {
-  html.js .ft__turn {
-    rect, circle { transition: transform .42s var(--ease), opacity .35s var(--ease); transition-delay: calc(var(--i) * 48ms); }
-    .live__dot { transition-delay: .86s; }
-    &.is-on .live__dot::after { animation: dot-ping .9s var(--ease) .9s 1 forwards; }
-    &:not(.is-on) {
-      rect { transform: scaleY(.15); opacity: .3; }
-      circle { opacity: 0; }
-      .live__dot { background: var(--muted); transform: scale(.6); &::after { animation: none; } }
+  .ft__wave rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-duration: .48s;
+    @for $i from 1 through 10 {
+      &:nth-child(#{$i}) { animation-delay: ($i - 1) * 36ms; }
     }
   }
+  .ft__contact:has(.ft__email:focus-visible) .ft__wave rect { animation-name: reply; }
+  @include hover {
+    .ft__contact:has(.ft__email:hover) .ft__wave rect { animation-name: reply; }
+  }
+}
+@keyframes reply {
+  30% { transform: scaleY(.45); }
+  60% { transform: scaleY(1.12); fill: var(--signal); }
 }
 
 .ft__email-row {
