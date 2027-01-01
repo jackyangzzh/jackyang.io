@@ -244,3 +244,73 @@ test('FakeHaul press coverage grid reflows to two columns at 640px and three on 
   await page.setViewport({ width: 1280, height: 800 });
   assert.equal(await cols(), 3);
 });
+
+test('Experience timeline includes Georgia Tech HCI within the Now line', async t => {
+  const { page, origin } = await openSite(t);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    await page.setViewport({ width, height });
+    await page.goto(origin + '/#experience');
+    await page.waitForSelector('.tl__bar[href="#exp-georgia-tech-hci"]');
+    const metrics = await page.evaluate(() => {
+      const bar = document.querySelector('.tl__bar[href="#exp-georgia-tech-hci"]');
+      const lane = bar.closest('.tl__lane').querySelector('.tl__lane-label').textContent.trim();
+      const nowEl = document.querySelector('.tl__now');
+      const nowX = nowEl.getBoundingClientRect().x + nowEl.offsetWidth * parseFloat(getComputedStyle(nowEl).getPropertyValue('--l')) / 100;
+      return {
+        lane,
+        isNow: bar.classList.contains('is-now'),
+        label: bar.textContent.trim(),
+        overflow: bar.getBoundingClientRect().right - nowX,
+      };
+    });
+    assert.equal(metrics.lane, 'Research');
+    assert.equal(metrics.isNow, true);
+    assert.equal(metrics.label, 'GT HCI');
+    assert.ok(metrics.overflow <= 2, `at ${width}px bar extends ${metrics.overflow}px past Now line`);
+  }
+});
+
+test('timeline completes revealing at mid-screen and clears mobile right fade', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.goto(origin);
+  await page.evaluate(() => document.fonts.ready);
+  await page.$eval('.tl', el => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.55, behavior: 'instant' }));
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const hidden = await page.$eval('.tl__track', el => {
+    const clip = getComputedStyle(el).clipPath;
+    return clip === 'none' ? 0 : parseFloat(clip.split(' ')[1]) / 100;
+  });
+  assert.equal(hidden, 0);
+
+  await page.setViewport({ width: 390, height: 844 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin);
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const edge = await page.evaluate(() => {
+    const scroller = document.querySelector('[data-tl-scroll]');
+    scroller.scrollLeft = scroller.scrollWidth;
+    const bar = document.querySelector('.tl__bar[href="#exp-georgia-tech"]');
+    const gutter = parseFloat(getComputedStyle(scroller).paddingRight);
+    return { right: bar.getBoundingClientRect().right, limit: innerWidth - gutter + 1 };
+  });
+  assert.ok(edge.right <= edge.limit, JSON.stringify(edge));
+});
+
+test('colophon Donda swatch uses a visible muted border in dark mode', async t => {
+  const { page, origin } = await openSite(t);
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await page.goto(origin + '/colophon/');
+  const info = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.color = 'var(--muted)';
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    const shadow = getComputedStyle(document.querySelector('.palette dt'), '::before').boxShadow;
+    return { muted, shadow };
+  });
+  assert.ok(info.shadow.includes(info.muted), `expected ${info.muted} in ${info.shadow}`);
+});

@@ -20,7 +20,7 @@ time are stacked greedily onto up to three rows.
      data-tip-title="{{ org }}" data-tip-sub="{{ role }}" data-tip-dates="{{ dates }}"
      aria-label="{% unless org contains it.short %}{{ it.short }}, {% endunless %}{{ org }}, {{ role }}, {{ dates }}">
     {%- if e > now %}<span class="tl__future" aria-hidden="true"></span>{% endif -%}
-    <span class="tl__label" aria-hidden="true">{{ it.short }}</span>
+    <span class="tl__label" aria-hidden="true">{{ it.label | default: it.short }}</span>
   </a>
 {%- endfor -%}
 {%- endcapture -%}

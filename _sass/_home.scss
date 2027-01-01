@@ -619,8 +619,9 @@
 }
 .tl__chart {
   position: relative;
-  min-width: 46rem;
+  min-width: 52rem;
   padding: phi(1.5) 0;
+  @include down($md) { padding-right: var(--gutter); }
 }
 .tl__grid,
 .tl__now {
@@ -630,6 +631,7 @@
   left: var(--lab);
   right: 0;
   pointer-events: none;
+  @include down($md) { right: var(--gutter); }
 }
 .tl__tick {
   position: absolute;
@@ -685,7 +687,7 @@
     .tl__track, .tl__now, .tl__now-label {
       animation: linear backwards;
       animation-timeline: --career;
-      animation-range: entry 40% cover 42%;
+      animation-range: entry 25% cover 32%;
     }
     .tl__track { animation-name: career; }
     .tl__now { animation-name: career-now; }
