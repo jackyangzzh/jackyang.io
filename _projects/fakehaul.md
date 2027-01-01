@@ -3,7 +3,7 @@ weight: 1
 title: 'FakeHaul'
 seo_title: 'FakeHaul — $0.00 AI-Generated Store Case Study'
 highlight:
-  text: Featured on NBC’s TODAY and covered by The New York Times and the BBC
+  text: Featured on NBC’s TODAY and covered by CNN, The New York Times, and the BBC
   target: press-coverage
 card_summary: >
   NBC’s *TODAY* featured me and my $0.00 store. It reached 50K monthly users in December 2026.
@@ -165,6 +165,10 @@ I could've added a thousand more products and still missed the bigger buttons.
 ## Press coverage
 
 <div class="press-quotes-grid">
+  <a href="https://www.cnn.com/2027/01/01/health/dopamine-shopping-fadcheck-wellness" class="press-quote-card" target="_blank" rel="noopener noreferrer">
+    <span class="press-source">CNN {% include icon.html name="arrow-ur" %}</span>
+    <span class="press-quote">Interviewed me on whether fake checkouts curb impulse buying or feed the habit.</span>
+  </a>
   <a href="https://www.nytimes.com/2026/09/11/world/asia/dopamine-sites-popularity.html" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">The New York Times {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Traced FakeHaul back to the friend I built it for.</span>
@@ -173,25 +177,22 @@ I could've added a thousand more products and still missed the bigger buttons.
     <span class="press-source">BBC {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Explored the difference between anticipating a purchase and owning it.</span>
   </a>
-  <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
-    <span class="press-source">Fast Company {% include icon.html name="arrow-ur" %}</span>
-    <span class="press-quote">Questioned whether keeping habit-forming mechanics could undermine the idea.</span>
-  </a>
   <a href="https://www.today.com/life/fake-shopping-dopamine-sites-science-explained-rcna604753" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">NBC’s TODAY {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Featured me and FakeHaul in a segment on the appeal of shopping without spending.</span>
+  </a>
+  <a href="https://www.fastcompany.com/91577117/fake-temu-dopamine-site-gives-shoppers-a-boost-without-buying-anything-online-shopping-addiction" class="press-quote-card" target="_blank" rel="noopener noreferrer">
+    <span class="press-source">Fast Company {% include icon.html name="arrow-ur" %}</span>
+    <span class="press-quote">Questioned whether keeping habit-forming mechanics could undermine the idea.</span>
   </a>
   <a href="https://www.npr.org/sections/planet-money/2026/09/25/nx-s1-5980393/why-this-pokemon-set-is-dropping-in-value" class="press-quote-card" target="_blank" rel="noopener noreferrer">
     <span class="press-source">NPR {% include icon.html name="arrow-ur" %}</span>
     <span class="press-quote">Mentioned FakeHaul in <em>The Indicator from Planet Money</em> newsletter.</span>
   </a>
-  <a href="https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/" class="press-quote-card" target="_blank" rel="noopener noreferrer">
-    <span class="press-source">Digital Trends {% include icon.html name="arrow-ur" %}</span>
-    <span class="press-quote">Tried FakeHaul and described how easy it was to get caught up in a pretend shopping spree.</span>
-  </a>
 </div>
 
-Also covered by [Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/),
+Also covered by [Digital Trends](https://www.digitaltrends.com/computing/i-tried-the-internets-weirdest-shopping-trend-and-my-brain-fell-for-it-more-than-i-expected/),
+[Cybernews](https://cybernews.com/tech/digital-diy-ai-projects/),
 [MarketWatch](https://www.marketwatch.com/story/fake-shopping-sprees-and-happiness-insurance-the-latest-fintech-apps-reveal-our-financial-anxieties-77770a46),
 [Vice](https://www.vice.com/en/article/the-internet-has-invented-fake-online-shopping-and-theres-a-wild-reason-why-people-love-it/),
 [CBC Radio's The Current](https://www.cbc.ca/radio/thecurrent/fake-shopping-website-app-dopamine-9.7313588),

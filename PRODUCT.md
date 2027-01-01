@@ -48,7 +48,7 @@ Jack is a software engineer who connects low-latency systems with generative mod
 - Résumé: `assets/Jack_Yang_Resume.pdf`. Structured data: `_data/resume.yml`.
 - Papers: `assets/files/Breaking Binocular Redundancy.pdf`, `assets/files/When-Test-Suites-Enter-the-Benchmark.pdf`.
 - Case studies: FakeHaul, Holos, Microsoft Mesh, Robot Control Through VR, Project Virtualso, and Optics Research in VR (`_projects/`).
-- Press, as stated in the résumé: FakeHaul was covered by *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and NBC’s *TODAY*. The December 2026 estimate of 50K monthly users is Cloudflare’s 30-day visitor count (48,570) scaled to 31 days and rounded; see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
+- Press, as stated in the résumé: FakeHaul was covered by CNN, *The New York Times*, *Fast Company*, *Digital Trends*, *BBC*, and NBC’s *TODAY*. The December 2026 estimate of 50K monthly users is Cloudflare’s 30-day visitor count (48,570) scaled to 31 days and rounded; see `projects` in `_data/resume.yml`. Satya Nadella showed Jack's outfit-selection flow at Microsoft Ignite. Holos secured a $750K U.S. Air Force contract and a place in Techstars.
 - Images: project imagery in `assets/img/projects/`, the portrait in `assets/img/profile*.webp`, and the link-preview card in `assets/img/og-card.png`.
 - Absent, and not to be fabricated: testimonials, quotes from colleagues, and usage metrics beyond those in the résumé.
 
