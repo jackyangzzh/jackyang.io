@@ -94,6 +94,8 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - PRODUCT.md
+  - tsconfig.json
+  - oxlint.config.ts
 
 # Plugins
 # ----------------------------------------------------------------------------------------

@@ -21,11 +21,70 @@ $phi: 1.618034;
 
 // Line heights are ratios of neighbouring steps, so they stay near φ (text)
 // or √φ (leads, labels) and text on the scale gets whole-pixel lines.
-$lh: phi(1) / phi(0);          // 28 / 17, reading text
 $small: .9375rem;
-$lh-small: phi(.5) / $small;   // 22 / 15, small text
-$lh-lead: phi(1) / phi(.5);    // 28 / 22, leads
-$lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
+$lh: phi(1) / phi(0);          // 28 / 17, reading text
+$lh-small: phi(.5) / $small;   // 22 / 15, small text and leads
+$lh-title: 1.08;               // titles in sentence case
+$lh-display: .9;               // display capitals
+
+// Breakpoints
+$sm: 40em;   // 640
+$md: 56em;   // 896
+$lg: 64em;   // 1024
+$xl: 80em;   // 1280
+
+@mixin up($bp) { @media (min-width: $bp) { @content; } }
+@mixin down($bp) { @media (max-width: $bp - .001em) { @content; } }
+
+// The style book (_sass/STYLE.md) explains these. _tests/style.test.cjs fails
+// when a page renders a size, gap, colour or duration that isn't in it.
+// Sizes step at the breakpoints; between them nothing drifts off the scale.
+@mixin steps {
+  --t-note: #{$small};      // identity line, captions under a figure
+  --t-lead: #{phi(0)};      // introductions
+  --t-title: #{phi(.5)};    // things in a list
+  --t-head: #{phi(1)};      // headings inside a section
+  --t-section: #{phi(2)};   // section titles
+  --t-page: #{phi(2.5)};    // page titles
+  --s-row: #{phi(.5)};
+  --s-block: #{phi(1.5)};
+  --s-part: #{phi(2)};
+  --s-section: #{phi(2.5)};
+  --s-page: #{phi(3.5)};
+  --gap: #{phi(0)};
+  --col-gap: #{phi(2)};
+  --gutter-w: #{phi(.5)};
+  @include up($sm) { --t-page: #{phi(3)}; --gutter-w: #{phi(1.5)}; }
+  @include up($lg) {
+    --t-note: #{phi(0)};
+    --t-head: #{phi(1.5)};
+    --t-section: #{phi(2.5)};
+    --t-page: #{phi(3.5)};
+    --s-row: #{phi(1)};
+    --s-block: #{phi(2)};
+    --s-part: #{phi(2.5)};
+    --s-section: #{phi(3)};
+    --s-page: #{phi(4)};
+    --gap: #{phi(.5)};
+    --col-gap: #{phi(2.5)};
+    --gutter-w: #{phi(2)};
+  }
+  @include up($xl) {
+    --t-lead: #{phi(.5)};
+    --t-title: #{phi(1)};
+    --t-head: #{phi(2)};
+    --t-section: #{phi(3)};
+    --t-page: #{phi(4)};
+    --s-row: #{phi(1.5)};
+    --s-block: #{phi(2.5)};
+    --s-part: #{phi(3)};
+    --s-section: #{phi(3.5)};
+    --s-page: #{phi(4.5)};
+    --gap: #{phi(1)};
+    --col-gap: #{phi(3.5)};
+    --gutter-w: #{phi(2.5)};
+  }
+}
 
 @mixin light-tokens {
   --bg: #DBD3C7;
@@ -63,18 +122,27 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
 
 :root {
   @include light-tokens;
+  @include steps;
   --signal: #E5291F;
 
   --f-sans: "Archivo", "Archivo Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --f-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  // Controls over photographs and video, in either theme.
+  --scrim: rgba(14, 14, 13, .7);
+  --scrim-2: rgba(14, 14, 13, .9);
+  --on-media: #FFFFFF;
+
+  // Two speeds: colour answers, things move. Set pieces (page and theme
+  // transitions, the waveform, the 404) keep their own timing.
+  --fast: .16s;
+  --move: .25s;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 
   // The page is drawn under the notch (viewport-fit=cover), so in landscape
   // the gutter grows to clear the safe area.
-  --gutter: max(clamp(min(#{phi(.5)}, 7vw), 4vw, #{phi(2.5)}), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --gap: clamp(#{phi(0)}, 1.8vw, #{phi(1)});
+  --gutter: max(min(var(--gutter-w), 7vw), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --max: 84rem;
   --hd: #{phi(3)};
 }
@@ -86,18 +154,29 @@ $lh-label: phi(0) / phi(-.5);  // 17 / 13, one-line labels
   :root[data-theme="dark"] { @include dark-tokens; }
 }
 
-// Breakpoints
-$sm: 40em;   // 640
-$md: 56em;   // 896
-$lg: 64em;   // 1024
-$xl: 80em;   // 1280
-
-@mixin up($bp) { @media (min-width: $bp) { @content; } }
-@mixin down($bp) { @media (max-width: $bp - .001em) { @content; } }
-
 // Hover styles only for a real mouse or trackpad. A tap would otherwise leave
 // them stuck on until the next tap somewhere else.
 @mixin hover { @media (hover: hover) and (pointer: fine) { @content; } }
+
+// One answer for a pointer over a control and for keyboard focus on it.
+@mixin point {
+  @include hover { &:hover { @content; } }
+  &:focus-visible { @content; }
+}
+
+// Links in running text: a quiet line that turns to ink.
+@mixin link {
+  color: var(--ink);
+  @include underline;
+  transition: text-decoration-color var(--fast);
+  @include point { text-decoration-color: currentColor; }
+}
+@mixin underline($color: var(--line-2)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: $color;
+  text-underline-offset: .2em;
+}
 
 // Press feedback for button-like controls, on every input type.
 @mixin press($scale: .97) {
@@ -119,14 +198,15 @@ $xl: 80em;   // 1280
   font-weight: 800;
   font-stretch: 64%;
   text-transform: uppercase;
+  line-height: $lh-display;
   letter-spacing: -.012em;
 }
 
 // Titles of things in a list: projects, employers, papers, posts.
 @mixin title {
   font-weight: 600;
-  font-size: clamp(phi(.5), 2vw, phi(1));
-  line-height: 1.08;
+  font-size: var(--t-title);
+  line-height: $lh-title;
   letter-spacing: -.02em;
   text-wrap: balance;
 }
@@ -143,5 +223,4 @@ $xl: 80em;   // 1280
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
-  line-height: $lh-label;
 }

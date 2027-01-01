@@ -9,7 +9,7 @@
   margin-inline: -#{phi(-.5)};
   padding: phi(.5) phi(-.5);
   align-items: start;
-  transition: background-color .16s var(--ease);
+  transition: background-color var(--fast) var(--ease);
   @include up($md) {
     grid-template-columns: 10rem minmax(0, 1fr) 22%;
     padding: phi(1) phi(-.5);
@@ -18,29 +18,32 @@
 .post__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: phi(-2.5) phi(-1);
+  gap: phi(-2) phi(-1);
   justify-content: space-between;
   align-items: baseline;
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  @include up($md) { flex-direction: column; padding-top: phi(-2); }
+  @include up($md) { flex-direction: column; align-self: baseline; }
 }
 .post__src {
-  transition: color .2s;
-  .i { display: inline-block; vertical-align: middle; transition: transform .25s var(--ease); }
+  display: inline-flex;
+  align-items: center;
+  gap: phi(-3);
+  transition: color var(--fast);
+  .i { margin-right: -4px; transition: transform var(--move) var(--ease); }
 }
 // Titles come from Medium: a long unbroken word must wrap, not widen the page.
-.post__main { min-width: 0; max-width: 65ch; }
+.post__main { min-width: 0; max-width: 65ch; @include up($md) { align-self: baseline; } }
 .post__title {
   display: block;
   overflow-wrap: anywhere;
   @include title;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: .14em;
+  text-underline-offset: .2em;
   text-decoration-color: transparent;
-  transition: color .2s, text-decoration-color .18s var(--ease);
+  transition: text-decoration-color var(--fast);
 }
 .post__excerpt {
   display: block;
@@ -63,23 +66,18 @@
       inset: 0;
       box-shadow: inset 0 0 0 1px var(--line);
       pointer-events: none;
-      transition: box-shadow .25s var(--ease);
+      transition: box-shadow var(--fast);
     }
-    img { width: 100%; height: 100%; object-fit: cover; transition: filter .25s; filter: saturate(.9); }
+    img { width: 100%; height: 100%; object-fit: cover; transition: filter var(--move); filter: saturate(.9); }
   }
 }
-@include hover {
-  .post__link:hover {
+.post__link {
+  @include point {
     background-color: var(--hover);
-    .post__title { text-decoration-color: var(--line-2); }
+    .post__title { text-decoration-color: currentColor; }
     .post__src { color: var(--ink); }
-    .post__src .i { transform: translate(3px, -3px); }
+    .post__src .i { transform: translate(2px, -2px); }
     .post__thumb::after { box-shadow: inset 0 0 0 1px var(--line-2); }
     .post__thumb img { filter: none; }
   }
-}
-.post__link:focus-visible {
-  .post__title { text-decoration-color: var(--line-2); }
-  .post__src { color: var(--ink); }
-  .post__src .i { transform: translate(3px, -3px); }
 }

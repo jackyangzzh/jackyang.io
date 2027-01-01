@@ -4,6 +4,4 @@ once per page rather than duplicated on every link.
 Usage: {% include icon.html name="arrow-ur" %}  (optional: px="16")
 {%- endcomment -%}
 {%- assign s = include.px | default: 16 -%}
-{%- assign vb = "0 0 16 16" -%}
-{%- if include.name == "sun" or include.name == "moon" or include.name == "search" -%}{%- assign vb = "0 0 20 20" -%}{%- elsif include.name == "play" -%}{%- assign vb = "0 0 24 24" -%}{%- endif -%}
-<svg class="i i--{{ include.name }}" width="{{ s }}" height="{{ s }}" viewBox="{{ vb }}" aria-hidden="true" focusable="false"><use href="#i-{{ include.name }}"/></svg>
+<svg class="i i--{{ include.name }}" width="{{ s }}" height="{{ s }}" aria-hidden="true" focusable="false"><use href="#i-{{ include.name }}"/></svg>

@@ -42,7 +42,7 @@ I used a shared camera prefab with **separate layers, culling masks, and stereo 
 <figure>
   <div class="eye-comparison">
     <div class="eye-comparison__labels"><span>Left Eye</span><span>Right Eye</span></div>
-  <video src="/assets/img/projects/staticRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video aria-label="Original static-image comparison showing the left and right eye views"></video>
+  <div class="loop"><video src="/assets/img/projects/staticRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" aria-label="Original static-image comparison showing the left and right eye views"></video></div>
   </div>
   <figcaption>Original static comparison. Keyboard controls select among eleven prepared images independently for each eye.</figcaption>
 </figure>
@@ -64,7 +64,7 @@ For the dynamic demo, I gave **each eye its own cube** and let the operator sele
 <figure>
   <div class="eye-comparison">
     <div class="eye-comparison__labels"><span>Left Eye</span><span>Right Eye</span></div>
-  <video src="/assets/img/projects/dynamicRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" data-deferred-video aria-label="Original moving-cube comparison showing different trajectories in the left and right eye views"></video>
+  <div class="loop"><video src="/assets/img/projects/dynamicRivalry.webm" loop muted playsinline controls preload="none" poster="/assets/img/projects/kats.webp" aria-label="Original moving-cube comparison showing different trajectories in the left and right eye views"></video></div>
   </div>
   <figcaption>Original dynamic comparison. The two eye views share a scene while their cubes move on separately selected axes.</figcaption>
 </figure>

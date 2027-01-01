@@ -1,6 +1,6 @@
 {%- comment -%}One Medium post. Param: post{%- endcomment -%}
 {%- assign post = include.post -%}
-{%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | strip -%}
+{%- assign excerpt = post.description | normalize_whitespace | replace: "...", "…" | replace: "'", "’" | strip -%}
 {%- comment -%}The feed links 1024px images; the slot is under 300px wide, so ask Medium for 640.{%- endcomment -%}
 {%- assign thumb = post.thumbnail | replace: "/max/1024/", "/v2/resize:fit:640/" -%}
 <li class="post">
@@ -8,11 +8,11 @@
     <span class="post__meta">
       <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
       <span class="post__src">
-        <span class="sr-only">Opens on </span>{% if post.url contains "medium.com/antaeus-ar" %}Antaeus AR<span class="sr-only"> on Medium</span>{% else %}Medium{% endif %} {% include icon.html name="arrow-ur" px="16" %}
+        {% if post.url contains "medium.com/antaeus-ar" %}<span class="sr-only">Opens on Medium: </span>Antaeus AR{% else %}<span class="sr-only">Opens on </span>Medium{% endif %} {% include icon.html name="arrow-ur" px="16" %}
       </span>
     </span>
     <span class="post__main">
-      <span class="post__title">{{ post.title | escape }}</span>
+      <span class="post__title">{{ post.title | replace: "'", "’" | escape }}</span>
       {%- if excerpt != "" %}
       <span class="post__excerpt">{{ excerpt | escape }}</span>
       {%- endif %}

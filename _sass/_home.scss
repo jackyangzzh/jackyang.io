@@ -11,8 +11,8 @@
   // "CONVERSATIONS." spans 6.24em in the condensed face.
   font-size: #{"min(21cqi, max(2.125rem, 15.7cqi), max(#{phi(1.5)}, 16svh), #{phi(4)})"};
   @include up($md) { font-size: #{"min(11cqi, max(#{phi(3)}, 16svh))"}; }
-  margin-left: -.025em;
-  line-height: .85;
+  margin-left: -.035em;
+  line-height: .85; // The poster: fitted to the page, not the scale.
   em { font-style: normal; color: var(--signal); }
 }
 .hero__line { display: block; }
@@ -30,9 +30,9 @@
   min-width: 0;
   p {
     flex-basis: 100%;
-    font-size: clamp(.9375rem, 1.45vw, #{phi(0)});
+    font-size: var(--t-note);
     font-weight: 500;
-    line-height: $lh-lead;
+    line-height: $lh-small;
     text-wrap: balance;
   }
   @media screen { strong { display: none; } }
@@ -41,8 +41,26 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: phi(.5);
-  .qlink { min-height: phi(2); }
+  // The underline follows the text, not the foot of the taller tap area.
+  .qlink {
+    min-height: phi(2);
+    padding: 0;
+    background-position: 0 calc(50% + 11px);
+  }
   .i { margin-right: 0; }
+}
+// The ring hugs the text instead of the taller tap area, clear of the role above.
+.hero__email a, .hero__links .qlink {
+  position: relative;
+  &:focus-visible {
+    outline: 0;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: phi(-2) (-#{phi(-3)});
+      outline: 2px solid var(--signal);
+    }
+  }
 }
 .hero__face {
   @include down(22em) { display: none; }
@@ -57,12 +75,13 @@
 .hero__email {
   display: flex;
   align-items: center;
-  font-size: $small;
+  @include small;
   color: var(--muted);
   a {
     align-content: center;
     min-height: phi(2);
-    @include hover { &:hover { text-decoration: underline; text-underline-offset: .2em; } }
+    transition: color var(--fast);
+    @include point { color: var(--ink); @include underline(currentColor); }
   }
   .copy {
     flex: none;
@@ -74,7 +93,7 @@
 
 // The showreel shares the content axis with the section title.
 .cover {
-  margin: 0 0 clamp(phi(1.5), 4vw, phi(2.5));
+  margin: 0 0 var(--s-block);
   @include up($md) { @include golden; align-items: end; }
   .animation {
     @include up($md) { grid-column: 2 / -1; grid-row: 1; max-width: calc((100svh - #{phi(6)}) * 16 / 9); }
@@ -94,15 +113,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: clamp(#{phi(2)}, 4.6vw, #{phi(3)});
+    min-height: phi(2);
+    @include up($md) { min-height: phi(2.5); }
     border-top: 1px solid var(--line);
     color: var(--ink-2);
-    font-size: clamp(phi(.5), 2vw, phi(1));
-    font-weight: 600;
-    @include up($lg) { letter-spacing: -.025em; }
+    @include title;
     position: relative;
     isolation: isolate;
-    transition: color .2s;
+    transition: color var(--fast);
     &::before {
       content: "";
       position: absolute;
@@ -111,7 +129,7 @@
       opacity: 0;
       z-index: -1;
       pointer-events: none;
-      transition: opacity .16s var(--ease);
+      transition: opacity var(--fast);
     }
     &[aria-current] {
       color: var(--ink);
@@ -126,26 +144,22 @@
         @media (prefers-reduced-motion: reduce) { transform: none; }
       }
     }
-    .i { transition: transform .25s var(--ease), color .2s; }
-    &:focus-visible {
+    .i { margin-right: -2px; transition: transform var(--move) var(--ease), color var(--fast); }
+    @include point {
       color: var(--ink);
-      .i { color: var(--signal); transform: translateX(3px); }
+      &::before { opacity: 1; }
+      .i { transform: translateX(3px); }
     }
-    @include hover {
-      &:hover {
-        color: var(--ink);
-        &::before { opacity: 1; }
-        .i { color: var(--signal); transform: translateX(3px); }
-      }
-    }
+    &:focus-visible { outline: 0; &::before { outline: 2px solid var(--signal); } }
   }
   @include down($md) {
     display: flex;
     justify-content: space-between;
     margin-top: phi(-1);
     a {
-      gap: phi(-2.5);
-      font-size: clamp(phi(-.5), 4vw, phi(0));
+      gap: phi(-2);
+      font-size: $small;
+      letter-spacing: 0;
       border: 0;
       @include down(23em) { .i { display: none; } }
     }
@@ -163,8 +177,8 @@
 .signal__captions {
   // Stack all captions from first paint so even the longest line fits.
   display: grid;
-  font-size: clamp(.9375rem, 1.35vw, #{phi(0)});
-  line-height: 1.4;
+  font-size: var(--t-note);
+  line-height: $lh-small;
   align-items: center;
   min-width: 0;
   flex: 1;
@@ -183,11 +197,7 @@
     display: flex;
     align-items: center;
     min-height: phi(2);
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--line-2);
-    text-underline-offset: .2em;
-    @include hover { &:hover { text-decoration-color: var(--signal); } }
+    @include link;
   }
 }
 .signal__btn {
@@ -198,11 +208,11 @@
   justify-content: flex-end;
   gap: phi(-2);
   min-width: phi(3);
-  font-size: $small;
+  @include small;
   font-weight: 500;
   color: var(--ink);
-  transition: transform .16s var(--ease);
-  @include hover { &:hover { text-decoration: underline; text-underline-offset: .2em; } }
+  transition: transform var(--fast) var(--ease);
+  @include point { span { @include underline(currentColor); } }
   @include press;
 }
 
@@ -224,32 +234,33 @@
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
-  &:focus-visible { outline-offset: 10px; }
-  svg { width: 100%; height: 100%; }
-  .w-rest { opacity: .26; }
+  // The ring takes in the labels hanging below the wave.
+  &:focus-visible {
+    outline: 0;
+    &::after { content: ""; position: absolute; inset: -#{phi(-1)} -#{phi(-1)} -#{phi(1)}; outline: 2px solid var(--signal); pointer-events: none; }
+  }
 }
-// The wave is drawn twice, said and unsaid. Each copy sits in a mask that
-// slides one way while the copy slides back, so the edge between them moves
-// with transforms alone and playback never waits on the main thread.
-.signal__wave,
-.signal__mask {
+// --at is the playhead, 0 to 1. The wave is drawn twice, said and unsaid, and
+// each copy is cut there; the line and its time ride along.
+.signal__wave, .signal__wave svg {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
 }
-// Magnify only the bars under the pointer. Neither playback mask moves.
+.signal__said { clip-path: inset(0 calc(100% - var(--at) * 100%) 0 0); }
+.signal__rest { clip-path: inset(0 0 0 calc(var(--at) * 100%)); opacity: .26; }
+// Magnify only the bars under the pointer.
 .signal__lens {
   --x: -50px;
   display: none;
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     display: block;
-    position: absolute;
-    inset: 0;
     pointer-events: none;
     transform: scaleY(1.16);
     mask-image: linear-gradient(90deg, transparent calc(var(--x) - 48px), black var(--x), transparent calc(var(--x) + 48px));
     opacity: 0;
-    transition: opacity .14s;
+    transition: opacity var(--fast);
     .signal__stage:hover & { opacity: 1; }
   }
 }
@@ -262,7 +273,7 @@
   border-radius: 50%;
   background: var(--muted);
   pointer-events: none;
-  transition: background-color .2s, box-shadow .25s;
+  transition: background-color var(--fast), box-shadow var(--move);
   &::before {
     content: "";
     position: absolute;
@@ -314,23 +325,25 @@
   bottom: 0;
   left: 0;
   width: 1px;
+  transform: translateX(calc(var(--at) * 100cqi));
   background: var(--ink);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .25s, background-color .2s;
+  transition: opacity var(--move), background-color var(--fast);
 }
 .signal__time {
   position: absolute;
   bottom: 100%;
   left: 0;
-  transform: translate(-100%, -6px);
-  padding: phi(-3.5) phi(-2);
+  // Centred on the line, but never past either end of the wave.
+  transform: translate(clamp(calc(var(--at) * -100cqi), -50%, calc((1 - var(--at)) * 100cqi - 100%)), -6px);
+  padding: 2px phi(-2);
   background: var(--ink);
   color: var(--bg);
   @include small;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transition: background-color .2s, color .2s;
+  transition: background-color var(--fast), color var(--fast);
 }
 .signal.is-scrub .signal__head { opacity: 1; }
 .signal.is-agent .signal__head { background: var(--signal); }
@@ -342,7 +355,7 @@
   &.is-current { visibility: inherit; }
   b {
     font-weight: 500;
-    margin-right: phi(-1, 1em);
+    margin-right: phi(-1);
     color: var(--ink);
   }
   &.is-agent b { color: var(--signal-text); }
@@ -350,12 +363,9 @@
 }
 .signal__cta {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .18em;
-  text-decoration-color: var(--signal);
-  transition: color .2s, text-decoration-color .2s, text-decoration-thickness .2s;
-  @include hover { &:hover { color: var(--signal-text); text-decoration-thickness: 2px; } }
+  @include underline(var(--signal));
+  transition: color var(--fast);
+  @include point { color: var(--signal-text); }
 }
 .signal__text.is-live q:not(:has(.is-said))::before,
 .signal__text.is-live q:has(.w:not(.is-said))::after,
@@ -368,7 +378,7 @@
   vertical-align: middle;
   width: phi(2);
   height: 3px;
-  margin: -2px phi(-.5, 1em) 0 0;
+  margin: -2px phi(-.5) 0 0;
   border-radius: 2px;
   background: var(--line-2);
   overflow: hidden;
@@ -378,24 +388,24 @@
     background: var(--muted);
     transform: scaleX(var(--p, 0));
     transform-origin: 0 50%;
-    transition: background-color .25s;
+    transition: background-color var(--fast);
   }
   .is-over & i { background: var(--signal); }
 }
 .signal__text.is-over { color: var(--ink-2); }
 // Playing: the meter trails the line, shown only while the room is quiet.
 .signal__text:not(.is-gap) .signal__meter {
-  margin: -2px 0 0 phi(-.5, 1em);
+  margin: -2px 0 0 phi(-.5);
   opacity: 0;
-  transition: opacity .2s;
+  transition: opacity var(--fast);
 }
 .signal__text.is-wait .signal__meter { opacity: 1; }
 .signal__text.is-live .w { opacity: 0; }
-.signal__text.is-live .w.is-said { opacity: 1; transition: opacity .14s; }
+.signal__text.is-live .w.is-said { opacity: 1; transition: opacity var(--fast); }
 // Section scaffolding
 
 .sec {
-  --sec-pad: clamp(#{phi(2.5)}, 7vw, #{phi(3.5)});
+  --sec-pad: var(--s-section);
   padding-top: var(--sec-pad);
   scroll-margin-top: calc(var(--sec-pad) * -1 + #{phi(-1.5)});
 }
@@ -403,7 +413,7 @@
 .sh {
   padding-top: phi(0);
   border-top: 1px solid var(--line-2);
-  margin-bottom: clamp(phi(1.5), 4vw, phi(2.5));
+  margin-bottom: var(--s-block);
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: baseline;
@@ -413,10 +423,12 @@
 }
 .sh__title {
   @include display;
-  font-size: clamp(#{"min(14vw, #{phi(2)})"}, 5.6vw, phi(3.5));
-  line-height: .92;
+  font-size: min(14.5vw, var(--t-section));
   @include up($md) { grid-column: 1 / span 4; }
 }
+// Pull each first letter's side bearing over the margin. A and W have none.
+#work .sh__title { margin-left: -.02em; }
+#experience, #education, #publications { .sh__title { margin-left: -.045em; } }
 .sh__aux {
   justify-self: end;
   @include up($md) { grid-column: 5; }
@@ -436,7 +448,7 @@
 }
 .about__location {
   color: var(--muted);
-  font-size: $small;
+  @include small;
   @include down($sm) { order: 1; flex-basis: 100%; }
   span:last-child { margin-left: phi(-2); }
 }
@@ -446,8 +458,8 @@
   flex-wrap: wrap;
   gap: phi(-3);
   // Align the last glyph with the page margin while keeping its full tap area.
-  margin-right: calc((18px - #{phi(2)}) / 2);
-  @include down($sm) { gap: 0; margin-left: calc((18px - #{phi(2)}) / 2); }
+  margin-right: calc((1.125rem - #{phi(2)}) / 2);
+  @include down($sm) { gap: 0; margin-left: calc((1.125rem - #{phi(2)}) / 2); }
   a {
     display: grid;
     place-items: center;
@@ -455,8 +467,8 @@
     height: phi(2);
     border-radius: 50%;
     color: var(--ink-2);
-    transition: color .2s, background-color .2s, transform .18s var(--ease);
-    @include hover { &:hover { color: var(--ink); background: var(--bg-2); transform: translateY(-1px); } }
+    transition: color var(--fast), background-color var(--fast), transform var(--fast) var(--ease);
+    @include point { color: var(--ink); background: var(--bg-2); }
     @include press(.94);
   }
 }
@@ -470,25 +482,20 @@
   text-wrap: pretty;
   @container (min-width: 51rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(phi(2), 6vw, phi(3.5));
+    column-gap: var(--col-gap);
   }
   a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .18em;
-    text-decoration-color: var(--line-2);
-    transition: text-decoration-color .2s;
-    @include hover { &:hover { text-decoration-color: var(--signal); } }
+    @include link;
   }
   strong { font-weight: 600; color: var(--ink); }
 }
 
 .about__bio {
+  p:not(:first-child) { max-width: 65ch; }
   p + p { margin-top: phi(0); }
   p:first-child {
     @include title;
-    font-size: clamp(phi(1), 3.2vw, phi(2));
+    font-size: var(--t-head);
     color: var(--ink);
     margin-bottom: phi(1);
   }
@@ -510,8 +517,7 @@
   dt {
     @include display;
     color: var(--ink);
-    font-size: clamp(phi(1), 3.2vw, phi(2));
-    line-height: 1;
+    font-size: var(--t-head);
   }
   @container (max-width: 35rem) {
     grid-template-columns: 1fr;
@@ -524,14 +530,14 @@
 .work {
   list-style: none;
   display: grid;
-  gap: clamp(phi(2), 6vw, phi(3)) var(--gap);
+  gap: var(--s-part) var(--gap);
   @include up($md) {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: phi(1) clamp(phi(1), 4vw, phi(2.5));
+    gap: phi(1) var(--s-block);
     > li:first-child {
       grid-row: span 2;
-      .card__title { font-size: clamp(phi(1), 3.2vw, phi(2)); }
-      .card__desc { font-size: clamp(phi(0), 1.6vw, phi(.5)); line-height: 1.4; }
+      .card__title { font-size: var(--t-head); }
+      .card__desc { font-size: var(--t-lead); line-height: $lh-small; }
     }
     > li + li {
       border-top: 1px solid var(--line-2);
@@ -557,7 +563,7 @@
     inset: 0;
     box-shadow: inset 0 0 0 1px var(--line);
     pointer-events: none;
-    transition: box-shadow .25s var(--ease);
+    transition: box-shadow var(--fast);
   }
 }
 .card__img {
@@ -565,11 +571,11 @@
   height: 100%;
   object-fit: cover;
 }
-@include hover {
-  .card:hover .card__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
-}
-.card:focus-visible {
-  .card__title span { background-size: 100% 1px; }
+.card {
+  @include point {
+    .card__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+    .card__title span { background-size: 100% 1px; }
+  }
 }
 
 .card__body { padding-top: phi(0); }
@@ -582,10 +588,9 @@
     background-size: 0 1px;
     background-repeat: no-repeat;
     background-position: 0 92%;
-    transition: background-size .25s var(--ease);
+    transition: background-size var(--move) var(--ease);
   }
 }
-@include hover { .card:hover .card__title span { background-size: 100% 1px; } }
 .card__desc {
   color: var(--ink-2);
   max-width: 46ch;
@@ -599,7 +604,7 @@
   --bar: #{phi(1)};
   --pitch: #{phi(1.5)};
   position: relative;
-  margin-bottom: clamp(phi(0), 2vw, phi(.5));
+  margin-bottom: phi(.5);
 }
 .tl__scroll {
   overflow-x: auto;
@@ -629,7 +634,7 @@
   position: absolute;
   top: phi(1);
   bottom: phi(1);
-  left: var(--l);
+  left: calc(var(--l) * 1%);
   width: 1px;
   background: var(--line);
   span {
@@ -650,15 +655,15 @@
     position: absolute;
     top: phi(.5);
     bottom: phi(1);
-    left: var(--l);
+    left: calc(var(--l) * 1%);
     width: 1px;
     background: var(--signal);
   }
   &::after {
     content: "";
     position: absolute;
-    top: phi(0);
-    left: var(--l);
+    top: 1rem; // Centred on the "Now" label.
+    left: calc(var(--l) * 1%);
     width: 7px;
     height: 7px;
     margin-left: -3px;
@@ -688,11 +693,11 @@
 }
 @keyframes career {
   from { clip-path: inset(0 calc(100% - var(--start)) 0 0); }
-  92% { clip-path: inset(0 calc(100% - var(--now)) 0 0); }
+  92% { clip-path: inset(0 calc(100% - var(--now) * 1%) 0 0); }
   to { clip-path: inset(0); }
 }
 @keyframes career-now {
-  from { transform: translateX(calc(var(--start) - var(--now))); }
+  from { transform: translateX(calc(var(--start) - var(--now) * 1%)); }
   92%, to { transform: none; }
 }
 @keyframes career-label { from, 85% { opacity: 0; } }
@@ -701,12 +706,12 @@
 .tl__now-label {
   position: absolute;
   top: phi(-1.5);
-  left: var(--l);
+  left: calc(var(--l) * 1%);
   transform: translateX(calc(-100% - #{phi(-1)}));
   @include small;
   color: var(--signal-text);
   white-space: nowrap;
-  transition: opacity .18s var(--ease);
+  transition: opacity var(--fast);
 }
 
 .tl__lane {
@@ -750,9 +755,10 @@
 }
 .tl__bar {
   position: absolute;
+  z-index: 1; // The "now" line runs behind the names.
   top: calc(10px + var(--row) * var(--pitch));
-  left: var(--l);
-  width: calc(var(--w) - 2px);
+  left: calc(var(--l) * 1%);
+  width: calc(var(--w) * 1% - 2px);
   min-width: max-content;
   height: var(--bar);
   display: flex;
@@ -764,16 +770,19 @@
   color: var(--ink);
   @include small;
   white-space: nowrap;
-  transition: background-color .2s, color .2s, box-shadow .2s, opacity .2s var(--ease), transform .18s var(--ease);
+  transition: background-color var(--fast), color var(--fast), box-shadow var(--fast), opacity var(--fast);
   &:focus-visible,
   &.is-active {
     background: var(--ink);
     color: var(--bg);
   }
   @include hover { &:hover { background: var(--ink); color: var(--bg); } }
+  // Its label must not stretch the bar, or the hatching drifts off the "now" line.
+  &:has(.tl__future) { padding-right: 0; }
   &.is-now {
     // An ongoing role runs right up to the "now" line.
-    width: var(--w);
+    --w: calc(var(--now) - var(--l));
+    width: calc(var(--w) * 1%);
     background: var(--signal);
     color: var(--on-signal);
     &:focus-visible, &.is-active { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--signal); }
@@ -792,8 +801,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  // --f is a percentage of the date span, which is 2px wider than the bar.
-  left: calc(var(--f) * (1% + .02px));
+  // From "now" on. The date span is 2px wider than the bar.
+  left: calc((var(--now) - var(--l)) / var(--w) * (100% + 2px));
   right: 0;
   background: repeating-linear-gradient(-45deg, var(--bg) 0 2px, transparent 2px 6px);
   opacity: .75;
@@ -816,8 +825,6 @@
   &--now { background: var(--signal); }
   &--future { background: repeating-linear-gradient(-45deg, var(--bg) 0 2px, var(--bg-3) 2px 5px); box-shadow: inset 0 0 0 1px var(--line-2); }
 }
-// Shown only while the chart (46rem wide, inside the page gutters) scrolls sideways.
-.tl__more { @media (min-width: 50em) { display: none !important; } }
 
 .tl__tip {
   position: absolute;
@@ -832,28 +839,21 @@
   box-shadow: var(--shadow);
   @include small;
   pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, calc(-100% - 6px));
-  transition: opacity .16s var(--ease), transform .16s var(--ease);
-  &.is-open {
-    opacity: 1;
-    transform: translate(-50%, calc(-100% - 10px));
-  }
+  transform: translate(-50%, calc(-100% - 10px));
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+  @starting-style { opacity: 0; transform: translate(-50%, calc(-100% - 6px)); }
   b { display: block; font-weight: 600; }
   span { display: block; opacity: .75; }
-  span + span { margin-top: phi(-3); }
 }
 
 // Résumé rows: two parallel columns of the same kind of thing
 // (Work | Research, Degrees | Certifications). Publications, a section of
 // their own, lay out two-up on the same column gap.
 
-$col-gap: clamp(phi(2), 6vw, phi(3.5));
-
 .spread {
   display: grid;
-  gap: clamp(phi(2.5), 7vw, phi(3)) $col-gap;
-  margin-top: clamp(phi(2), 5.5vw, phi(3));
+  gap: var(--s-part) var(--col-gap);
+  margin-top: var(--s-part);
   @include up($lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -881,7 +881,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
     inset: 0 -#{phi(-.5)};
     background: var(--wash);
     opacity: 0;
-    transition: opacity .45s var(--ease);
+    transition: opacity var(--move);
     pointer-events: none;
   }
   &.is-lit::before { opacity: 1; }
@@ -890,7 +890,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: phi(-2.5) phi(-2);
+  gap: phi(-2) phi(-3);
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -903,8 +903,8 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
     background-size: 0 1px;
     background-repeat: no-repeat;
     background-position: 0 95%;
-    transition: background-size .25s var(--ease);
-    @include hover { &:hover { background-size: 100% 1px; } }
+    transition: background-size var(--move) var(--ease);
+    @include point { background-size: 100% 1px; }
   }
 }
 .entry__role {
@@ -927,6 +927,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   // One or two outcome phrases per bullet are bolded in _data/resume.yml;
   // 500 + --ink pulls the eye without competing with entry headings (600).
   strong { color: var(--ink); font-weight: 500; }
+  max-width: 65ch;
   margin-top: phi(0);
   color: var(--ink-2);
   text-wrap: pretty;
@@ -955,7 +956,7 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   @include up($lg) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: $col-gap;
+    column-gap: var(--col-gap);
   }
 }
 .pub {
@@ -973,14 +974,14 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
     opacity: 0;
     z-index: -1;
     pointer-events: none;
-    transition: opacity .16s var(--ease);
+    transition: opacity var(--fast);
   }
 }
 .pub__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: phi(-2.5) phi(-.5);
+  gap: phi(-2) phi(-.5);
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -994,14 +995,17 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: .15em;
+    text-underline-offset: .2em;
     text-decoration-color: transparent;
-    transition: text-decoration-color .22s var(--ease);
+    transition: text-decoration-color var(--fast);
   }
-  a::after { content: ""; position: absolute; inset: 0; }
+  // The whole row is the link, so the focus ring goes around the row.
+  a::after { content: ""; position: absolute; inset: 0 -#{phi(-.5)}; }
+  a:focus-visible { outline: 0; &::after { outline: 2px solid var(--signal); outline-offset: 3px; } }
 }
 .pub__sum {
-  margin-top: phi(-.5);
+  max-width: 65ch;
+  margin-top: phi(-1.5);
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -1009,26 +1013,28 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: phi(-2.5);
-  transition: color .2s;
-  .i { transition: transform .25s var(--ease); }
+  gap: phi(-3);
+  transition: color var(--fast);
+  .i { transition: transform var(--move) var(--ease); }
 }
 @include hover {
   .pub:hover {
     &::before { opacity: 1; }
     .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
-    .pub__title a { text-decoration-color: var(--line-2); }
+    .pub__title a { text-decoration-color: currentColor; }
   }
 }
 .pub:has(a:focus-visible) {
+  &::before { opacity: 1; }
   .pub__kind { color: var(--ink); .i { transform: translate(2px, -2px); } }
-  .pub__title a { text-decoration-color: var(--line-2); }
+  .pub__title a { text-decoration-color: currentColor; }
 }
 
 // Certifications
 
 .certs {
   list-style: none;
+  margin-top: phi(-1.5); // The first row shares a baseline with the first degree's dates.
   li:not(:last-child) { border-bottom: 1px solid var(--line); }
 }
 .cert {
@@ -1037,25 +1043,21 @@ $col-gap: clamp(phi(2), 6vw, phi(3.5));
   gap: phi(-3) phi(0);
   margin-inline: -#{phi(-.5)};
   padding: phi(0) phi(-.5);
-  transition: background-color .16s var(--ease);
+  transition: background-color var(--fast) var(--ease);
   &__name {
+    text-wrap: balance;
     font-weight: 500;
     color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .2em;
-    text-decoration-color: transparent;
-    transition: text-decoration-color .22s var(--ease), transform .24s var(--ease);
+    @include underline(transparent);
+    transition: text-decoration-color var(--fast);
   }
   &__pub { grid-row: 2; @include small; color: var(--muted); }
-  &__go { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); transition: color .2s, transform .25s var(--ease); }
-  @include hover {
-    &:hover { background-color: var(--hover); }
-    &:hover &__go { color: var(--ink); transform: translate(2px, -2px); }
-    &:hover &__name { text-decoration-color: var(--line-2); transform: translateX(3px); }
+  &__go { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--muted); transition: color var(--fast), transform var(--move) var(--ease); }
+  @include point {
+    background-color: var(--hover);
+    .cert__go { color: var(--ink); transform: translate(2px, -2px); }
+    .cert__name { text-decoration-color: currentColor; }
   }
-  &:focus-visible &__go { color: var(--ink); transform: translate(2px, -2px); }
-  &:focus-visible &__name { text-decoration-color: var(--line-2); transform: translateX(3px); }
 }
 
 @import "posts";

@@ -29,15 +29,15 @@ def verify_archive(site, expected_urls, title: nil)
   raise "Writing archive has missing or duplicate posts" unless urls.sort == expected_urls.uniq.sort
 
   not_found = Nokogiri::HTML5(File.read(File.join(site, "404.html")))
-  [writing.at_css("#cmdk-data"), not_found.at_css("[data-lost-pages]")].each do |script|
-    raise "Search data contains a raw HTML delimiter" if script.text.include?("<")
-  end
-  search = JSON.parse(writing.at_css("#cmdk-data").text).fetch("posts")
-  raise "Command menu is missing archive posts" unless search.map { |post| post.fetch("url") } == urls
-  suggestions = JSON.parse(not_found.at_css("[data-lost-pages]").text)
-  missing_suggestions = urls - suggestions.map { |page| page.fetch("u") }
+  search = writing.css('.cmdk [data-keys^="Writing"]')
+  raise "A post title became markup in the command menu" if search.any? { |row| row.at_css("span").element_children.any? }
+  raise "Command menu is missing archive posts" unless search.map { |row| row["href"] } == urls
+  json = not_found.at_css("[data-lost-pages]").text
+  raise "Search data contains a raw HTML delimiter" if json.include?("<")
+  suggestions = JSON.parse(json)
+  missing_suggestions = urls - suggestions.map { |_, url| url }
   raise "404 search is missing archive posts" unless missing_suggestions.empty?
-  if title && (search.none? { |post| post["label"] == title } || suggestions.none? { |page| page["t"] == title })
+  if title && (search.none? { |row| row.at_css("span").text == title } || suggestions.none? { |name,| name == title })
     raise "Search indexes changed the post title"
   end
   rows

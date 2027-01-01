@@ -1,0 +1,6 @@
+{%- comment -%}One link in the command menu. Params: label, url; optional: meta, keys (extra words to search).{%- endcomment -%}
+{%- assign start = include.url | slice: 0 -%}
+<a class="cmdk__item" role="option" id="cmdk-{% increment cmdk %}" tabindex="-1" aria-selected="false" href="{{ include.url | escape }}"{% if include.url contains "https:" %} target="_blank" rel="noopener"{% endif %} data-keys="{{ include.group }} {{ include.keys | remove: "*" | normalize_whitespace | escape }}"><span>{{ include.label | escape }}</span>
+  {%- if include.meta %} <span class="cmdk__meta">{{ include.meta | escape }}</span>{% endif -%}
+  {%- comment -%}Up-right leaves the site or opens a file; right stays.{%- endcomment -%}
+  <svg class="i cmdk__go" width="16" height="16" aria-hidden="true"><use href="#i-arrow-{% if start != "/" or include.url contains ".pdf" %}ur{% else %}r{% endif %}"/></svg></a>

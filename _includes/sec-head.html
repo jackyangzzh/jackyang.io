@@ -1,6 +1,6 @@
 <header class="sh">
   <h2 class="sh__title" id="{{ include.id }}">{{ include.title }}</h2>
   {%- if include.aux_url %}
-  <a class="sh__aux qlink" href="{{ include.aux_url | relative_url }}">{{ include.aux }}{% if include.aux_icon %} {% include icon.html name=include.aux_icon %}{% endif %}</a>
+  <a class="sh__aux qlink" href="{{ include.aux_url | relative_url }}">{{ include.aux }} {% assign aux_icon = include.aux_icon | default: "arrow-r" %}{% include icon.html name=aux_icon %}</a>
   {%- endif %}
 </header>

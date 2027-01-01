@@ -44,9 +44,9 @@ layout: base
         {%- capture meter -%}<span class="signal__meter"><i></i></span>{%- endcapture -%}
         {%- for turn in page.signal.turns %}
           {%- if turn.pause %}
-          <span class="signal__text is-gap" data-duration="{{ turn.pause }}">{{ meter }}{{ turn.text | escape }}</span>
+          <span class="signal__text is-gap" data-duration="{{ turn.pause }}" data-label="{{ turn.text | escape }}">{{ meter }}{{ turn.text | escape }}</span>
           {%- else %}
-          <span class="signal__text{% if turn.who == 'Agent' %} is-agent{% endif %}" data-duration="{{ turn.dur }}">
+          <span class="signal__text{% if turn.who == 'Agent' %} is-agent{% endif %}" data-duration="{{ turn.dur }}" data-label="{{ turn.who }}: {{ turn.text | escape }}{% if turn.booking %} {{ turn.booking | escape }}{% endif %}">
             <b>{{ turn.who | escape }}</b><q><span class="w">{{ turn.text | escape | replace: ' ', '</span> <span class="w">' }}</span>
             {%- if turn.booking %} <a class="signal__cta" href="{{ site.contact.schedule | escape }}" rel="noopener"><span class="w">{{ turn.booking | escape | replace: ' ', '</span> <span class="w">' }}</span></a>{% endif -%}
             </q>{{ meter }}</span>
@@ -119,22 +119,8 @@ layout: base
     structured data.)
     {%- endcomment %}
     <div class="spread">
-      <div class="block">
-        <h3 class="block__label label">Work</h3>
-        <ol class="entries">
-          {%- for job in r.work %}
-          {% include entry.html item=job %}
-          {%- endfor %}
-        </ol>
-      </div>
-      <div class="block">
-        <h3 class="block__label label">Research</h3>
-        <ol class="entries">
-          {%- for job in r.research %}
-          {% include entry.html item=job %}
-          {%- endfor %}
-        </ol>
-      </div>
+      {% include entries.html label="Work" items=r.work %}
+      {% include entries.html label="Research" items=r.research %}
     </div>
   </div>
 </section>
@@ -143,14 +129,7 @@ layout: base
   <div class="wrap">
     {% include sec-head.html title="Education" id="edu-title" %}
     <div class="spread">
-      <div class="block">
-        <h3 class="block__label label">Degrees</h3>
-        <ol class="entries">
-          {%- for ed in r.education %}
-          {% include entry.html item=ed %}
-          {%- endfor %}
-        </ol>
-      </div>
+      {% include entries.html label="Degrees" items=r.education %}
       <div class="block">
         <h3 class="block__label label">Certifications</h3>
         <ul class="certs">
@@ -173,7 +152,7 @@ layout: base
         <div class="pub__meta">
           {%- if pub.releaseDate %}<time datetime="{{ pub.releaseDate }}">{{ pub.releaseDate | date: "%Y" }}</time>{% else %}<span>{{ pub.status }}</span>{% endif %}
           <span class="pub__venue">{{ pub.publisher }}</span>
-          <span class="pub__kind" aria-hidden="true">{{ kind }} {% include icon.html name="arrow-ur" px="14" %}</span>
+          <span class="pub__kind" aria-hidden="true">{{ kind }} {% include icon.html name="arrow-ur" %}</span>
         </div>
         <h3 class="pub__title"><a href="{{ pub.website | relative_url }}" rel="noopener">{% include smart.html text=pub.name %}</a></h3>
         <p class="pub__sum">{% include smart.html text=pub.summary %}</p>

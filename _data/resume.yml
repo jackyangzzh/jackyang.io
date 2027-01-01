@@ -20,9 +20,9 @@ basics:
     - value: Millions
       text: >-
         of people used the shared UI framework and avatar tools (20+ languages) I built for [**Microsoft Mesh**](/projects/mesh-avatars/). Satya Nadella demonstrated my outfit picker at Microsoft Ignite.
-    - value: "45,775"
+    - value: "50K"
       text: >-
-        monthly users on [**FakeHaul**](/projects/fakehaul/) in December 2026. NBC’s *TODAY* featured me and the $0.00 store I built solo.
+        monthly users on [**FakeHaul**](/projects/fakehaul/) in December 2026, up 67% month over month. NBC’s *TODAY* featured me and the $0.00 store I built solo.
     - value: "100"
       text: >-
         of 1,373 head-to-head AI model comparisons flipped in my [**benchmark audit**](#publications), under review at NAACL SRW 2027.
@@ -128,7 +128,7 @@ projects:
     url: "https://fakehaul.com/"
     startDate: "2026-07-01"
     highlights:
-      - "Estimated monthly users grew from 29,984 in November to 45,775 in December 2026."
+      - "Estimated monthly users grew from 29,984 in November to 50K in December 2026, up 67% month over month. July had 828, so users grew 60× in five months."
       - "NBC’s *TODAY* featured me and FakeHaul. *The New York Times*, the BBC, *Fast Company*, and *Digital Trends* covered the store. NPR’s *The Indicator from Planet Money* newsletter mentioned it."
 
 education:
@@ -166,7 +166,7 @@ certifications:
 publications:
   - name: "When Test Suites Enter the Benchmark: An Audit of WMT19 and WMT20 Translation Scores"
     publisher: "NAACL SRW 2027"
-    status: "In Review"
+    status: "In review"
     website: "/assets/files/When-Test-Suites-Enter-the-Benchmark.pdf"
     summary: "I audited AI translation benchmarks and found that the choice of test sentences flipped the result in 100 of 1,373 head-to-head comparisons."
   - name: "Passive frequency conversion of ultraviolet images into the visible using perovskite nanocrystals"

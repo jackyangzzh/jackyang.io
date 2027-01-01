@@ -5,58 +5,52 @@
   text-wrap: pretty;
   min-width: 0;
 
-  > * + * { margin-top: phi(.5, 1em); }
+  > * + * { margin-top: phi(.5); }
 
-  // Text keeps a ~72-character measure; media use the full column.
+  // Text keeps a measure just under 65ch; media use the full column.
   > p, > ul, > ol, > h2, > h3, > h4, > blockquote, > .note, > table { max-width: phi(7.5); }
   > p:has(> img:only-child), > p:has(> video) { max-width: none; }
 
   h2 {
-    margin-top: phi(2, 1em);
+    margin-top: var(--s-section);
     font-weight: 600;
-    font-size: clamp(phi(1.5), 3.3vw, phi(2));
-    line-height: 1.04;
-    letter-spacing: -.03em;
+    font-size: var(--t-head);
+    line-height: $lh-title;
+    letter-spacing: -.02em;
     color: var(--ink);
     text-wrap: balance;
     scroll-margin-top: calc(var(--hd) + #{phi(1.5)});
-    + * { margin-top: phi(0, 1em); }
+    + * { margin-top: phi(0); }
   }
   > h2:first-child { margin-top: 0; }
   h3, h4 {
-    margin-top: phi(1.5, 1em);
-    font-size: phi(1);
+    margin-top: var(--s-block);
+    font-size: var(--t-title);
     font-weight: 600;
-    letter-spacing: -.01em;
-    line-height: phi(1.5) / phi(1);
+    letter-spacing: -.02em;
+    line-height: $lh-title;
     color: var(--ink);
     scroll-margin-top: calc(var(--hd) + #{phi(1.5)});
-    + * { margin-top: phi(-1, 1em); }
+    + * { margin-top: phi(-1); }
   }
-  h4 { font-size: phi(.5); line-height: $lh-lead; }
+  h4 { font-size: phi(0); letter-spacing: 0; line-height: $lh-small; }
 
   a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: .2em;
-    text-decoration-color: var(--line-2);
-    transition: text-decoration-color .2s;
-    @include hover { &:hover { text-decoration-color: var(--signal); } }
+    @include link;
   }
   strong { font-weight: 600; color: var(--ink); }
   em { font-style: italic; }
 
   ul, ol { padding-left: 0; list-style: none; }
-  li { position: relative; padding-left: phi(1, 1em); }
-  li + li { margin-top: phi(-1, 1em); }
+  li { position: relative; padding-left: phi(1); }
+  li + li { margin-top: phi(-1); }
   ul > li::before {
     content: "";
     position: absolute;
     left: .1em;
     // Half the line height: the dash sits on the first line's centre.
     top: $lh * .5em;
-    width: phi(-.5, 1em);
+    width: phi(-.5);
     height: 1px;
     background: var(--muted);
   }
@@ -66,41 +60,41 @@
     content: counter(item);
     position: absolute;
     left: 0;
-    top: phi(-3, 1em);
-    font-size: phi(-.5);
+    top: phi(-3);
+    @include small;
     color: var(--muted);
   }
 
   code {
     font-family: var(--f-code);
-    font-size: phi(-.5);
-    padding: .1em phi(-2, 1em);
+    font-size: $small; // Close to Archivo's x-height.
+    padding: 2px phi(-2);
     background: var(--bg-2);
     color: var(--ink);
   }
 
   blockquote {
-    padding-left: phi(.5, 1em);
+    padding-left: phi(.5);
     border-left: 2px solid var(--ink);
     font-weight: 500;
-    font-size: phi(1);
-    line-height: phi(1.5) / phi(1);
+    font-size: var(--t-title);
+    line-height: $lh-small;
     color: var(--ink);
   }
 
-  hr { border: 0; border-top: 1px solid var(--line-2); margin: phi(2.5, 1em) 0; }
+  hr { border: 0; border-top: 1px solid var(--line-2); margin: phi(2.5) 0; }
 
   img, video {
     width: 100%;
     height: auto;
     background: var(--bg-2);
   }
-  p > img:only-child { margin: phi(-1, 1em) 0; }
+  p > img:only-child { margin: phi(-1) 0; }
   video + video { margin-top: phi(0); }
-  > video, > p > video { margin-top: phi(1.5, 1em); }
+  > video, > p > video { margin-top: phi(1.5); }
 
-  figure { margin-top: phi(1.5, 1em); margin-bottom: phi(-3, 1em); }
-  figure + * { margin-top: phi(1.5, 1em); }
+  figure { margin-top: phi(1.5); margin-bottom: phi(-3); }
+  figure + :not(h2, h3) { margin-top: phi(1.5); }
   figcaption {
     margin-top: phi(-.5);
     @include small;
@@ -112,6 +106,7 @@
     width: 100%;
     border-collapse: collapse;
     @include small;
+    overflow-wrap: break-word; // Break a long word, never a short one in a narrow column.
     th, td { text-align: left; padding: phi(-1) phi(-.5) phi(-1) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { @include label; }
   }

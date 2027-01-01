@@ -32,6 +32,16 @@
   descent-override: 21.37%;
   line-gap-override: 0%;
 }
+// Titles (600): Arial Bold runs wider than Archivo, so it needs its own ratio.
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600;
+  size-adjust: 94.3%;
+  ascent-override: 93.1%;
+  descent-override: 22.27%;
+  line-gap-override: 0%;
+}
 // Match the advance of the condensed capitals when Archivo is unavailable.
 @font-face {
   font-family: "Archivo Fallback";
@@ -39,6 +49,9 @@
   font-stretch: 64%;
   font-weight: 800;
   size-adjust: 69%;
+  ascent-override: 127.24%;
+  descent-override: 30.43%;
+  line-gap-override: 0%;
 }
 
 // Reset
@@ -99,7 +112,7 @@ button { -webkit-user-select: none; user-select: none; }
 // With no hover and no tap flash, links answer the press itself on touch.
 // Standalone arrow links shrink instead (see .qlink).
 @media (hover: none), (pointer: coarse) {
-  a:active:not(.qlink) { opacity: .7; }
+  a:active:not(.qlink) { opacity: .75; }
 }
 kbd { font-family: var(--f-code); }
 [hidden] { display: none !important; }
@@ -130,7 +143,7 @@ kbd { font-family: var(--f-code); }
   color: var(--bg);
   @include small;
   transform: translateY(-200%);
-  transition: transform .2s var(--ease);
+  transition: transform var(--move) var(--ease);
   &:focus { transform: none; }
 }
 
@@ -146,7 +159,13 @@ kbd { font-family: var(--f-code); }
 .mono { font-variant-numeric: tabular-nums; }
 .label { @include label; }
 
-.i { flex: none; }
+// The markup's 16, 18 and 28 are fallbacks: in rem, icons grow with the text.
+.i { flex: none; width: 1rem; height: 1rem; }
+.i[width="18"] { width: 1.125rem; height: 1.125rem; }
+.i[width="28"] { width: 1.75rem; height: 1.75rem; }
+// Drawn smaller than the other marks in the same box.
+.i--medium { scale: 1.12; }
+.i--x { scale: 1.06; }
 // One widescreen frame for the project stills. Keep the actual case studies uncropped.
 .still { aspect-ratio: 2 / 1; }
 .still--mesh-avatars img { object-position: 50% 70%; }
@@ -187,8 +206,7 @@ kbd { font-family: var(--f-code); }
   display: inline-flex;
   align-items: center;
   gap: phi(-2);
-  font-size: .9375rem;
-  line-height: 1.4;
+  @include small;
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
@@ -197,36 +215,24 @@ kbd { font-family: var(--f-code); }
   background-repeat: no-repeat;
   background-position: 0 calc(100% - 1px);
   padding-bottom: 2px;
-  transition: background-size .25s var(--ease), color .2s, transform .16s var(--ease);
+  transition: background-size var(--move) var(--ease), color var(--fast), transform var(--fast) var(--ease);
   // A standalone action, so it answers a press like a button does.
   @include press;
-  .i { transition: transform .25s var(--ease); }
-  @include hover {
-    &:hover {
-      background-size: 100% 1px;
-      // The line stops short of a trailing icon.
-      &:has(.i) { background-size: calc(100% - #{phi(.5)}) 1px; }
-      [viewBox="0 0 16 16"] { transform: translate(2px, -2px); }
-    }
+  .i { transition: transform var(--move) var(--ease); }
+  // Directional arrows nudge along their own axis.
+  @include point {
+    background-size: 100% 1px;
+    // The line stops short of a trailing icon.
+    &:has(.i) { background-size: calc(100% - #{phi(.5)}) 1px; }
+    .i--arrow-ur { transform: translate(2px, -2px); }
+    .i--arrow-r { transform: translateX(3px); }
+    .i--arrow-l { transform: translateX(-3px); }
   }
 }
 // A trailing arrow's glyph stops short of its box; pull the box out so the
 // stroke, not the padding, meets the margin the row is aligned to.
-.qlink .i, .cert__go { margin-right: -4px; }
-.pub__kind .i { margin-right: -3px; }
-.entry__case .i { margin-right: -2px; }
-
-// Directional arrows nudge along their own axis.
-@include hover {
-  .qlink:hover .i--arrow-r { transform: translateX(3px); }
-  .qlink:hover .i--arrow-l { transform: translateX(-3px); }
-}
-.qlink:focus-visible {
-  .i--arrow-r { transform: translateX(3px); }
-  .i--arrow-l { transform: translateX(-3px); }
-  .i--arrow-ur { transform: translate(2px, -2px); }
-}
-
+.qlink .i, .pub__kind .i, .cert__go { margin-right: -4px; }
+.qlink .i--arrow-r { margin-right: -2px; }
 
 // Motion: first-screen entrance only (CSS); content below the fold never waits.
 
@@ -292,3 +298,13 @@ kbd { font-family: var(--f-code); }
   to { clip-path: circle(var(--vt-radius) at var(--vt-origin)); }
 }
 
+// Forced colours drop our backgrounds and shadows, so state and artwork need
+// lines. Text and links are recoloured for us; drawings are not.
+@media (forced-colors: active) {
+  svg {
+    --ink: CanvasText; --ink-2: CanvasText; --muted: CanvasText; --line: CanvasText; --line-2: CanvasText;
+    --bg: Canvas; --bg-2: Canvas; --bg-3: Canvas;
+  }
+  [aria-current], [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; }
+  .cmdk [aria-selected="true"], .tl__bar:not(:focus-visible) { outline: 1px solid; outline-offset: -1px; }
+}

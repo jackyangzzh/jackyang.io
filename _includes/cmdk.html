@@ -1,30 +1,58 @@
 {%- comment -%}
-Data for the ⌘K command menu (site.js builds the dialog on first open).
-Cached: it's the same on every page, so it's rendered once per build.
+The ⌘K command menu (commands.ts). Contact leads: it's what most visitors open
+the menu to find. Cached: it's the same on every page, so it's rendered once.
 {%- endcomment -%}
 {%- assign r = site.data.resume -%}
 {%- assign projects = site.projects | sort: "weight" -%}
 {%- assign jobs = r.work | concat: r.research -%}
-{%- capture commands -%}
-{
-  "pages": [{% for item in site.menu %}{ "label": {{ item.title | jsonify }}, "url": {{ item.url | relative_url | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],
-  "colophon": {{ '/colophon/' | relative_url | jsonify }},
-  "conversation": {{ '/#conversation' | relative_url | jsonify }},
-  "showreel": {{ '/#work' | relative_url | jsonify }},
-  "projects": [{% for p in projects %}{% capture yrs %}{% include years.html project=p %}{% endcapture %}{% capture meta %}{{ p.category | capitalize }}, {{ yrs | strip }}{% endcapture %}
-    { "label": {{ p.title | jsonify }}, "url": {{ p.url | relative_url | jsonify }}, "meta": {{ meta | jsonify }},
-      "keys": {{ p.description | append: ' ' | append: p.card_summary | append: ' ' | append: p.highlight.text | remove: "**" | remove: "*" | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}],
-  "experience": [{% for job in jobs %}
-    { "label": {{ job.heading | default: job.company | jsonify }},
-      "url": {{ job.short | slugify | prepend: '/#exp-' | relative_url | jsonify }},
-      "meta": {{ job.product | default: job.position | jsonify }},
-      "keys": {{ job.highlights | join: ' ' | append: ' ' | append: job.position | remove: "**" | remove: "*" | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}],
-  "publications": [{% for pub in r.publications %}{% capture meta %}{% if pub.releaseDate %}{{ pub.releaseDate | date: "%Y" }}{% else %}{{ pub.status }}{% endif %}{% endcapture %}{ "label": {{ pub.name | jsonify }}, "url": {{ pub.website | relative_url | jsonify }}, "meta": {{ meta | jsonify }}, "keys": {{ pub.publisher | append: " paper publication " | append: pub.summary | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],
-  "posts": [{% for post in site.data.medium_posts %}{ "label": {{ post.title | jsonify }}, "url": {{ post.url | jsonify }}, "meta": {{ post.date | date: "%b %Y" | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],
-  "profiles": [{% for p in r.basics.profiles %}{ "label": {{ p.network | jsonify }}, "url": {{ p.url | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %}],
-  "email": {{ site.contact.email | jsonify }},
-  "resume": {{ site.contact.resume | relative_url | jsonify }},
-  "schedule": {{ site.contact.schedule | jsonify }}
-}
-{%- endcapture -%}
-<script type="application/json" id="cmdk-data">{{ commands | replace: '<', '\u003c' }}</script>
+{%- assign mailto = site.contact.email | prepend: "mailto:" -%}
+<dialog class="cmdk" aria-label="Command menu">
+  <div class="cmdk__field">{% include icon.html name="search" px="18" %}<input class="cmdk__input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search the site"></div>
+  <div class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results">
+    <p class="cmdk__group" role="presentation">Contact</p>
+    {% include cmdk-item.html group="Contact" label="Book a 30-minute call" url=site.contact.schedule keys="calendly meeting schedule" %}
+    {% include cmdk-item.html group="Contact" label="Send an email" url=mailto meta=site.contact.email keys="contact mail" %}
+    <button type="button" class="cmdk__item" role="option" id="cmdk-{% increment cmdk %}" tabindex="-1" aria-selected="false" data-copy="{{ site.contact.email }}" data-keys="Contact mail"><span>Copy email address</span></button>
+    {% include cmdk-item.html group="Contact" label="Open résumé (PDF)" url=site.contact.resume keys="resume cv download" %}
+    <p class="cmdk__group" role="presentation">Pages</p>
+    {%- for item in site.menu %}
+    {% include cmdk-item.html group="Pages" label=item.title url=item.url %}
+    {%- endfor %}
+    {% include cmdk-item.html group="Pages" label="Showreel" url="/#work" keys="selected projects work video reel demo" %}
+    {% include cmdk-item.html group="Pages" label="Conversation waveform" url="/#conversation" keys="turn-taking timing pauses speaking demo" %}
+    {% include cmdk-item.html group="Pages" label="Colophon" url="/colophon/" keys="design colors palette akira donda amangiri typography font archivo" %}
+    <p class="cmdk__group" role="presentation">Projects</p>
+    {%- for p in projects %}
+    {%- capture meta %}{{ p.category | capitalize }}, {% include years.html project=p %}{% endcapture %}
+    {%- capture keys %}{{ p.description }} {{ p.card_summary }} {{ p.highlight.text }}{% endcapture %}
+    {% include cmdk-item.html group="Projects" label=p.title url=p.url meta=meta keys=keys %}
+    {%- endfor %}
+    <p class="cmdk__group" role="presentation">Experience</p>
+    {%- for job in jobs %}
+    {%- assign label = job.heading | default: job.company %}
+    {%- assign url = job.short | slugify | prepend: "/#exp-" %}
+    {%- assign meta = job.product | default: job.position %}
+    {%- capture keys %}{{ job.highlights | join: " " }} {{ job.position }}{% endcapture %}
+    {% include cmdk-item.html group="Experience" label=label url=url meta=meta keys=keys %}
+    {%- endfor %}
+    <p class="cmdk__group" role="presentation">Publications</p>
+    {%- for pub in r.publications %}
+    {%- assign meta = pub.releaseDate | date: "%Y" | default: pub.status %}
+    {%- capture keys %}{{ pub.publisher }} paper publication {{ pub.summary }}{% endcapture %}
+    {% include cmdk-item.html group="Publications" label=pub.name url=pub.website meta=meta keys=keys %}
+    {%- endfor %}
+    <p class="cmdk__group" role="presentation">Writing</p>
+    {%- for post in site.data.medium_posts %}
+    {%- assign meta = post.date | date: "%b %Y" %}
+    {% include cmdk-item.html group="Writing" label=post.title url=post.url meta=meta %}
+    {%- endfor %}
+    <p class="cmdk__group" role="presentation">Actions</p>
+    <button type="button" class="cmdk__item" role="option" id="cmdk-{% increment cmdk %}" tabindex="-1" aria-selected="false" data-theme-command data-keys="Actions theme dark light mode toggle"><span>Switch theme</span></button>
+    <p class="cmdk__group" role="presentation">Profiles</p>
+    {%- for p in r.basics.profiles %}
+    {% include cmdk-item.html group="Profiles" label=p.network url=p.url %}
+    {%- endfor %}
+  </div>
+  <p class="sr-only" aria-live="polite"></p>
+  <div class="cmdk__foot"><span><kbd>↑↓</kbd> Move</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></div>
+</dialog>

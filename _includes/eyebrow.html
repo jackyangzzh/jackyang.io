@@ -1,2 +1,1 @@
-{%- assign p = include.project -%}
-<span class="eyebrow">{% capture yrs %}{% include years.html project=p %}{% endcapture %}{{ p.category | capitalize }}, {{ yrs | strip }}</span>
+<span class="eyebrow">{{ include.project.category | capitalize }}, {% include years.html project=include.project %}</span>

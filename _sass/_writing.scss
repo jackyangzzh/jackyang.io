@@ -6,8 +6,8 @@
 // A W has no side bearing to pull back over the margin.
 .phead__title { margin-left: 0; }
 
-.writing { padding-top: clamp(phi(0), 3vw, phi(1.5)); }
-.year + .year { margin-top: clamp(phi(2), 6vw, phi(3)); }
+.writing { padding-top: var(--s-row); }
+.year + .year { margin-top: var(--s-part); }
 .year__label {
   @include title;
   font-variant-numeric: tabular-nums;
@@ -25,11 +25,12 @@
     align-self: start;
     margin-top: phi(1);
     @include display;
-    font-size: clamp(phi(1.5), 4vw, phi(2.5));
+    font-size: var(--t-head);
   }
-  .post__link { grid-template-columns: minmax(0, 1fr) 24%; }
-  .post__meta { flex-direction: row; justify-content: start; align-items: center; padding: 0; }
+  // Spare height beside a tall thumbnail goes below the text, not above the title.
+  .post__link { grid-template: auto 1fr / minmax(0, 1fr) 24%; }
+  .post__meta { flex-direction: row; justify-content: start; align-items: center; }
   .post__main { grid-column: 1; }
   .post__thumb { grid-area: 1 / 2 / span 2; }
 }
-.writing__empty { color: var(--ink-2); }
+.writing__empty { color: var(--ink-2); a { @include link; } }

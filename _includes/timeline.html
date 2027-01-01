@@ -1,8 +1,8 @@
 {%- comment -%}
 The multitrack career timeline on the home page: one lane per kind of role,
 bars placed by date, a playhead at "now". Everything is positioned here at
-build time, so it renders without JavaScript; home.js adds the tooltip,
-label fitting and the link to the entries below.
+build time, as a share of the range from 0 to 100, so it renders without
+JavaScript; timeline.ts moves "now" to today and adds the tooltip.
 
 The time range follows the data: from just before the earliest start to just
 after the latest end (or today, whichever is later).
@@ -10,17 +10,8 @@ after the latest end (or today, whichever is later).
 {%- assign r = site.data.resume -%}
 {%- assign now = site.time | date: "%s" | plus: 0 -%}
 {%- assign all = r.work | concat: r.research | concat: r.education -%}
-{%- assign min_s = now -%}
-{%- assign max_e = now -%}
-{%- for it in all -%}
-  {%- if it.startDate == nil or it.startDate == "" -%}{%- continue -%}{%- endif -%}
-  {%- assign s = it.startDate | date: "%s" | plus: 0 -%}
-  {%- if s < min_s -%}{%- assign min_s = s -%}{%- endif -%}
-  {%- if it.endDate and it.endDate != "" -%}
-    {%- assign e = it.endDate | date: "%s" | plus: 0 -%}
-    {%- if e > max_e -%}{%- assign max_e = e -%}{%- endif -%}
-  {%- endif -%}
-{%- endfor -%}
+{%- assign min_s = all | map: "startDate" | sort | first | date: "%s" | plus: 0 -%}
+{%- assign max_e = all | map: "endDate" | sort | last | date: "%s" | plus: 0 | at_least: now -%}
 {%- assign pad = 5184000 -%}{%- comment -%}60 days{%- endcomment -%}
 {%- assign t0 = min_s | minus: pad -%}
 {%- assign t1 = max_e | plus: pad -%}
@@ -29,14 +20,14 @@ after the latest end (or today, whichever is later).
 {%- assign y1 = t1 | date: "%Y" | plus: 0 -%}
 {%- assign now_l = now | minus: t0 | times: 100.0 | divided_by: span | round: 3 -%}
 
-<figure class="tl" data-tl data-t0="{{ t0 }}" data-span="{{ span }}" style="--now: {{ now_l }}%">
+<figure class="tl" data-tl data-t0="{{ t0 }}" data-span="{{ span }}" style="--now: {{ now_l }}">
   <div class="tl__scroll" data-tl-scroll>
     <div class="tl__chart">
       <div class="tl__grid" aria-hidden="true">
         {%- for y in (y0..y1) -%}
         {%- capture jan -%}{{ y }}-01-01{%- endcapture -%}
         {%- assign yl = jan | date: "%s" | plus: 0 | minus: t0 | times: 100.0 | divided_by: span | round: 3 %}
-        <span class="tl__tick" style="--l: {{ yl }}%"><span>{{ y }}</span></span>
+        <span class="tl__tick" style="--l: {{ yl }}"><span>{{ y }}</span></span>
         {%- endfor %}
       </div>
 
@@ -52,7 +43,6 @@ after the latest end (or today, whichever is later).
   <figcaption class="tl__cap">
     <span><i class="tl__key tl__key--now" aria-hidden="true"></i>Current role</span>
     <span><i class="tl__key tl__key--future" aria-hidden="true"></i>Expected</span>
-    <span class="tl__more">Scroll for earlier years</span>
   </figcaption>
-  <div class="tl__tip" data-tl-tip aria-hidden="true" hidden></div>
+  <div class="tl__tip" data-tl-tip aria-hidden="true" hidden><b></b><span></span><span></span></div>
 </figure>

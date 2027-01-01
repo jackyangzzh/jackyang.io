@@ -1,0 +1,8 @@
+<div class="block">
+  <h3 class="block__label label">{{ include.label }}</h3>
+  <ol class="entries">
+    {%- for item in include.items %}
+    {% include entry.html item=item %}
+    {%- endfor %}
+  </ol>
+</div>

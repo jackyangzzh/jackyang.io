@@ -26,17 +26,22 @@
     "build": "bundle exec jekyll build && npm run minify:js",
     "build:prod": "JEKYLL_ENV=production npm run build",
     "dev": "npm run build:prod && node --test _tests/regressions.test.cjs",
-    "test": "npm run build:prod && node --test --test-concurrency=2 _tests/browser-suite.cjs _tests/site.test.cjs",
-    "minify:js": "esbuild assets/js/*.js --bundle --format=esm --minify --outdir=_site/assets/js --log-level=warning",
+    "lint": "tsc && oxlint . --deny-warnings",
+    "test": "npm run lint && npm run build:prod && node --test --test-concurrency=2 _tests/browser-suite.cjs _tests/site.test.cjs",
+    "minify:js": "esbuild _js/site.ts _js/home.ts _js/project.ts _js/projects.ts --bundle --format=esm --minify --outdir=_site/assets/js --log-level=warning",
     "lighthouse:mobile": "start-server-and-test 'http-server _site -p 4001 -c-1 --silent' http://localhost:4001 'mkdir -p ./.lighthouse && lighthouse http://localhost:4001/ --only-categories=performance --output=html --output=json --output-path=./.lighthouse/mobile --chrome-flags=\"--headless=new\" --quiet'",
     "lighthouse:desktop": "start-server-and-test 'http-server _site -p 4001 -c-1 --silent' http://localhost:4001 'mkdir -p ./.lighthouse && lighthouse http://localhost:4001/ --preset=desktop --only-categories=performance --output=html --output=json --output-path=./.lighthouse/desktop --chrome-flags=\"--headless=new\" --quiet'",
     "lighthouse": "npm run build:prod && npm run lighthouse:mobile && npm run lighthouse:desktop"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.4.0",
     "esbuild": "^0.25.10",
     "http-server": "^14.1.1",
     "lighthouse": "^13.8.0",
+    "oxlint": "^1.100.0",
     "puppeteer-core": "^26.1.0",
-    "start-server-and-test": "^2.0.13"
+    "start-server-and-test": "^2.0.13",
+    "tsrs": "^7.1.1",
+    "typescript": "^7.1.2"
   }
 }

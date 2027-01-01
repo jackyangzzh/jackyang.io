@@ -1,14 +1,14 @@
 // Generic page
 
 .page {
-  padding-top: clamp(phi(2), 6vw, phi(3));
+  padding-top: var(--s-block);
   .prose { max-width: phi(8); }
 }
 .page__title {
   @include display;
-  font-size: clamp(phi(2), 8vw, phi(3.5));
-  line-height: .95;
-  margin-bottom: clamp(phi(1.5), 4vw, phi(2));
+  font-size: min(18vw, var(--t-page));
+  margin-left: -.03em;
+  margin-bottom: var(--s-block);
 }
 
 @import "prose";

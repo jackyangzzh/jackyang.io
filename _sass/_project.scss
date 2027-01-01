@@ -2,22 +2,17 @@
 
 // Case study
 
-.cs__head { padding-top: clamp(phi(.5), 4vw, phi(2)); }
+.cs__head { padding-top: var(--s-row); }
 .cs__back {
   color: var(--muted);
   background-position: right calc(100% - 1px);
   .i { margin-right: 0; margin-left: -3px; }
-  @include hover {
-    &:hover {
-      color: var(--ink);
-    }
-  }
+  @include point { color: var(--ink); }
 }
 .cs__title {
-  margin-top: clamp(phi(0), 2.5vw, phi(1));
+  margin-top: phi(.5);
   @include display;
-  font-size: clamp(#{"min(17.8vw, #{phi(2.5)})"}, 9vw, phi(4.5));
-  line-height: .9;
+  font-size: min(18vw, var(--t-page));
   max-width: 18ch;
   text-wrap: balance;
   margin-left: -.03em;
@@ -25,13 +20,12 @@
 .cs__intro {
   display: grid;
   gap: phi(1.5) var(--gap);
-  margin-top: clamp(phi(.5), 3vw, phi(2));
+  margin-top: var(--s-row);
   @include up($md) { @include golden; }
 }
 .cs__lede {
-  font-size: clamp(phi(.5), 1.85vw, phi(1));
-  line-height: $lh-lead;
-  letter-spacing: -.005em;
+  font-size: var(--t-title);
+  line-height: $lh-small;
   color: var(--ink);
   text-wrap: pretty;
   @include up($md) { grid-column: 1 / span 3; }
@@ -45,22 +39,19 @@
   margin-top: phi(-1);
   font-size: phi(0);
   font-weight: 600;
-  letter-spacing: normal;
-  line-height: $lh-lead;
-  text-decoration: underline;
-  text-decoration-color: var(--line-2);
-  text-underline-offset: .22em;
-  transition: text-decoration-color .2s;
+  line-height: $lh-small;
+  @include underline;
+  transition: text-decoration-color var(--fast);
   .i {
     align-self: flex-start;
     margin-top: 2px;
+    margin-left: -4px;
     transform: rotate(90deg);
-    color: var(--signal-text);
-    transition: transform .25s var(--ease);
+    transition: transform var(--move) var(--ease);
   }
-  @include hover {
-    &:hover { text-decoration-color: var(--signal); }
-    &:hover .i { transform: translateY(3px) rotate(90deg); }
+  @include point {
+    text-decoration-color: currentColor;
+    .i { transform: translateY(3px) rotate(90deg); }
   }
 }
 .cs__meta {
@@ -72,7 +63,7 @@
   border-top: 1px solid var(--line-2);
   @include up($md) { grid-column: 4 / -1; }
   dd { margin-top: phi(-3); font-weight: 500; }
-  ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-2.5) phi(.5); }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-2) phi(.5); }
 }
 .cs__links {
   grid-column: 1 / -1;
@@ -80,7 +71,7 @@
   @media (pointer: coarse) { ul { row-gap: phi(0); } }
 }
 
-.cs__hero { margin-top: clamp(phi(1.5), 4.5vw, phi(2.5)); }
+.cs__hero { margin-top: var(--s-block); }
 .cs__frame {
   position: relative;
   overflow: hidden;
@@ -95,7 +86,7 @@
 .cs__hero--inset .cs__frame {
   display: grid;
   place-items: center;
-  padding: clamp(phi(.5), 5vw, phi(3)) clamp(phi(0), 4vw, phi(2));
+  padding: var(--s-part) var(--s-block);
   > * {
     width: 100%;
     max-width: var(--inset, phi(7.5));
@@ -115,7 +106,7 @@
 .cs__body {
   display: grid;
   gap: var(--gap);
-  padding-top: clamp(phi(2), 6vw, phi(3.5));
+  padding-top: var(--s-part);
   @include up($lg) { @include golden; }
 }
 .toc {
@@ -138,13 +129,12 @@
   a {
     display: block;
     padding: phi(-2) 0 phi(-2) phi(0);
-    font-size: .9375rem;
-    line-height: 1.4;
+    @include small;
+    text-wrap: balance;
     color: var(--muted);
-    transition: color .25s, box-shadow .22s var(--ease), transform .2s var(--ease);
+    transition: color var(--fast), box-shadow var(--move) var(--ease), transform var(--move) var(--ease);
     &[aria-current] { color: var(--ink); box-shadow: inset 2px 0 var(--ink); }
-    @include hover { &:hover { color: var(--ink); @include up($lg) { transform: translateX(2px); } } }
-    &:focus-visible { color: var(--ink); @include up($lg) { transform: translateX(2px); } }
+    @include point { color: var(--ink); @include up($lg) { transform: translateX(3px); } }
   }
 }
 @include down($lg) {
@@ -183,9 +173,11 @@
       white-space: nowrap;
       text-align: left;
     }
-    .i { transform: rotate(90deg); transition: transform .22s var(--ease); }
+    .i { margin-right: -3px; transform: rotate(90deg); transition: transform var(--move) var(--ease); }
     &[aria-expanded="true"] .i { transform: rotate(-90deg); }
     &[aria-expanded="false"] + .toc__list { display: none; }
+    // Opens like the command menu, and closes at once.
+    &[aria-expanded="true"] + .toc__list { animation: cmdk-in .13s var(--ease) both; }
   }
   .toc__list {
     position: absolute;
@@ -218,25 +210,24 @@
 
 // Next project
 
-.next { margin-top: clamp(phi(3), 10vw, phi(4.5)); }
+.next { margin-top: var(--s-page); }
 .next__link {
   display: grid;
   gap: phi(.5) var(--gap);
   padding-top: phi(.5);
   border-top: 1px solid var(--line-2);
   align-items: end;
-  transition: border-top-color .25s var(--ease);
+  transition: border-top-color var(--fast);
   @include up($md) { @include golden; }
 }
 .next__text { @include up($md) { grid-column: 1 / span 3; } }
 .next__title {
   display: block;
-  margin: phi(0) 0 phi(0);
+  margin: phi(0) 0 phi(0) -.03em;
   @include display;
-  font-size: clamp(#{"min(17.8vw, #{phi(2)})"}, 7.5vw, phi(4));
-  line-height: .92;
+  font-size: var(--t-section);
   text-wrap: balance;
-  transition: transform .25s var(--ease);
+  transition: transform var(--move) var(--ease);
 }
 .next__media {
   position: relative;
@@ -250,20 +241,16 @@
     inset: 0;
     box-shadow: inset 0 0 0 1px var(--line);
     pointer-events: none;
-    transition: box-shadow .25s var(--ease);
+    transition: box-shadow var(--fast);
   }
   img { width: 100%; height: 100%; object-fit: cover; }
 }
-@include hover {
-  .next__link:hover {
+.next__link {
+  @include point {
     border-top-color: var(--ink);
-    .next__title { transform: translateX(4px); }
+    .next__title { transform: translateX(3px); }
     .next__media::after { box-shadow: inset 0 0 0 1px var(--line-2); }
   }
-}
-.next__link:focus-visible {
-  border-top-color: var(--ink);
-  .next__title { transform: translateX(4px); }
 }
 
 @import "prose";
@@ -273,34 +260,6 @@
   max-width: 600px;
   margin-right: 0;
 }
-
-// Silent demo loops: a quiet Play/Pause in the corner instead of the native bar.
-// It shows on hover or focus, while paused, and always on touch screens.
-.loop {
-  position: relative;
-  video { cursor: pointer; }
-}
-.loop__btn {
-  position: absolute;
-  right: phi(-1);
-  bottom: phi(-1);
-  padding: phi(-2.5) phi(-1);
-  background: rgba(14, 14, 13, .7);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  @include small;
-  opacity: 0;
-  transform: scale(.92);
-  transition: opacity .2s var(--ease), background-color .2s, transform .2s var(--ease);
-  @include hover { &:hover { background: rgba(14, 14, 13, .9); } }
-  @include press;
-  &::before { content: ""; position: absolute; inset: -6px; }
-}
-.loop:hover .loop__btn,
-.loop.is-paused .loop__btn,
-.loop__btn:focus-visible { opacity: 1; transform: none; }
-@media (hover: none) { .loop__btn { opacity: 1; transform: none; } }
 
 // Keep eye labels aligned with the two halves without covering the footage.
 .eye-comparison {
@@ -314,7 +273,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   @include small;
   font-weight: 500;
-  line-height: $lh-label;
   text-align: center;
   span { padding: phi(-1) phi(-1.5); color: #8fc5f3; }
   span + span { border-left: 1px solid #34414f; color: #efb17f; }
@@ -344,10 +302,12 @@
   dd {
     order: -1;
     align-self: end;
-    font-size: clamp($small, 4.4cqi, phi(1));
+    font-size: $small;
+    @container (min-width: 30rem) { font-size: phi(.5); }
+    @container (min-width: 40rem) { font-size: phi(1); }
     @container (max-width: 21rem) { font-stretch: 80%; }
     font-weight: 600;
-    line-height: $lh-label;
+    line-height: $lh-title;
     letter-spacing: -.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
@@ -356,7 +316,7 @@
       display: block;
       width: phi(3);
       max-width: 80%;
-      height: calc(var(--v) / 45775 * var(--plot));
+      height: calc(var(--v) / 50000 * var(--plot));
       margin-top: phi(-2);
       background: var(--ink);
     }
@@ -380,14 +340,14 @@
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #0E0E0D;
-  color: #fff;
+  background: #000;
+  color: var(--on-media);
   isolation: isolate;
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: opacity .4s;
+    transition: opacity var(--move);
   }
   &::after {
     content: "";
@@ -397,31 +357,27 @@
     background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, .3) 70%, rgba(0, 0, 0, .78));
     pointer-events: none;
   }
-  @include hover {
-    &:hover .video__play { transform: translate(-50%, -50%) scale(1.07); }
-  }
-  &:active .video__play { transform: translate(-50%, -50%) scale(.94); transition-duration: .16s; }
+  @include point { .video__play { background: var(--scrim-2); } }
+  &:active .video__play { transform: translate(-50%, -50%) scale(.97); }
 }
-.prose a.video__poster { text-decoration: none; color: #fff; }
+.prose a.video__poster { text-decoration: none; color: var(--on-media); }
 .video__play {
   position: absolute;
   z-index: 2;
   left: 50%;
   top: 50%;
-  width: clamp(phi(2), 14vw, phi(3));
+  width: phi(2);
+  @include up($md) { width: phi(3); }
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(14, 14, 13, .55);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   transform: translate(-50%, -50%);
-  transition: transform .25s var(--ease), background-color .3s;
-  .i { margin-left: 3px; }
+  transition: transform var(--fast) var(--ease), background-color var(--fast);
 }
-@include hover { .video__poster:hover .video__play { background: var(--signal); } }
 .video__meta {
   position: absolute;
   z-index: 2;
@@ -429,7 +385,6 @@
   right: phi(0);
   bottom: phi(-.5);
   @include small;
-  line-height: $lh-label;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
 }
 // When enlarged text no longer fits under Play, keep the title below the image.
@@ -445,9 +400,9 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  // project.js puts the poster behind the player, which fades in once loaded.
+  // project.ts puts the poster behind the player, which fades in once loaded.
   background: #000 center / cover;
-  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity var(--move); }
   &.is-ready iframe { opacity: 1; }
 }
 
@@ -468,15 +423,8 @@
   background: var(--bg);
   color: var(--ink-2);
   text-decoration: none;
-  transition: border-color .2s, background-color .16s var(--ease);
-  @include hover {
-    &:hover {
-      border-color: var(--ink);
-      background: var(--hover);
-      .press-source .i { color: var(--ink); transform: translate(2px, -2px); }
-    }
-  }
-  &:focus-visible {
+  transition: border-color var(--fast), background-color var(--fast);
+  @include point {
     border-color: var(--ink);
     background: var(--hover);
     .press-source .i { color: var(--ink); transform: translate(2px, -2px); }
@@ -484,14 +432,14 @@
 }
 .press-source {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: phi(-1);
   font-weight: 600;
-  font-size: phi(1);
-  line-height: 1.08;
-  letter-spacing: -.01em;
+  font-size: var(--t-title);
+  line-height: $lh-title;
+  letter-spacing: -.02em;
   color: var(--ink);
-  .i { color: var(--muted); transition: color .2s, transform .25s var(--ease); }
+  .i { height: 1lh; color: var(--muted); transition: color var(--fast), transform var(--move) var(--ease); }
 }
-.press-quote { flex: 1; }
+.press-quote { flex: 1; text-wrap: balance; }

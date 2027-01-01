@@ -6,7 +6,7 @@ highlight:
   text: Featured on NBC’s TODAY and covered by The New York Times and the BBC
   target: press-coverage
 card_summary: >
-  NBC’s *TODAY* featured me and my $0.00 store. It reached 45,775 monthly users in December 2026.
+  NBC’s *TODAY* featured me and my $0.00 store. It reached 50K monthly users in December 2026.
 description: >
   I built a store where every checkout ends at $0.00. While I sleep, an AI agent shops there and sends me screenshots of what went wrong.
 date: '2026-07-01'
@@ -36,10 +36,10 @@ links:
     url: https://jackyangzzh.medium.com/i-built-a-fake-shopping-app-nothing-ships-it-might-be-the-most-useful-thing-ive-made-220919e6b6ce
 
 ---
-- **What:** 2,026 fictional products from 84 sellers. Nothing ships and nobody pays.
+- **What:** 2,000+ fictional products from 84 sellers. Nothing ships and nobody pays.
 - **My role:** I designed, built, and launched FakeHaul on my own.
 - **Stack:** Next.js, React, TypeScript, Zustand, Sharp, FLUX.2-pro, DeepSeek, Railway, Cloudflare
-- **Results:** Monthly users grew 17.4× from July to September 2026, reaching 45,775 monthly users in December (up from 29,984 in November).
+- **Results:** Grew 60× in five months, from 828 monthly users in July 2026 to 50K in December. December was up 67% month over month.
 - **Cost:** $205 over the first two months ($120 for subscriptions including Vercel, $70 for images, and $15 for the domain); now $5–$10/month on Railway.
 {:.note title="At a glance"}
 
@@ -134,9 +134,9 @@ The [Product Hunt](https://www.producthunt.com/products/fakehaul) launch was qui
     <div style="--v: 14375"><dt>Sep</dt><dd>14,375</dd></div>
     <div class="estimate" style="--v: 22180"><dt>Oct (est.)</dt><dd>22,180</dd></div>
     <div style="--v: 29984"><dt>Nov</dt><dd>29,984</dd></div>
-    <div style="--v: 45775"><dt>Dec</dt><dd>45,775</dd></div>
+    <div style="--v: 50000"><dt>Dec</dt><dd>50,000</dd></div>
   </dl>
-  <figcaption>Monthly users are estimated from visitor counts. October (dotted) is the midpoint estimate between September and November. The move from Vercel to Railway left a gap in tracking.</figcaption>
+  <figcaption>Monthly users are estimated from visitor counts. October (dotted) is the midpoint estimate between September and November. The move from Vercel to Railway left a gap in tracking. December is a 30-day count of 48,570, scaled to 31 days and rounded.</figcaption>
 </figure>
 
 I was the only person spending money on FakeHaul. Moving from Vercel to Railway **cut my monthly bill from about $40 to between $5 and $10**. I kept the same domain so nobody lost their cart.
@@ -151,7 +151,7 @@ I [asked a caregiver on r/dementia](https://www.reddit.com/r/dementia/comments/1
 I used the listing generator to stock the vintage section and added a setting for larger buttons and text. I **shipped both in under two hours** and wrote back that day.
 
 <figure>
-  <img style="display:block;width:100%;max-width:600px;height:auto;margin-inline:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
+  <img style="display:block;width:100%;max-width:600px;height:auto" src="/assets/img/projects/fakehaul/community-feedback.webp" srcset="/assets/img/projects/fakehaul/community-feedback-720.webp 720w, /assets/img/projects/fakehaul/community-feedback.webp 1050w" sizes="(min-width: 40em) 600px, calc(100vw - 2.75rem)" alt="The shipped Vintage section and accessibility control." width="1050" height="1080" loading="lazy" decoding="async">
   <figcaption>Vintage &amp; Collectibles and an accessibility mode with larger buttons, text, and spacing.</figcaption>
 </figure>
 
@@ -160,7 +160,7 @@ FakeHaul isn't a care tool. I haven't tested it with people living with dementia
 
 I could've added a thousand more products and still missed the bigger buttons.
 
-*Of the 2,026 products on [FakeHaul](https://fakehaul.com/), I prompted exactly one myself. Search for "love" and you'll meet my dogs, the only two reviewers I can personally vouch for.*
+*Of the 2,000+ products on [FakeHaul](https://fakehaul.com/), I prompted exactly one myself. Search for "love" and you'll meet my dogs, the only two reviewers I can personally vouch for.*
 
 ## Press coverage
 

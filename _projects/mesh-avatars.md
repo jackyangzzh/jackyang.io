@@ -107,7 +107,7 @@ The real differences show up in the details. A mouse can hover before clicking, 
 
 ## Sharing a 13.9 ms frame
 
-Microsoft's [2024 Mesh performance guidance](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/develop/debug-and-optimize-performance/performance-guidelines.md) targeted **72 fps on Quest**, which leaves about **13.9 milliseconds for an entire frame**. The avatars never had that time to themselves. They shared it with the environment, the UI, and everyone else in the room.
+Microsoft's [2024 Mesh performance guidance](https://github.com/MicrosoftDocs/mesh-docs/blob/d5976881449234d9a9f436a6b51d92e82cae097d/mesh/develop/debug-and-optimize-performance/performance-guidelines.md) targeted **72&nbsp;fps on Quest**, which leaves about **13.9 milliseconds for an entire frame**. The avatars never had that time to themselves. They shared it with the environment, the UI, and everyone else in the room.
 
 I was a **key contributor to the avatar rendering and performance pipeline**. I profiled CPU and GPU frame times across HoloLens, Quest, web, and desktop, and worked on **level-of-detail switching and GPU instancing**. Where the time goes depends on the bottleneck. On the CPU, it's animation, scene updates, and draw submission. On the GPU, it's geometry, skinning, shading, and stereo rendering. Memory matters too, especially the moment when old and new assets overlap during a load. That is why a scene can run smoothly at idle and still hitch when someone joins or swaps an outfit.
 

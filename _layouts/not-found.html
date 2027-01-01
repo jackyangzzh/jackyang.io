@@ -35,61 +35,59 @@ complete before the first paint: nothing is added to the page afterwards.
   </ol>
 
   {%- capture pages -%}
-  [{ "t": "home", "u": {{ '/' | relative_url | jsonify }}, "k": "home" },
-   { "t": "About me", "u": {{ '/#about' | relative_url | jsonify }}, "k": "about jack yang" },
-   { "t": "Experience", "u": {{ '/#experience' | relative_url | jsonify }}, "k": "experience work career timeline" },
-   { "t": "Projects", "u": {{ '/projects/' | relative_url | jsonify }}, "k": "projects portfolio work" },
-   { "t": "Writing", "u": {{ '/writing/' | relative_url | jsonify }}, "k": "writing blog blogs posts articles" },
-   { "t": "my résumé", "u": {{ site.contact.resume | relative_url | jsonify }}, "k": "resume cv" }
-   {%- for p in site.projects %}, { "t": {{ p.title | jsonify }}, "u": {{ p.url | relative_url | jsonify }}, "k": {{ p.url | split: "/" | last | append: " " | append: p.title | jsonify }} }{% endfor %}
-   {%- for post in site.data.medium_posts %}, { "t": {{ post.title | jsonify }}, "u": {{ post.url | jsonify }}, "k": {{ post.title | jsonify }} }{% endfor %}]
+  [["home", {{ '/' | relative_url | jsonify }}, "home"],
+   ["About me", {{ '/#about' | relative_url | jsonify }}, "about jack yang"],
+   ["Experience", {{ '/#experience' | relative_url | jsonify }}, "experience work career timeline"],
+   ["Projects", {{ '/projects/' | relative_url | jsonify }}, "projects portfolio work"],
+   ["Writing", {{ '/writing/' | relative_url | jsonify }}, "writing blog blogs posts articles"],
+   ["my résumé", {{ site.contact.resume | relative_url | jsonify }}, "resume cv"]
+   {%- for p in site.projects %}, [{{ p.title | jsonify }}, {{ p.url | relative_url | jsonify }}, {{ p.url | split: "/" | last | append: " " | append: p.title | jsonify }}]{% endfor %}
+   {%- for post in site.data.medium_posts %}, [{{ post.title | jsonify }}, {{ post.url | jsonify }}, {{ post.title | jsonify }}]{% endfor %}]
   {%- endcapture %}
   <script type="application/json" data-lost-pages>{{ pages | replace: '<', '\u003c' | strip_newlines }}</script>
   <script>
-  (function () {
-    var d = document, el = d.querySelector("[data-lost]");
-    var line = d.querySelector(".lost__line");
-    var pulse = line.querySelector(".lost__pulse");
-    function wake() {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      pulse.animate([
-        { transform: "scaleY(0)" },
-        { transform: "scaleY(1)", offset: .32 },
-        { transform: "scaleY(0)" }
-      ], { duration: 280, easing: "ease-out" });
-    }
-    line.addEventListener("pointerenter", wake);
-    el.addEventListener("focusin", wake);
-    if (/\/404(\.html)?$/.test(location.pathname)) return;
-    var $ = function (s) { return el.querySelector(s); };
-    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  {
+    const $ = selector => document.querySelector(selector);
+    const pages = JSON.parse($("[data-lost-pages]").textContent);
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const wake = () => still.matches || $(".lost__pulse").animate(
+      { transform: ["scaleY(0)", "scaleY(1)", "scaleY(0)"], offset: [0, .32, 1] }, { duration: 280, easing: "ease-out" });
+    $(".lost__line").addEventListener("pointerenter", wake);
+    $("[data-lost]").addEventListener("focusin", wake);
+
     // Words a path or title shares with others are noise: section names, ids, years.
-    var STOP = ["blog", "blogs", "projects", "project", "posts", "post", "html", "index", "the", "and", "for", "my"];
-    var words = function (s) {
-      return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/)
-        .filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0 && !/^\d+$/.test(w) && !/^[0-9a-f]{8,}$/.test(w); });
-    };
-    var path = location.pathname, pages = [];
-    try { path = decodeURIComponent(path); } catch (e) { /* keep it encoded */ }
-    try { pages = JSON.parse(d.querySelector("[data-lost-pages]").textContent); } catch (e) { /* no suggestions */ }
-    $("[data-lost-path]").textContent = path;
+    const noise = /^(.|blogs?|projects?|posts?|html|index|the|and|for|my|\d+|[0-9a-f]{8,})$/;
+    const words = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(word => word && !noise.test(word));
+
     // The page whose words cover most of the requested path's words (prefixes
     // count, so "fake-haul" finds "FakeHaul"); at least half must match.
-    var want = words(path), best = null, top = 0;
-    if (want.length) pages.forEach(function (pg) {
-      var have = words(pg.k + " " + pg.t);
-      var hit = want.filter(function (w) { return have.some(function (h) { return h.indexOf(w) === 0 || (h.length > 2 && w.indexOf(h) === 0); }); }).length / want.length;
-      if (hit > top) { top = hit; best = pg; }
-    });
-    if (best && top >= 0.5) $("[data-lost-said] p").insertAdjacentHTML("afterend", '<p>You were probably after <a href="' + esc(best.u) + '">' + esc(best.t) + "</a>.</p>");
-    $("[data-lost-ask]").hidden = false;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Jack waits for a real pause before taking the turn, as in Fig. 1.
-    var pause = $("[data-lost-pause]"), reply = $("[data-lost-reply]");
-    pause.hidden = false;
-    reply.classList.add("is-waiting");
-    requestAnimationFrame(function () { requestAnimationFrame(function () { pause.classList.add("is-on"); }); });
-    setTimeout(function () { reply.classList.remove("is-waiting"); }, 1100);
-  })();
+    const suggest = path => {
+      const want = words(path);
+      const cover = ([title, , keys]) => {
+        const have = words(`${keys} ${title}`);
+        return want.filter(w => have.some(h => h.startsWith(w) || (h.length > 2 && w.startsWith(h)))).length;
+      };
+      const [best] = pages.toSorted((a, b) => cover(b) - cover(a));
+      if (!want.length || cover(best) < want.length / 2) return;
+      const link = Object.assign(document.createElement("a"), { textContent: best[0], href: best[1] });
+      const line = document.createElement("p");
+      line.append("You were probably after ", link, /[.?!]$/.test(best[0]) ? "" : ".");
+      $("[data-lost-said] p").after(line);
+    };
+
+    if (!/\/404(\.html)?$/.test(location.pathname)) {
+      let path = location.pathname;
+      try { path = decodeURIComponent(path); } catch { /* keep it encoded */ }
+      $("[data-lost-path]").textContent = path;
+      $("[data-lost-ask]").hidden = false;
+      suggest(path);
+      // Jack waits for a real pause before taking the turn, as in Fig. 1.
+      if (!still.matches) {
+        $("[data-lost-pause]").hidden = false;
+        $("[data-lost-reply]").classList.add("is-waiting");
+        setTimeout(() => $("[data-lost-reply]").classList.remove("is-waiting"), 1100);
+      }
+    }
+  }
   </script>
 </section>

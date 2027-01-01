@@ -1,6 +1,6 @@
 {%- comment -%}
 A YouTube video as a lightweight poster: the video's own thumbnail, its title
-and a play button. project.js swaps in the privacy-enhanced player on click.
+and a play button. project.ts swaps in the privacy-enhanced player on click.
 Without JavaScript the poster is a plain link to the video on YouTube.
 
 Thumbnails: mqdefault (320x180, 16:9), hqdefault/sddefault (4:3 letterboxed;
@@ -19,7 +19,7 @@ Params: id, title, caption, external (open on YouTube), start (seconds on YouTub
       <img src="https://i.ytimg.com/vi/{{ video_id }}/hqdefault.jpg" srcset="https://i.ytimg.com/vi/{{ video_id }}/mqdefault.jpg 320w, https://i.ytimg.com/vi/{{ video_id }}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{{ video_id }}/sddefault.jpg 640w" sizes="100vw" alt="" width="1280" height="720" loading="lazy" decoding="async"
         onerror="this.style.visibility='hidden'" onload="this.style.visibility=''">
     </picture>
-    <span class="video__play" aria-hidden="true">{% include icon.html name="play" px="22" %}</span>
+    <span class="video__play" aria-hidden="true">{% include icon.html name="play" px="28" %}</span>
     <span class="video__meta">{{ video_title }}<span class="sr-only"> (play video{% if include.external %} on YouTube{% endif %})</span></span>
   </a>
   <figcaption><a href="{{ watch_url }}" target="_blank" rel="noopener">{{ include.caption | default: "Watch on YouTube" }}<span class="sr-only"> — {{ video_title | escape }}</span></a></figcaption>

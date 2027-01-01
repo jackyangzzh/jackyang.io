@@ -12,7 +12,7 @@
     background: var(--bg);
     border-bottom: 1px solid var(--line);
     opacity: 0;
-    transition: opacity .16s var(--ease);
+    transition: opacity var(--fast) var(--ease);
   }
   &.is-scrolled::before { opacity: 1; }
 }
@@ -33,7 +33,6 @@
   gap: .12rem;
   @include display;
   font-size: #{"min(9vw, #{phi(1)})"};
-  line-height: 1;
   white-space: nowrap;
 }
 .hd__dot {
@@ -73,7 +72,9 @@
   align-items: center;
   gap: phi(-3);
   // The last icon, not its tap area, meets the page margin (as in .socials).
-  margin-right: calc((18px - var(--tool-size)) / 2);
+  margin-right: calc((1.125rem - var(--tool-size)) / 2);
+  // The sun and moon are drawn 1–2px inside their 18px box.
+  @include up($md) { margin-right: calc((1rem - var(--tool-size)) / 2); }
 }
 
 .hd__btn {
@@ -83,8 +84,8 @@
   height: phi(2);
   border-radius: 999px;
   color: var(--ink-2);
-  transition: color .2s, background-color .2s, transform .16s var(--ease);
-  @include hover { &:hover { color: var(--ink); background: var(--bg-2); } }
+  transition: color var(--fast), background-color var(--fast), transform var(--fast) var(--ease);
+  @include point { color: var(--ink); background: var(--bg-2); }
   @include press(.94);
 }
 
@@ -94,10 +95,10 @@
   align-items: center;
   justify-content: center;
   gap: phi(-2);
-  @include up($md) { padding: 0 phi(-.5) 0 phi(-1); margin-right: .15rem; }
+  @include up($md) { padding: 0 phi(-.5) 0 phi(-1); margin-right: 2px; }
 }
 .hd__keys, .cmdk__foot kbd {
-  padding: 2px 4px;
+  padding: 0 4px;
   border: 1px solid var(--line-2);
   border-radius: 2px;
 }
@@ -106,16 +107,14 @@
   @include small;
   font-weight: 500;
   color: var(--muted);
-  transition: color .2s;
+  transition: color var(--fast);
   @include up($md) { display: block; }
 }
-@include hover {
-  .hd__cmdk:hover .hd__keys { color: var(--ink); }
-}
+.hd__cmdk { @include point { .hd__keys { color: var(--ink); } } }
 
 .hd__theme {
   position: relative;
-  span { display: grid; place-items: center; grid-area: 1 / 1; transition: transform .3s var(--ease), opacity .2s; }
+  span { display: grid; place-items: center; grid-area: 1 / 1; transition: transform var(--move) var(--ease), opacity var(--fast); }
   .hd__sun { opacity: 0; transform: rotate(-60deg) scale(.6); }
   @include hover {
     &:hover .hd__moon { transform: rotate(-18deg); }
@@ -155,22 +154,23 @@
 .hd__burger-lines {
   position: relative;
   width: phi(0);
-  height: phi(-1);
+  // The half pixel puts both 1.5px lines on the same subpixel, so they render alike.
+  height: calc(#{phi(-1)} + .5px);
   span {
     position: absolute;
     left: 0; right: 0;
     height: 1.5px;
     background: currentColor;
     border-radius: 2px;
-    transition: transform .3s var(--ease);
+    transition: transform var(--move) var(--ease);
     &:first-child { top: 0; }
     &:last-child { top: calc(100% - 1.5px); }
   }
 }
 // Open: each line travels half the gap to the middle, then turns.
 .hd__burger:has(.mnav-toggle:checked) .hd__burger-lines span {
-  &:first-child { transform: translateY(calc((#{phi(-1)} - 1.5px) / 2)) rotate(45deg); }
-  &:last-child { transform: translateY(calc((1.5px - #{phi(-1)}) / 2)) rotate(-45deg); }
+  &:first-child { transform: translateY(calc((#{phi(-1)} - 1px) / 2)) rotate(45deg); }
+  &:last-child { transform: translateY(calc((1px - #{phi(-1)}) / 2)) rotate(-45deg); }
 }
 
 .track {
@@ -184,15 +184,15 @@
     position: relative;
     display: inline-flex;
     align-items: baseline;
-    gap: phi(-2.5);
     padding: phi(-1.5) 0;
-    font-size: .9375rem;
+    @include small;
+    white-space: nowrap;
     font-weight: 500;
     color: var(--muted);
-    transition: color .25s;
+    transition: color var(--fast);
     &[aria-current],
     &[aria-pressed="true"] { color: var(--ink); }
-    @include hover { &:hover { color: var(--ink); } }
+    @include point { color: var(--ink); }
   }
   > li > :is(a, button)::after {
     content: "";
@@ -202,7 +202,7 @@
     background: currentColor;
     transform: scaleX(0);
     transform-origin: right center;
-    transition: transform .24s var(--ease);
+    transition: transform var(--move) var(--ease);
   }
   [aria-current]::after, [aria-pressed="true"]::after, :focus-visible::after {
     transform: none;
@@ -235,7 +235,7 @@
   // Closing is quicker than opening and has no stagger: the panel fades out
   // as one piece.
   opacity: 0;
-  transition: opacity .18s var(--ease), visibility 0s .18s;
+  transition: opacity var(--fast) var(--ease), visibility 0s var(--fast);
   html:has(.mnav-toggle:checked) & {
     visibility: visible;
     pointer-events: auto;
@@ -250,7 +250,7 @@
     border-bottom: 1px solid var(--line);
     opacity: 0;
     transform: translateY(4px);
-    transition: opacity .18s var(--ease), transform .18s var(--ease);
+    transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
   }
   a {
     position: relative;
@@ -259,10 +259,12 @@
     padding: phi(-.5) 0;
     .i { margin-left: phi(0); }
     font-weight: 600;
-    font-size: #{"min(12vw, #{phi(2.5)})"};
-    line-height: 1;
+    font-size: phi(2);
+    line-height: $lh-title;
     letter-spacing: -.02em;
-    transition: transform .16s var(--ease);
+    transition: transform var(--fast) var(--ease);
+    @include point { .i { transform: translate(2px, -2px); } }
+    .i { transition: transform var(--move) var(--ease); }
     &:active { transform: translateX(4px); }
     &[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
   }
@@ -270,7 +272,7 @@
 html:has(.mnav-toggle:checked) .mnav__nav li {
   opacity: 1;
   transform: none;
-  transition-duration: .16s, .22s;
+  transition-duration: var(--fast), var(--move);
   transition-delay: calc(var(--i) * 24ms);
 }
 .mnav__foot {
@@ -280,7 +282,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   display: grid;
   gap: phi(0);
   ul { list-style: none; display: flex; flex-wrap: wrap; gap: phi(-1.5) phi(.5); }
-  a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .25em; }
+  a { @include link; color: inherit; }
 }
 @include down($md) {
   html:has(.mnav-toggle:checked[aria-expanded]) { overflow: hidden; }
@@ -290,9 +292,9 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 
 .ft {
   position: relative;
-  margin-top: clamp(phi(3.5), 12vw, phi(4.5));
+  margin-top: var(--s-page);
   border-top: 1px solid var(--line-2);
-  padding-top: clamp(phi(2), 5vw, phi(3));
+  padding-top: var(--s-part);
   overflow: hidden;
 }
 
@@ -348,17 +350,19 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 }
 .ft__email {
   font-weight: 600;
-  font-size: clamp(1rem, 6.8vw, #{phi(2.5)});
-  @include up($md) { font-size: clamp(phi(1), 5vw, phi(2.5)); }
-  line-height: 1.05;
-  letter-spacing: -.015em;
+  font-size: phi(.5);
+  @include up(24em) { font-size: phi(1); }
+  @include up($sm) { font-size: phi(2); }
+  @include up($md) { font-size: phi(2.5); }
+  line-height: $lh-title;
+  letter-spacing: -.02em;
   overflow-wrap: anywhere;
   background-image: linear-gradient(var(--line-2), var(--line-2)), linear-gradient(var(--ink), var(--ink));
   background-size: 100% 1px, 0 1px;
   background-position: 0 100%, 0 100%;
   background-repeat: no-repeat;
-  transition: background-size .25s var(--ease);
-  @include hover { &:hover { background-size: 100% 1px, 100% 1px; } }
+  transition: background-size var(--move) var(--ease);
+  @include point { background-size: 100% 1px, 100% 1px; }
 }
 
 .copy {
@@ -372,22 +376,22 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   border: 1px solid var(--line-2);
   @include small;
   color: var(--ink-2);
-  transition: border-color .2s, color .2s, transform .16s var(--ease);
+  transition: border-color var(--fast), color var(--fast), transform var(--fast) var(--ease);
   place-items: center;
   column-gap: phi(-2);
   @include press(.94);
-  > span { grid-area: 1 / 2; transition: opacity .14s; }
+  > span { grid-area: 1 / 2; transition: opacity var(--fast); }
   .copy__done { opacity: 0; }
   // Unfold two sides of the front sheet into a check.
-  path:first-child { transition: opacity .12s; }
+  path:first-child { transition: opacity var(--fast); }
   path:last-child {
     transform-origin: 9.5px 9.5px;
     stroke-dasharray: 32 0;
-    transition: transform .24s var(--ease), stroke-dasharray .2s, stroke-dashoffset .2s;
+    transition: transform var(--move) var(--ease), stroke-dasharray var(--move), stroke-dashoffset var(--move);
   }
-  @include hover { &:hover { border-color: var(--ink); color: var(--ink); } }
+  @include point { border-color: var(--ink); color: var(--ink); }
   &.is-done {
-    color: var(--signal-text);
+    color: var(--ink);
     .copy__idle, path:first-child { opacity: 0; }
     .copy__done { opacity: 1; }
     path:last-child {
@@ -413,14 +417,13 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   justify-content: space-between;
   align-items: center;
   gap: phi(-.5) phi(.5);
-  margin-top: clamp(phi(2), 6vw, phi(3));
+  margin-top: var(--s-part);
   padding: phi(.5) 0;
   border-top: 1px solid var(--line);
   @include small;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  a { transition: color .2s; }
-  @include hover { a:hover { color: var(--ink); } }
+  a { transition: color var(--fast); white-space: nowrap; @include point { color: var(--ink); } &[aria-current] { color: var(--ink); } }
 }
 .ft__meta {
   display: flex;
@@ -432,7 +435,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 .ft__site ul {
   display: flex;
   flex-wrap: wrap;
-  gap: phi(-.5);
+  gap: phi(-.5) phi(0);
   list-style: none;
 }
 
@@ -446,6 +449,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   line-height: .74;
   white-space: nowrap;
   text-align: center;
+  text-indent: .018em; // Evens the margins: tracking and side bearings sit left of centre.
   color: color-mix(in srgb, var(--ink) 7%, var(--bg));
   margin-top: phi(-3);
   height: phi(-1, 1em);
@@ -476,7 +480,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 .cmdk {
   width: calc(100vw - #{phi(1.5)});
   max-width: phi(7.5);
-  // --vvh is the visible height (site.js): a phone keyboard covers the rest.
+  // --vvh is the visible height (commands.ts): a phone keyboard covers the rest.
   max-height: calc(var(--vvh, 100vh) * .7);
   margin: calc(var(--vvh, 100vh) * .12) auto auto;
   padding: 0;
@@ -526,7 +530,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   display: flex;
   align-items: center;
   gap: phi(-.5);
-  padding: 0 phi(.5);
+  padding: 0 phi(0); // The list's inset plus a row's: 6 + 11.
   border-bottom: 1px solid var(--line);
   color: var(--muted);
 }
@@ -534,6 +538,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   flex: 1;
   min-width: 0;
   height: phi(2.5);
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -548,23 +553,26 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
-  padding: phi(-2) phi(-1.5) phi(-1);
+  padding: phi(-2) phi(-2) phi(-1);
   list-style: none;
 }
 .cmdk__group {
   @include label;
-  @include small;
-  padding: phi(-.5) phi(-.5) phi(-2.5);
+  padding: phi(-.5) phi(-1) phi(-2);
 }
 .cmdk__item {
   display: flex;
   align-items: center;
   gap: phi(-.5);
-  padding: phi(-1) phi(-.5);
+  padding: phi(-1);
   cursor: pointer;
   color: var(--ink-2);
   scroll-margin: phi(-1.5);
-  transition: background-color .12s, color .12s;
+  transition: background-color var(--fast), color var(--fast);
+  // Buttons, unlike links, neither fill the row nor start at its left.
+  width: 100%;
+  text-align: left;
+  &.is-done { font-size: 0; &::before { content: "Copied"; font-size: phi(0); } }
   &[aria-selected="true"] {
     background: var(--bg-2);
     color: var(--ink);
@@ -592,7 +600,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
   color: var(--muted);
   opacity: 0;
   transform: translateX(-4px);
-  transition: opacity .15s, transform .2s var(--ease);
+  transition: opacity var(--fast), transform var(--move) var(--ease);
 }
 .cmdk__empty {
   padding: phi(1.5) phi(0);
@@ -605,11 +613,11 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
 .cmdk__foot {
   display: flex;
   gap: phi(.5);
-  padding: phi(-1) phi(.5);
+  padding: phi(-1) phi(0);
   border-top: 1px solid var(--line);
   @include small;
   color: var(--muted);
-  kbd { color: var(--ink-2); }
+  kbd { margin-right: 2px; color: var(--ink-2); }
   .cmdk__list[hidden] ~ & span:not(:last-child) { display: none; }
   @include down($sm) { display: none; }
 }
@@ -630,5 +638,7 @@ html:has(.mnav-toggle:checked) .mnav__nav li {
     position: absolute;
     inset: -#{phi(-1.5)} -#{phi(-3)};
   }
+  .entry__org a, figcaption a { position: relative; }
+  .entry__org a::after, figcaption a::after { content: ""; position: absolute; inset: -#{phi(-.5)} 0; }
   .ft__site a::after, .ft__top::after { content: ""; position: absolute; inset: -#{phi(-1)} -#{phi(-2)}; }
 }

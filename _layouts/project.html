@@ -2,15 +2,13 @@
 layout: base
 ---
 {%- assign projects = site.projects | sort: "weight" -%}
-{%- assign idx = 0 -%}
-{%- for proj in projects -%}{%- if proj.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
-{%- assign next_i = idx | plus: 1 | modulo: projects.size -%}
-{%- assign next = projects[next_i] -%}
+{%- assign next = projects | where_exp: "p", "p.weight > page.weight" | first | default: projects.first -%}
 {%- assign maxw = page.image.srcset | last | first | default: 0 -%}
-{%- if maxw >= 1400 -%}{%- assign hero = "full" -%}{%- else -%}{%- assign hero = "inset" -%}{%- endif -%}
+{%- assign hero = "inset" -%}{%- assign sizes = "(min-width: 54em) 40rem, 100vw" -%}
+{%- if maxw >= 1400 -%}{%- assign hero = "full" -%}{%- assign sizes = "(min-width: 86em) 84rem, 100vw" -%}{%- endif -%}
 {%- comment -%}Framed heroes are drawn at ~1.6x their source density, so they stay crisp.{%- endcomment -%}
 {%- assign inset_w = maxw | divided_by: 1.6 | round -%}
-{%- if page.end_date and page.end_date != "" -%}
+{%- if page.end_date -%}
   {%- capture when -%}{{ page.date | date: "%b %Y" }} – {{ page.end_date | date: "%b %Y" }}{%- endcapture -%}
   {%- assign when_label = "Timeline" -%}
 {%- else -%}
@@ -49,10 +47,8 @@ layout: base
     <div class="cs__frame"{% if page.image.ratio or hero == "inset" %} style="{% if page.image.ratio %}--ratio: {{ page.image.ratio }};{% endif %}{% if hero == "inset" %} --inset: {{ inset_w }}px;{% endif %}"{% endif %}>
       {%- if page.demo -%}
       {% include animation.html path=page.demo.path label=page.demo.label hero=true %}
-      {%- elsif hero == "full" -%}
-      {% include media.html image=page.image class="cs__img" eager=true vt="hero-media" sizes="(min-width: 86em) 84rem, 100vw" %}
       {%- else -%}
-      {% include media.html image=page.image class="cs__img" eager=true vt="hero-media" sizes="(min-width: 54em) 40rem, 100vw" %}
+      {% include media.html image=page.image class="cs__img" eager=true vt="hero-media" sizes=sizes %}
       {%- endif -%}
     </div>
   </figure>

@@ -9,14 +9,10 @@ main:not(:has(.prow__link.is-active)) {
   // They need the script; hidden here rather than with [hidden], so they're in
   // place from the first paint instead of pushing the list down when it runs.
   html:not(.js) & { display: none; }
-  .track { flex-wrap: wrap; gap: clamp(#{phi(-1)}, 2vw, #{phi(.5)}); }
+  .track { flex-wrap: wrap; gap: phi(.5); }
   .track > li > button { min-height: phi(2); align-items: center; }
   @include down(32em) {
     .track { justify-content: space-between; gap: phi(-3); }
-    .track > li > button {
-      font-stretch: 84%;
-      font-size: clamp(.875rem, 4vw, 1rem);
-    }
   }
 }
 
@@ -44,15 +40,14 @@ main:not(:has(.prow__link.is-active)) {
   gap: 0 phi(0);
   margin-inline: -#{phi(-.5)};
   padding: phi(0) phi(-.5);
-  transition: background-color .16s var(--ease);
-  > .i { margin-right: 3px; color: var(--muted); transition: transform .25s var(--ease), color .3s; }
+  transition: background-color var(--fast) var(--ease);
+  > .i { margin-right: 3px; color: var(--muted); transition: transform var(--move) var(--ease), color var(--fast); }
 }
 .prow__main { min-width: 0; }
 .prow__title {
   display: block;
   @include title;
-  font-size: clamp(phi(1), 2.5vw, phi(1.5));
-  transition: color .25s;
+  transition: color var(--fast);
 }
 .prow__main .eyebrow { margin-top: phi(-1.5); }
 .prow__media,
@@ -60,9 +55,10 @@ main:not(:has(.prow__link.is-active)) {
 
 @include up($lg) {
   @include hover {
-    .prow__link:hover { background-color: var(--hover); }
     .plist:hover .prow__link:not(.is-active) .prow__title { color: var(--muted); }
   }
+  .plist:has(:focus-visible) .prow__link:not(.is-active) .prow__title { color: var(--muted); }
+  .prow__link { @include point { background-color: var(--hover); } }
   .prow__link.is-active {
     > .i { color: var(--ink); transform: translateX(3px); }
     &:focus-visible > .i { transition: none; }
@@ -98,6 +94,7 @@ main:not(:has(.prow__link.is-active)) {
   .prow__desc {
     text-wrap: pretty;
     display: block;
+    max-width: 65ch;
     margin-top: phi(-1);
     color: var(--ink-2);
   }
@@ -120,14 +117,23 @@ main:not(:has(.prow__link.is-active)) {
   position: relative;
   overflow: hidden;
   background: var(--bg-2);
-  box-shadow: inset 0 0 0 1px var(--line);
   cursor: pointer;
+  // Above the slides, like every other project picture.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    pointer-events: none;
+    transition: box-shadow var(--fast);
+  }
+  @include hover { &:hover::after { box-shadow: inset 0 0 0 1px var(--line-2); } }
 }
 .viewer__slide {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity .16s var(--ease);
+  transition: opacity var(--fast) var(--ease);
   img { width: 100%; height: 100%; object-fit: cover; }
   &.is-on { opacity: 1; }
 }

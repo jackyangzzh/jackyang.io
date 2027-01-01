@@ -69,7 +69,7 @@ The fix is a single turn controller tracking **dialogue pending, synthesis pendi
 
 ## Measuring the wait
 
-The capture loop reads a one-second, **22,050 Hz** buffer in alternating halves (~**0.5 s** per block), followed by recognition finalization, Assistant inference, synthesis, and playback. The latency that actually matters is **from the user's last word to the character's first audible reply**—measuring every stage and tracking tail turns, not just the median. Frame rate is a separate axis: a character can animate at 90 fps and still feel sluggish if its reply arrives late, so body language has to make the pause legible.
+The capture loop reads a one-second, **22,050&nbsp;Hz** buffer in alternating halves (~**0.5&nbsp;s** per block), followed by recognition finalization, Assistant inference, synthesis, and playback. The latency that actually matters is **from the user's last word to the character's first audible reply**—measuring every stage and tracking tail turns, not just the median. Frame rate is a separate axis: a character can animate at 90&nbsp;fps and still feel sluggish if its reply arrives late, so body language has to make the pause legible.
 
 ## Connecting speech to character behavior
 

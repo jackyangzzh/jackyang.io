@@ -1,5 +1,5 @@
 .lost {
-  padding-top: clamp(phi(2), 10vh, phi(4));
+  padding-top: var(--s-part);
 }
 .lost__code { margin-bottom: phi(.5); }
 
@@ -17,8 +17,8 @@
 .lost__who { @include label; }
 .lost__said {
   color: var(--ink-2);
-  &.prose > * + * { margin-top: phi(-1, 1em); }
-  code { font-family: var(--f-code); font-size: phi(-.5); color: var(--ink); overflow-wrap: anywhere; }
+  &.prose > * + * { margin-top: phi(-1); }
+  code { font-family: var(--f-code); font-size: $small; color: var(--ink); overflow-wrap: anywhere; }
 }
 .lost__pause .lost__said {
   display: flex;
@@ -36,15 +36,14 @@
   i {
     display: block;
     height: 100%;
-    background: var(--muted);
-    transform: scaleX(0);
+    background: var(--signal);
     transform-origin: 0 50%;
     transition: transform 1s linear, background-color .25s 1s;
+    @starting-style { transform: scaleX(0); background: var(--muted); }
   }
-  .is-on & i { transform: none; background: var(--signal); }
 }
 .lost__turn--reply {
-  transition: opacity .22s var(--ease);
+  transition: opacity var(--move) var(--ease);
   &:focus-within { opacity: 1; transition: none; }
   .lost__who { color: var(--signal-text); }
   &.is-waiting:not(:focus-within) { opacity: 0; }
@@ -55,13 +54,13 @@
   word-spacing: .08em;
   @include down(30em) { font-size: 25vw; }
   span { color: var(--signal); }
-  line-height: .82;
+  line-height: .85;
   margin-left: -.02em;
 }
 .lost__line {
   width: 100%;
   height: clamp(60px, 10vw, 120px);
-  margin: clamp(phi(.5), 4vw, phi(2)) 0;
+  margin: var(--s-row) 0;
   color: var(--ink);
 }
 .lost__pulse {

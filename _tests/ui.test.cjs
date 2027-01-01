@@ -89,7 +89,8 @@ test('the hiring waveform pauses, resumes and ends with a booking link', async t
   await button.click();
   // Advance the playback clock to the end of the conversation.
   await page.evaluate(() => {
-    for (const animation of document.querySelector('.signal__mask').getAnimations()) animation.finish();
+    const now = performance.now.bind(performance);
+    performance.now = () => now() + 12000;
   });
   await page.waitForSelector('[data-signal][data-state="ended"]');
   assert.equal(await button.evaluate(el => el.textContent), 'Replay');
@@ -218,7 +219,7 @@ test('search offers a selectable email when clipboard access is denied', async t
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => {
     const field = document.querySelector('dialog[open] input');
-    const email = JSON.parse(document.querySelector('#cmdk-data').textContent).email;
+    const email = document.querySelector('[data-copy]').dataset.copy;
     return field && field.value.slice(field.selectionStart, field.selectionEnd) === email;
   }, { timeout: 2000 });
 });
@@ -1004,5 +1005,90 @@ test('the 404 pulse responds to focus, stays still with reduced motion and keeps
       return [home.pathname, initial, pulse.getAnimations().length];
     });
     assert.deepEqual(result, ['/', 0, motion === 'reduce' ? 0 : 1]);
+  }
+});
+
+test('hero links, writing rows and résumé columns stay aligned', async t => {
+  const { page, origin } = await openSite(t);
+  // A zero-height inline block sits on the baseline of the text it precedes.
+  const baseline = selector => page.$eval(selector, el => {
+    const probe = document.createElement('span');
+    probe.style.display = 'inline-block';
+    el.prepend(probe);
+    const y = probe.getBoundingClientRect().bottom + scrollY;
+    probe.remove();
+    return y;
+  });
+  const level = async (a, b, width) => {
+    const gap = Math.abs(await baseline(a) - await baseline(b));
+    assert.ok(gap < .5, `${width}px: ${a} and ${b} are ${gap}px apart`);
+  };
+  for (const width of [900, 1024, 1440]) {
+    await page.setViewport({ width, height: 900 });
+    await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    await level('.post__meta time', '.post__title', width);
+    if (width >= 1024) await level('#education .entry__when time', '.cert__name', width);
+  }
+  const link = await page.$eval('.hero__links .qlink', el => {
+    const range = document.createRange();
+    range.selectNodeContents(el.firstChild);
+    const text = range.getBoundingClientRect(), box = el.getBoundingClientRect();
+    const offset = Number(getComputedStyle(el).backgroundPositionY.match(/50% \+ ([\d.]+)px/)[1]);
+    return (box.height - 1) / 2 + offset - (text.bottom - box.top);
+  });
+  assert.ok(link >= 0 && link < 4, `the hover underline is ${link}px below the text`);
+
+  await page.goto(origin + '/writing/');
+  await page.evaluate(() => document.fonts.ready);
+  const gaps = await page.$$eval('.post__link', rows => rows.map(row =>
+    row.querySelector('.post__main').getBoundingClientRect().top - row.querySelector('.post__meta').getBoundingClientRect().bottom));
+  assert.ok(Math.max(...gaps) - Math.min(...gaps) < .5, `date to title gaps vary: ${gaps}`);
+});
+
+test('keyboard focus answers with the same response as hover', async t => {
+  const { page, origin } = await openSite(t);
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.setViewport({ width: 1280, height: 900 });
+  const respond = async (target, part) => {
+    const read = () => page.$eval(part, el => {
+      const { color, backgroundColor, backgroundSize, textDecorationLine, textDecorationColor, transform } = getComputedStyle(el);
+      return { color, backgroundColor, backgroundSize, textDecorationLine, textDecorationColor, transform };
+    });
+    const settle = () => page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
+    await page.$eval(target, el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.mouse.move(0, 0);
+    await settle();
+    const rest = await read();
+    await page.hover(target);
+    await settle();
+    const hover = await read();
+    await page.mouse.move(0, 0);
+    await page.$eval(target, el => el.focus({ focusVisible: true, preventScroll: true }));
+    await settle();
+    const focus = await read();
+    await page.evaluate(() => document.activeElement.blur());
+    assert.notDeepEqual(hover, rest, `${part} answers hover`);
+    assert.deepEqual(focus, hover, `${part} answers focus like hover`);
+  };
+  for (const [path, targets] of [
+    ['/', [
+      ['.hero__email a'],
+      ['.hero__links .qlink'],
+      ['.hero__links .qlink', '.hero__links .qlink .i'],
+      ['.cover__links a', '.cover__links a .i'],
+      ['.work .card', '.work .card__title span'],
+      ['.entry__org a'],
+      ['.cert', '.cert__name'],
+      ['.post__link', '.post__title'],
+      ['.ft__email'],
+    ]],
+    ['/projects/', [['.prow:nth-child(3) .prow__link'], ['.prow:nth-child(3) .prow__link', '.prow:nth-child(5) .prow__title']]],
+    ['/projects/fakehaul/', [['.press-quote-card'], ['.next__link', '.next__title']]],
+  ]) {
+    await page.goto(origin + path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [target, part = target] of targets) await respond(target, part);
   }
 });

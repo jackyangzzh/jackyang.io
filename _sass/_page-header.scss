@@ -3,26 +3,25 @@
 .phead {
   display: grid;
   gap: phi(.5) var(--gap);
-  padding-block: clamp(phi(1), 5vw, phi(3)) phi(1.5);
+  padding-block: var(--s-block) phi(1.5);
   @include up($md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
+    align-items: last baseline;
     row-gap: phi(1.5);
   }
 }
 .phead__title {
   @include display;
-  font-size: clamp(#{"min(20vw, #{phi(3)})"}, 10vw, phi(4.5));
-  line-height: .82;
+  font-size: min(18vw, var(--t-page));
   margin-left: -.04em;
 }
 .phead__row { grid-column: 1 / -1; }
 .phead__desc {
-  font-size: clamp(phi(0), 1.6vw, phi(.5));
-  line-height: $lh-lead;
+  font-size: var(--t-lead);
+  line-height: $lh-small;
   color: var(--ink-2);
   max-width: 48ch;
   text-wrap: pretty;
-  a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: .2em; text-decoration-thickness: 1px; transition: text-decoration-color .2s; }
-  @include hover { a:hover { text-decoration-color: var(--signal); } }
+  a { @include link; }
 }

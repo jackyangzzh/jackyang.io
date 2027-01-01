@@ -5,4 +5,5 @@ describe('Portfolio', { concurrency: 4 }, () => {
   require('./cover.test.cjs');
   require('./ui.test.cjs');
   require('./regressions.test.cjs');
+  require('./style.test.cjs');
 });
