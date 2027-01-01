@@ -1,3 +1,4 @@
+import { announce } from "./copy.ts";
 import { $, $$, afterPaint, markCurrent, plain, root, spy } from "./dom.ts";
 import { players } from "./player.ts";
 
@@ -55,6 +56,19 @@ function videos() {
     poster.addEventListener("click", (e) => {
       if (!plain(e)) return;
       e.preventDefault();
+      if (!navigator.onLine) {
+        const meta = $(HTMLElement, ".video__meta", poster);
+        poster.dataset.offlineOriginal ??= meta.innerHTML;
+        meta.textContent = "Offline — reconnect to play";
+        announce("Offline. Reconnect to play this video.");
+        addEventListener("online", () => {
+          if (poster.dataset.offlineOriginal) {
+            meta.innerHTML = poster.dataset.offlineOriginal;
+            delete poster.dataset.offlineOriginal;
+          }
+        }, { once: true });
+        return;
+      }
       restore?.();
       const frame = document.createElement("div");
       const player = document.createElement("iframe");

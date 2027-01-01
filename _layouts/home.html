@@ -34,8 +34,8 @@ layout: base
 
   {%- if page.signal %}
   <figure id="conversation" class="signal wrap" data-signal aria-label="{{ page.signal.label | escape }}">
-    <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="{{ page.signal.title | escape }}" aria-describedby="signal-hint">
-      <div class="signal__head" data-signal-head><span class="signal__time mono" data-signal-time>00:00.0</span></div>
+    <div class="signal__stage" data-signal-stage aria-hidden="true" aria-label="Hiring conversation timeline" aria-describedby="signal-hint">
+      <div class="signal__head" data-signal-head aria-hidden="true"><span class="signal__time mono" data-signal-time>00:00.0</span></div>
     </div>
     <figcaption class="signal__cap">
       <span class="sr-only" id="signal-hint">Drag or use the arrow keys to step through the hiring conversation.</span>

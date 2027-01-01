@@ -95,6 +95,7 @@ export function signal() {
     const length = gap.end - gap.start;
     const stop = document.createElement("span");
     stop.className = "signal__stop";
+    stop.ariaHidden = "true";
     stop.style.left = `${(middle(gap) / TOTAL) * 100}%`;
     stop.dataset.duration = String(Number(length.toFixed(2)));
     stop.dataset.seconds = String(middle(gap));

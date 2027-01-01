@@ -6,6 +6,7 @@ const buttons = $$(HTMLButtonElement, "[data-filter]");
 const slides = $$(HTMLElement, "[data-slide]");
 const captions = $$(HTMLElement, "[data-desc]");
 const viewer = $(HTMLAnchorElement, "[data-viewer-link]");
+const section = $(HTMLElement, ".pindex");
 
 function preview(link: HTMLAnchorElement) {
   const index = links.indexOf(link);
@@ -19,6 +20,7 @@ function filter(previous?: string | null) {
   const hash = location.hash.slice(1);
   const category = buttons.some((button) => button.dataset.filter === hash) ? hash : "all";
   root.dataset.projects = category;
+  section.ariaLabel = category === "all" ? "All projects" : `${category.charAt(0).toUpperCase()}${category.slice(1)} projects`;
   for (const button of buttons) button.ariaPressed = String(button.dataset.filter === category);
   const visible = links.filter((_, i) => category === "all" || rows[i]?.dataset.cat === category);
   const link = visible.find((a) => a.href === previous) ?? visible[0];

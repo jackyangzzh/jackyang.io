@@ -221,6 +221,7 @@
 .signal {
   // Keep the playhead time clear of the contact actions.
   margin-top: clamp(phi(2), calc(10svh - 2rem), phi(4));
+  scroll-margin-top: phi(1);
   html:not(.js) & { display: none; }
   &:has(.signal__btn:disabled) { visibility: hidden; }
 }

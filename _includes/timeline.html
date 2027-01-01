@@ -20,7 +20,7 @@ after the latest end (or today, whichever is later).
 {%- assign y1 = t1 | date: "%Y" | plus: 0 -%}
 {%- assign now_l = now | minus: t0 | times: 100.0 | divided_by: span | round: 3 -%}
 
-<figure class="tl" data-tl data-t0="{{ t0 }}" data-span="{{ span }}" style="--now: {{ now_l }}">
+<figure class="tl" data-tl data-t0="{{ t0 }}" data-span="{{ span }}" style="--now: {{ now_l }}" aria-label="Career timeline">
   <div class="tl__scroll" data-tl-scroll>
     <div class="tl__chart">
       <div class="tl__grid" aria-hidden="true">

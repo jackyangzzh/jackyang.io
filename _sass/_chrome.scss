@@ -14,7 +14,8 @@
     opacity: 0;
     transition: opacity var(--fast) var(--ease);
   }
-  &.is-scrolled::before { opacity: 1; }
+  &.is-scrolled::before,
+  html:not(.js) &::before { opacity: 1; }
 }
 
 .hd__in {

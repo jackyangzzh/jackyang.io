@@ -105,3 +105,142 @@ test('rapid theme toggles keep state clean without unhandled rejections', async 
   assert.deepEqual(errors, []);
   assert.deepEqual(rejections, []);
 });
+
+test('navigating from a hash section to the résumé PDF raises no ViewTransition error', async t => {
+  const { page, origin } = await openSite(t);
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  await page.evaluateOnNewDocument(() => {
+    window.__rejections = [];
+    addEventListener('unhandledrejection', e => window.__rejections.push(String(e.reason)));
+  });
+  await page.goto(origin + '/#experience');
+  await page.waitForSelector('#experience a[href$=".pdf"]');
+  await Promise.all([
+    page.waitForNavigation(),
+    page.click('#experience a[href$=".pdf"]'),
+  ]);
+  await new Promise(resolve => setTimeout(resolve, 400));
+  assert.deepEqual(errors, []);
+});
+
+test('sticky header keeps an opaque background when JavaScript is disabled', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setJavaScriptEnabled(false);
+  await page.goto(origin);
+  const opacity = await page.$eval('.hd', el => getComputedStyle(el, '::before').opacity);
+  assert.equal(opacity, '1');
+});
+
+test('projects results region label tracks the active filter', async t => {
+  const { page, origin } = await openSite(t);
+  await page.goto(origin + '/projects/');
+  const label = () => page.$eval('.pindex', el => el.getAttribute('aria-label'));
+  assert.equal(await label(), 'All projects');
+  await page.click('[data-filter="research"]');
+  assert.equal(await label(), 'Research projects');
+  await page.click('[data-filter="all"]');
+  assert.equal(await label(), 'All projects');
+  await page.goto(origin + '/projects/#professional');
+  await page.waitForSelector('.prow[data-cat="professional"] .is-active');
+  assert.equal(await label(), 'Professional projects');
+});
+
+test('waveform cues, career timeline, and FakeHaul hero expose clean accessible names', async t => {
+  const { page, origin } = await openSite(t);
+  await page.goto(origin);
+  await page.waitForSelector('[data-signal-stage][role="slider"]');
+  await page.waitForSelector('.signal__stop');
+  assert.equal(await page.$eval('[data-signal-head]', el => el.getAttribute('aria-hidden')), 'true');
+  assert.ok(await page.$$eval('.signal__stop', els => els.length > 0 && els.every(el => el.getAttribute('aria-hidden') === 'true')));
+  assert.equal(await page.$eval('[data-signal-stage]', el => el.getAttribute('aria-label')), 'Hiring conversation timeline');
+  assert.equal(await page.$eval('figure.tl', el => el.getAttribute('aria-label')), 'Career timeline');
+
+  await page.goto(origin + '/projects/fakehaul/');
+  const heroLabel = await page.$eval('.cs__hero', el => el.getAttribute('aria-label') || '');
+  assert.ok(heroLabel.includes('virtual package'), `expected FakeHaul hero label, got: ${heroLabel}`);
+});
+
+test('conversation anchor leaves the waveform time readout clear of the sticky header', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await page.goto(origin + '/#conversation');
+  const stage = await page.waitForSelector('[data-signal-stage][role="slider"]');
+  await stage.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const gap = await page.evaluate(() => {
+    const hd = document.querySelector('.hd').getBoundingClientRect().bottom;
+    const time = document.querySelector('[data-signal-time]').getBoundingClientRect().top;
+    return time - hd;
+  });
+  assert.ok(gap >= 0, `expected time readout below sticky header, got gap ${gap}`);
+});
+
+test('command menu highlights diacritic-insensitive matches without dropping accents', async t => {
+  const { page, origin } = await openSite(t);
+  await page.goto(origin);
+  await page.click('[data-cmdk-open]');
+  await page.keyboard.type('resume');
+  const markForPlain = await page.$$eval('.cmdk__item', rows => {
+    const row = rows.find(el => el.textContent.includes('Open résumé (PDF)'));
+    return row?.querySelector('mark')?.textContent ?? '';
+  });
+  assert.equal(markForPlain, 'résumé');
+  await page.$eval('.cmdk__input', input => input.select());
+  await page.keyboard.type('résumé');
+  const markForAccented = await page.$$eval('.cmdk__item', rows => {
+    const row = rows.find(el => el.textContent.includes('Open résumé (PDF)'));
+    return row?.querySelector('mark')?.textContent ?? '';
+  });
+  assert.equal(markForAccented, 'résumé');
+});
+
+test('offline YouTube poster stays visible with a reconnect message and recovers online', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setRequestInterception(true);
+  page.on('request', req => {
+    const url = req.url();
+    if (url.startsWith('https://i.ytimg.com/')) {
+      return req.respond({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"/>' });
+    }
+    if (url.startsWith('https://www.youtube-nocookie.com/')) {
+      return req.respond({ status: 200, contentType: 'text/html', body: '<!doctype html><body>stub</body>' });
+    }
+    req.continue();
+  });
+  await page.goto(origin + '/projects/holos/');
+  await page.waitForSelector('.video__poster');
+  await page.setOfflineMode(true);
+  await page.evaluate(() => {
+    window.__realOnline = Object.getOwnPropertyDescriptor(Navigator.prototype, 'onLine');
+    Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true });
+  });
+  await page.click('.video__poster');
+  assert.equal(await page.$('.video__frame iframe'), null);
+  const offlineText = await page.$eval('.video__meta', el => el.textContent);
+  assert.ok(offlineText.includes('Offline'), `expected Offline message, got: ${offlineText}`);
+  const announced = await page.$eval('body > [aria-live]', el => new Promise(resolve => setTimeout(() => resolve(el.textContent), 100)));
+  assert.ok(announced.includes('Offline'), `expected live announcement, got: ${announced}`);
+
+  await page.setOfflineMode(false);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'onLine', { get: () => true, configurable: true });
+    dispatchEvent(new Event('online'));
+  });
+  const restoredText = await page.$eval('.video__meta', el => el.textContent);
+  assert.ok(!restoredText.includes('Offline'), `expected poster title restored, got: ${restoredText}`);
+  await page.click('.video__poster');
+  await page.waitForSelector('.video__frame iframe');
+});
+
+test('FakeHaul press coverage grid reflows to two columns at 640px and three on desktop', async t => {
+  const { page, origin } = await openSite(t);
+  await page.setViewport({ width: 640, height: 400 });
+  await page.goto(origin + '/projects/fakehaul/');
+  const cols = () => page.$eval('.press-quotes-grid', el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
+  assert.equal(await cols(), 2);
+  await page.setViewport({ width: 1280, height: 800 });
+  assert.equal(await cols(), 3);
+});

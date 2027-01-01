@@ -36,9 +36,10 @@ function toggle(pressed: boolean) {
   root.classList.add("theme-vt");
   const transition = (latest = document.startViewTransition(apply));
   transition.ready.catch(() => { /* Skipped by a second press. */ });
-  void transition.finished.then(() => {
+  const done = () => {
     if (latest === transition) root.classList.remove("theme-vt");
-  });
+  };
+  void transition.finished.then(done, done);
 }
 
 export function theme() {

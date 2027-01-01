@@ -15,12 +15,27 @@ type Command = ReturnType<typeof read>;
 const score = ({ title, words }: Command, query: string, terms: string[]) =>
   Number(title === query) * 8 + Number(title.startsWith(query)) * 4 + Number(terms.every((term) => words.has(term))) * 2 + Number(title.includes(query));
 
+function foldRange(text: string, term: string): [number, number] | undefined {
+  const starts: number[] = [];
+  let folded = "";
+  for (let i = 0; i < text.length; i++) {
+    const part = normalize(text[i] ?? "");
+    for (let j = 0; j < part.length; j++) starts.push(i);
+    folded += part;
+  }
+  const at = folded.indexOf(term);
+  if (at < 0) return;
+  return [starts[at] ?? 0, starts[at + term.length] ?? text.length];
+}
+
 function highlight(label: HTMLElement, term: string) {
   const text = label.textContent;
-  const at = text.toLowerCase().indexOf(term);
+  const range = term ? foldRange(text, term) : undefined;
+  if (!range) return label.replaceChildren(text);
+  const [from, to] = range;
   const mark = document.createElement("mark");
-  mark.textContent = text.slice(at, at + term.length);
-  label.replaceChildren(...(at < 0 || !term ? [text] : [text.slice(0, at), mark, text.slice(at + term.length)]));
+  mark.textContent = text.slice(from, to);
+  label.replaceChildren(text.slice(0, from), mark, text.slice(to));
 }
 
 export function commands(closeMenu: () => void) {

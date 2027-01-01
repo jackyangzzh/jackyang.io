@@ -43,7 +43,7 @@ layout: base
     </div>
   </header>
 
-  <figure class="cs__hero cs__hero--{{ hero }} wrap">
+  <figure class="cs__hero cs__hero--{{ hero }} wrap"{% if page.demo %} aria-label="{{ page.demo.label | escape }}"{% endif %}>
     <div class="cs__frame"{% if page.image.ratio or hero == "inset" %} style="{% if page.image.ratio %}--ratio: {{ page.image.ratio }};{% endif %}{% if hero == "inset" %} --inset: {{ inset_w }}px;{% endif %}"{% endif %}>
       {%- if page.demo -%}
       {% include animation.html path=page.demo.path label=page.demo.label hero=true %}

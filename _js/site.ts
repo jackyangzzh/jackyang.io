@@ -51,11 +51,18 @@ function shareImage(transition: ViewTransition | null, url: string | null | unde
   for (const hero of heroes) hero.style.viewTransitionName = "";
   image.style.viewTransitionName = "hero-media";
   transition.ready.catch(() => { /* Skipped. */ });
-  void transition.finished.then(() => {
+  const done = () => {
     image.style.viewTransitionName = "";
     for (const hero of heroes) hero.style.viewTransitionName = "hero-media";
-  });
+  };
+  void transition.finished.then(done, done);
 }
+
+const skipAssetTransition = (url: string | null | undefined) => {
+  if (!url) return false;
+  const { pathname } = new URL(url);
+  return /^\/assets\//.test(pathname) || /\.(?:pdf|svg|xml|txt|json)$/i.test(pathname);
+};
 
 function projectLinks() {
   if (!("navigation" in window)) return;
@@ -63,7 +70,10 @@ function projectLinks() {
     const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>("a[data-vt-link]");
     if (link && plain(e)) navigation.updateCurrentEntry({ state: `${link.href} ${innerWidth} ${scrollY}` });
   });
-  addEventListener("pageswap", (e) => shareImage(e.viewTransition, e.activation?.entry.url));
+  addEventListener("pageswap", (e) => {
+    if (skipAssetTransition(e.activation?.entry.url)) return e.viewTransition?.skipTransition();
+    shareImage(e.viewTransition, e.activation?.entry.url);
+  });
   addEventListener("pagereveal", (e) => {
     const from = navigation.activation?.from?.url;
     const place = String(navigation.currentEntry?.getState());
